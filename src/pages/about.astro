@@ -8,8 +8,7 @@ import { reflections } from '../data/reflections';
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
 
-// 右栏「我的谋划」展示预知层里「一年」阶段的上 / 中 / 下
-const yearForesight = foresightColumns.find((c) => c.horizon === '一年') ?? foresightColumns[0];
+// 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 四年 / 十年）的上 / 中 / 下
 
 // 联系方式：按渠道分组，每个账号一行，备注统一括注
 const contacts = [
@@ -553,11 +552,19 @@ const splitItem = (raw) => {
 				<section class="card note">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ul class="plan-list">
-						{foresightRows.map((row) => (
-							<li class:list={['plan-item', `is-${row.key}`]}>
-								<span class="plan-key">{row.label}</span>
-								<span class="plan-val">{yearForesight[row.key] || `待填写：${row.hint}`}</span>
-							</li>
+						{foresightColumns.map((col, index) => (
+							<Fragment>
+								<li class:list={['plan-stage', { 'is-first': index === 0 }]}>
+									<span>{col.horizon}</span>
+									<span class="plan-stage-year">{col.year}</span>
+								</li>
+								{foresightRows.map((row) => (
+									<li class:list={['plan-item', `is-${row.key}`]}>
+										<span class="plan-key">{row.label}</span>
+										<span class="plan-val">{col[row.key] || `待填写：${row.hint}`}</span>
+									</li>
+								))}
+							</Fragment>
 						))}
 					</ul>
 				</section>
@@ -938,7 +945,7 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 谋划摘要：一年预知的上 / 中 / 下，与固定记录同为两列圆角表格 */
+	/* 谋划摘要：各阶段预知的上 / 中 / 下，与固定记录同为两列圆角表格 */
 	.plan-list {
 		list-style: none;
 		margin: 0;
@@ -958,6 +965,29 @@ const splitItem = (raw) => {
 
 	.plan-list li + li {
 		border-top: 1px solid #e5e7eb;
+	}
+
+	/* 阶段分隔行：整行表头，左侧阶段名、右侧年份 */
+	.plan-list .plan-stage {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 4px 8px;
+		background: #f3f4f6;
+		font-size: 11px;
+		font-weight: 600;
+		color: #4b5563;
+	}
+
+	.plan-stage.is-first {
+		border-top: none;
+	}
+
+	.plan-stage-year {
+		font-weight: 400;
+		color: #9ca3af;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.plan-key {
