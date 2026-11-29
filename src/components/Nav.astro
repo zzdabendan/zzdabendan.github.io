@@ -37,7 +37,7 @@ const isActive = (href: string) =>
 			<label for="nav-check" class="nav-toggle" aria-label="打开菜单">≡</label>
 		</div>
 		<div class="nav-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-			{Array.from({ length: 24 }).map(() => (
+			{Array.from({ length: 12 }).map(() => (
 				<span class="energy-seg"><span class="seg-fill"></span></span>
 			))}
 		</div>
@@ -92,7 +92,7 @@ const isActive = (href: string) =>
 		white-space: nowrap;
 	}
 
-	/* 全宽能量条：24 段，每段代表一小时，横贯页头作为收尾基准线 */
+	/* 全宽能量条：12 段，每段代表两小时，横贯页头作为收尾基准线 */
 	.nav-bar {
 		width: 100%;
 		height: 4px;
@@ -271,10 +271,10 @@ const isActive = (href: string) =>
 	}
 
 	// 能量条：07:00 起床满格 → 23:00 入睡耗尽 → 睡眠时段缓慢回升
-	// 视觉上分成 24 段，每段代表一小时
+	// 视觉上分成 12 段，每段代表两小时
 	const WAKE_MIN = 7 * 60;
 	const SLEEP_MIN = 23 * 60;
-	const SEG_COUNT = 24;
+	const SEG_COUNT = 12;
 	const SEG_WIDTH = 100 / SEG_COUNT;
 
 	function updateNavEnergy() {
