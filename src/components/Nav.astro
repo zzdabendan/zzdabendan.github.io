@@ -172,8 +172,8 @@ const isActive = (href: string) =>
 		}
 	}
 
-	/* 移动端：折叠为汉堡菜单，点击 ≡ 展开 */
-	@media (max-width: 700px) {
+	/* 移动端与平板：折叠为汉堡菜单，点击 ≡ 展开（900px 以下内容已单栏，避免导航挤破宽度） */
+	@media (max-width: 900px) {
 		.nav-top {
 			grid-template-columns: 1fr auto auto;
 			column-gap: 8px;

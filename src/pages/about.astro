@@ -1109,8 +1109,9 @@ const splitItem = (raw) => {
 		color: var(--text);
 	}
 
-	/* 悬停弹出层 */
+	/* 悬停弹出层：隐藏时用 display:none，避免不可见弹层把手机端页面撑宽 */
 	.contact-popover {
+		display: none;
 		visibility: hidden;
 		opacity: 0;
 		position: absolute;
@@ -1144,6 +1145,7 @@ const splitItem = (raw) => {
 
 	.contact-icon:hover .contact-popover,
 	.contact-icon:focus-within .contact-popover {
+		display: block;
 		visibility: visible;
 		opacity: 1;
 	}
