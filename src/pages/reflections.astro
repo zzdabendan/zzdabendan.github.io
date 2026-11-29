@@ -64,7 +64,7 @@ const dayNum = (date: string) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 固定记录：两列表格，外框与圆角，行间细线分隔 */
+	/* 固定记录：两列表格，外框与圆角；五条记录按暖→冷排成一组色阶 */
 	.records {
 		margin-bottom: 16px;
 		border: 1px solid #e5e7eb;
@@ -78,6 +78,9 @@ const dayNum = (date: string) => {
 		display: grid;
 		grid-template-columns: 72px minmax(0, 1fr);
 		line-height: 1.8;
+		background: var(--rec-bg, #ffffff);
+		/* 左侧色条标示该条记录在色阶中的位置 */
+		box-shadow: inset 3px 0 0 var(--rec-bar, #d1d5db);
 	}
 
 	.record-row + .record-row {
@@ -85,10 +88,9 @@ const dayNum = (date: string) => {
 	}
 
 	.record-key {
-		padding: 6px 12px;
-		background: #f3f4f6;
-		border-right: 1px solid #e5e7eb;
-		color: #6b7280;
+		padding: 6px 10px 6px 14px;
+		font-weight: 600;
+		color: var(--rec-ink, #6b7280);
 	}
 
 	.record-val {
@@ -96,6 +98,13 @@ const dayNum = (date: string) => {
 		color: var(--text);
 		overflow-wrap: anywhere;
 	}
+
+	/* 色阶：起床（暖黄）→ 三餐（赤橙）→ 运动（绿）→ 睡觉（蓝）→ 收支（紫） */
+	.record-row:nth-child(1) { --rec-bar: #d97706; --rec-bg: #fdf6e8; --rec-ink: #92400e; }
+	.record-row:nth-child(2) { --rec-bar: #c2410c; --rec-bg: #fdf1ea; --rec-ink: #9a3412; }
+	.record-row:nth-child(3) { --rec-bar: #15803d; --rec-bg: #eef7f0; --rec-ink: #166534; }
+	.record-row:nth-child(4) { --rec-bar: #1d4ed8; --rec-bg: #edf2fd; --rec-ink: #1e3a8a; }
+	.record-row:nth-child(5) { --rec-bar: #6d28d9; --rec-bg: #f4eefc; --rec-ink: #5b21b6; }
 
 	/* 三级标题：固定记录/今日感悟，和知识库 h3 一致 */
 	.records-label {
