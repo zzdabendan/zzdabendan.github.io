@@ -28,10 +28,7 @@ const playerSrc = `https://www.bilibili.com/blackboard/live/live-mobile-playerV3
 		></iframe>
 	</div>
 	<div class="live-bar">
-		<span class="live-meta">
-			<span class="live-dot" aria-hidden="true"></span>
-			{title} · 房间 {roomId}
-		</span>
+		<span class="live-meta">房间 {roomId}</span>
 		<a class="live-link" href={roomUrl} target="_blank" rel="noopener noreferrer">前往直播间 →</a>
 	</div>
 </div>
@@ -79,14 +76,6 @@ const playerSrc = `https://www.bilibili.com/blackboard/live/live-mobile-playerV3
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-
-	.live-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: #9ca3af;
-		flex-shrink: 0;
 	}
 
 	.live-link {
