@@ -3,6 +3,10 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import { foresightColumns, foresightRows } from '../data/foresight';
+import { reflections } from '../data/reflections';
+
+// 右栏「我的感悟」直接取最新一篇，无需手动同步
+const latestReflection = reflections[0];
 
 // 右栏「我的谋划」展示预知层里「一年」阶段的上 / 中 / 下
 const yearForesight = foresightColumns.find((c) => c.horizon === '一年') ?? foresightColumns[0];
@@ -534,8 +538,18 @@ const splitItem = (raw) => {
 
 				<section class="card note">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					<p class="note-meta">2026/11/29 · 周日 · 南昌 · 晴</p>
-					<p class="note-text">从今天起固定记录起床、三餐、运动、睡觉、收支，看看一段时间后能回答什么问题。</p>
+					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
+					{latestReflection.records.length > 0 && (
+						<ul class="note-records">
+							{latestReflection.records.map((r) => (
+								<li>
+									<span class="note-rec-key">{r.category}</span>
+									<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+								</li>
+							))}
+						</ul>
+					)}
+					<p class="note-text">{latestReflection.insight}</p>
 				</section>
 
 				<section class="card note">
@@ -859,10 +873,40 @@ const splitItem = (raw) => {
 	}
 
 	.note-text {
-		margin: 0 0 14px;
+		margin: 0;
 		font-size: 14px;
 		line-height: 1.9;
 		color: #333333;
+		display: -webkit-box;
+		-webkit-line-clamp: 6;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	/* 感悟栏里的今日固定记录：左侧分类，右侧内容 */
+	.note-records {
+		list-style: none;
+		margin: 0 0 12px;
+		padding: 0;
+		display: grid;
+		gap: 4px;
+	}
+
+	.note-records li {
+		display: grid;
+		grid-template-columns: 34px minmax(0, 1fr);
+		gap: 6px;
+		font-size: 12px;
+		line-height: 1.6;
+	}
+
+	.note-rec-key {
+		color: #6b7280;
+	}
+
+	.note-rec-val {
+		color: #333333;
+		overflow-wrap: anywhere;
 	}
 
 	/* 卡片标题可点击跳转：保留标题样式，右侧箭头提示可点击 */
