@@ -534,8 +534,6 @@ const splitItem = (raw) => {
 
 			<!-- 第三栏：最新感悟节选（静态，需要时手动更新） -->
 			<aside class="col-note">
-				<LiveBili roomId="21648980" title="我的直播间" />
-
 				<section class="card note">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
@@ -570,6 +568,7 @@ const splitItem = (raw) => {
 				<!-- 自我介绍 -->
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
+					<LiveBili roomId="21648980" title="我的直播间" />
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员，负责客服技术维护与客户服务。毕业于江西信息应用职业技术学院计算机网络技术专业，学过组网技术、Linux 系统、无线技术、Windows 系统、综合布线等课程。</p>
 					<p class="intro-text">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。工作之外维护这个个人主页和个人知识库，记录生活方法、学校功课与工作运维笔记，也在写博客文章和每日感悟。目前关注的学习方向是个人成长。长期目标是坚持锻炼健身，保持健康的身体。</p>
 					<p class="intro-text contact-icons">联系方式：
@@ -861,10 +860,7 @@ const splitItem = (raw) => {
 		margin-bottom: 0;
 	}
 
-	/* 右栏顶部的直播窗口：间距交给 grid gap（24px）统一处理 */
-	.col-note :global(.live-bili) {
-		margin: 0;
-	}
+	/* 右栏卡片之间由 grid gap 统一控制间距 */
 
 	.note-meta {
 		margin: 0 0 10px;
