@@ -879,28 +879,36 @@ const splitItem = (raw) => {
 		overflow: hidden;
 	}
 
-	/* 感悟栏里的今日固定记录：左侧分类，右侧内容 */
+	/* 感悟栏里的今日固定记录：两列表格，外框圆角 */
 	.note-records {
 		list-style: none;
 		margin: 0 0 12px;
 		padding: 0;
-		display: grid;
-		gap: 4px;
+		border: 1px solid #e5e7eb;
+		border-radius: 6px;
+		overflow: hidden;
+		font-size: 12px;
 	}
 
 	.note-records li {
 		display: grid;
-		grid-template-columns: 34px minmax(0, 1fr);
-		gap: 6px;
-		font-size: 12px;
+		grid-template-columns: 40px minmax(0, 1fr);
 		line-height: 1.6;
 	}
 
+	.note-records li + li {
+		border-top: 1px solid #e5e7eb;
+	}
+
 	.note-rec-key {
+		padding: 4px 6px;
+		background: #f3f4f6;
+		border-right: 1px solid #e5e7eb;
 		color: #6b7280;
 	}
 
 	.note-rec-val {
+		padding: 4px 8px;
 		color: #333333;
 		overflow-wrap: anywhere;
 	}

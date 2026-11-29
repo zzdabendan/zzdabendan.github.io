@@ -22,10 +22,12 @@ const dayNum = (date: string) => {
 					{entry.records.length > 0 && (
 					<h3 class="records-label">固定记录</h3>
 					<div class="records">
-							{entry.records.map((rec) => {
-								const parts = [rec.category, rec.status, rec.detail].filter(Boolean);
-								return <p class="record-line">{parts.join('，')}</p>;
-							})}
+							{entry.records.map((rec) => (
+								<div class="record-row">
+									<span class="record-key">{rec.category}</span>
+									<span class="record-val">{[rec.status, rec.detail].filter(Boolean).join('，')}</span>
+								</div>
+							))}
 						</div>
 					)}
 
@@ -62,22 +64,37 @@ const dayNum = (date: string) => {
 		border-bottom: 2px solid #555555;
 	}
 
+	/* 固定记录：两列表格，外框与圆角，行间细线分隔 */
 	.records {
 		margin-bottom: 16px;
+		border: 1px solid #e5e7eb;
+		border-radius: 8px;
+		overflow: hidden;
+		background: #ffffff;
+		font-size: 14px;
+	}
+
+	.record-row {
+		display: grid;
+		grid-template-columns: 72px minmax(0, 1fr);
+		line-height: 1.8;
+	}
+
+	.record-row + .record-row {
+		border-top: 1px solid #e5e7eb;
+	}
+
+	.record-key {
+		padding: 6px 12px;
 		background: #f3f4f6;
-		border-radius: 4px;
-		padding: 10px 14px;
+		border-right: 1px solid #e5e7eb;
+		color: #6b7280;
 	}
 
-	.record-line {
-		font-size: 15px;
-		line-height: 1.9;
+	.record-val {
+		padding: 6px 12px;
 		color: var(--text);
-		margin-bottom: 4px;
-	}
-
-	.record-line:last-child {
-		margin-bottom: 0;
+		overflow-wrap: anywhere;
 	}
 
 	/* 三级标题：固定记录/今日感悟，和知识库 h3 一致 */
