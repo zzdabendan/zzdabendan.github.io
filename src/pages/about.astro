@@ -556,7 +556,7 @@ const splitItem = (raw) => {
 						{foresightRows.map((row) => (
 							<li class:list={['plan-item', `is-${row.key}`]}>
 								<span class="plan-key">{row.label}</span>
-								{yearForesight[row.key] || `待填写：${row.hint}`}
+								<span class="plan-val">{yearForesight[row.key] || `待填写：${row.hint}`}</span>
 							</li>
 						))}
 					</ul>
@@ -937,29 +937,39 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 谋划摘要：一年预知的上 / 中 / 下 */
+	/* 谋划摘要：一年预知的上 / 中 / 下，与固定记录同为两列圆角表格 */
 	.plan-list {
 		list-style: none;
-		margin: 0 0 14px;
+		margin: 0;
 		padding: 0;
+		border: 1px solid #e5e7eb;
+		border-radius: 6px;
+		overflow: hidden;
+		font-size: 12px;
 	}
 
 	.plan-list li {
-		font-size: 14px;
-		line-height: 1.9;
+		display: grid;
+		grid-template-columns: 40px minmax(0, 1fr);
+		line-height: 1.6;
 		color: #333333;
-		padding: 5px 0;
-		border-bottom: 1px solid #ececec;
 	}
 
-	.plan-list li:last-child {
-		border-bottom: none;
+	.plan-list li + li {
+		border-top: 1px solid #e5e7eb;
 	}
 
 	.plan-key {
+		padding: 4px 6px;
+		background: #f3f4f6;
+		border-right: 1px solid #e5e7eb;
 		color: #9ca3af;
-		font-size: 13px;
-		margin-right: 8px;
+		font-size: 12px;
+	}
+
+	.plan-val {
+		padding: 4px 8px;
+		overflow-wrap: anywhere;
 	}
 
 	/* 预知上 / 中 / 下着色，与 plan 页预知层一致 */
