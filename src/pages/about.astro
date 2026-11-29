@@ -559,7 +559,7 @@ const splitItem = (raw) => {
 									<span class="plan-stage-year">{col.year}</span>
 								</li>
 								{foresightRows.map((row) => (
-									<li class:list={['plan-item', `is-${row.key}`]}>
+									<li class:list={['plan-item', `is-${row.key}`, { 'is-now': index === 0 }]}>
 										<span class="plan-key">{row.label}</span>
 										<span class="plan-val">{col[row.key] || `待填写：${row.hint}`}</span>
 									</li>
@@ -967,36 +967,38 @@ const splitItem = (raw) => {
 		border-top: 1px solid #e5e7eb;
 	}
 
-	/* 阶段分隔行：整行表头，左侧阶段名、右侧年份，配色同预知层表头 */
+	/* 阶段分隔行：整行表头，左侧阶段名、右侧年份；只有当年阶段加深，其余弱化 */
 	.plan-list .plan-stage {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 8px;
 		padding: 4px 8px;
-		background: #e5e5e5;
+		background: #f7f7f7;
 		font-size: 11px;
-		font-weight: 700;
-		color: #111111;
+		font-weight: 600;
+		color: #9ca3af;
 	}
 
-	.plan-stage.is-first {
+	.plan-list .plan-stage.is-first {
+		background: #e5e5e5;
+		font-weight: 700;
+		color: #111111;
 		border-top: none;
 	}
 
 	.plan-stage-year {
 		font-weight: 400;
-		color: #6b7280;
+		color: #9ca3af;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* 情景格：白字深底，与预知层行首一致 */
+	/* 情景格：默认灰底灰字，只有当年阶段才用深色底白字 */
 	.plan-key {
 		padding: 4px 6px;
-		background: #6b7280;
+		background: #f7f7f7;
 		border-right: 1px solid #e5e7eb;
-		color: #ffffff;
-		font-weight: 700;
+		color: #9ca3af;
 		font-size: 12px;
 		text-align: center;
 	}
@@ -1006,15 +1008,26 @@ const splitItem = (raw) => {
 		overflow-wrap: anywhere;
 	}
 
+	/* 当年（一年）阶段：白字深底，与预知层行首一致 */
+	.plan-item.is-now .plan-key {
+		color: #ffffff;
+		font-weight: 700;
+	}
+
 	/* 情景配色与 plan 页预知层一致：上绿 / 中蓝 / 下红 */
-	.plan-item.is-up .plan-key { background: #2e7d32; }
-	.plan-item.is-up .plan-val { background: #e8f5e9; color: #1b5e20; }
+	.plan-item.is-now.is-up .plan-key { background: #2e7d32; }
+	.plan-item.is-now.is-up .plan-val { background: #e8f5e9; color: #1b5e20; }
 
-	.plan-item.is-mid .plan-key { background: #1a4b9b; }
-	.plan-item.is-mid .plan-val { background: #e8f0fe; color: #1a4b9b; }
+	.plan-item.is-now.is-mid .plan-key { background: #1a4b9b; }
+	.plan-item.is-now.is-mid .plan-val { background: #e8f0fe; color: #1a4b9b; }
 
-	.plan-item.is-down .plan-key { background: #c62828; }
-	.plan-item.is-down .plan-val { background: #fdecea; color: #b3261e; }
+	.plan-item.is-now.is-down .plan-key { background: #c62828; }
+	.plan-item.is-now.is-down .plan-val { background: #fdecea; color: #b3261e; }
+
+	/* 三年及以后：正文用中性灰，整组退到背景 */
+	.plan-item:not(.is-now) .plan-val {
+		color: #9ca3af;
+	}
 
 	/* 宽栏顺序：自我介绍 → 我的资产 */
 	.card.intro { order: 1; }
