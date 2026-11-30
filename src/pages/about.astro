@@ -90,11 +90,13 @@ const skillTags = ['个人', '社会'].flatMap((category) =>
 		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }))
 );
 
-// 技能公式试点：把「运动」「写作」显示成「子项 = 技能」的结构，其余标签保持原名
-const skillFormulas: Record<string, string> = {
-	运动: '饮食 + 睡眠 + 训练 = 运动',
-	写作: '记录 + 修改 + 发布 = 写作',
+// 技能公式：统一为「子项 + 子项 + 子项 = 技能」，每行一条
+// 已确定的先填子项，其余用「待填」占位，之后逐个补齐
+const skillParts: Record<string, string[]> = {
+	运动: ['饮食', '睡眠', '训练'],
+	写作: ['记录', '修改', '发布'],
 };
+const placeholderParts = ['待填', '待填', '待填'];
 
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
@@ -597,10 +599,19 @@ const splitItem = (raw) => {
 				<!-- 我的技能：独立栏目，标签仍取知识库目录 -->
 				<section class="card note" id="skills">
 					<h2>我的技能</h2>
-					<div class="tag-cloud">
-						{skillTags.map((tag) => (
-							<a class="skill-tag skill-tag-link" href={tag.href}>{skillFormulas[tag.label] ?? tag.label}</a>
-						))}
+					<div class="skill-list">
+						{skillTags.map((tag) => {
+							const parts = skillParts[tag.label];
+							return (
+								<p class="skill-line">
+									<span class:list={['skill-parts', { 'is-empty': !parts }]}>
+										{(parts ?? placeholderParts).join(' + ')}
+									</span>
+									<span class="skill-equals">=</span>
+									<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+								</p>
+							);
+						})}
 					</div>
 				</section>
 
@@ -1170,29 +1181,36 @@ const splitItem = (raw) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 我的技能：普通正文文本 + 链接样式，标签之间用顿号分隔 */
-	.tag-cloud {
+	/* 我的技能：每行一条公式「子项 + 子项 + 子项 = 技能」，技能名保留知识库链接 */
+	.skill-list {
 		font-size: 15px;
 		line-height: 1.9;
 		color: var(--text);
 		margin-top: 4px;
 	}
 
+	.skill-line {
+		margin: 0;
+		/* 公式过长换行时悬挂缩进，第二行与等号后对齐，不与行首混淆 */
+		padding-left: 1em;
+		text-indent: -1em;
+	}
+
+	.skill-parts.is-empty {
+		color: #9ca3af;
+	}
+
+	.skill-equals {
+		margin: 0 6px;
+	}
+
 	.skill-tag {
 		color: #2563eb;
 		text-decoration: none;
-		/* 公式形式的标签整体换行，不在加号、等号之间断开 */
-		white-space: nowrap;
 	}
 
 	.skill-tag:hover {
 		text-decoration: underline;
-	}
-
-	/* 标签之间用顿号分隔 */
-	.skill-tag:not(:last-child)::after {
-		content: '、';
-		color: var(--text);
 	}
 
 	/* 文档式介绍段落 */
