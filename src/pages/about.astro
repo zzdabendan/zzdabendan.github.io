@@ -17,8 +17,8 @@ const aboutSections = [
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
 	{ id: 'reflections', label: '我的感悟' },
-	{ id: 'skills', label: '我的技能' },
 	{ id: 'plan', label: '我的谋划' },
+	{ id: 'skills', label: '我的技能' },
 	{ id: 'assets', label: '我的资产' },
 ];
 
@@ -591,25 +591,6 @@ const splitItem = (raw) => {
 					</ul>
 				</section>
 
-				<!-- 我的技能：独立栏目，标签仍取知识库目录 -->
-				<section class="card note" id="skills">
-					<h2>我的技能</h2>
-					<div class="skill-list">
-						{skillTags.map((tag) => {
-							const parts = skillParts[tag.label];
-							return (
-								<p class="skill-line">
-									<span class:list={['skill-parts', { 'is-empty': !parts }]}>
-										{(parts ?? placeholderParts).join(' + ')}
-									</span>
-									<span class="skill-equals">=</span>
-									<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-								</p>
-							);
-						})}
-					</div>
-				</section>
-
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
@@ -627,6 +608,25 @@ const splitItem = (raw) => {
 								))}
 							</ul>
 						))}
+					</div>
+				</section>
+
+				<!-- 我的技能：独立栏目，公式数据与知识库首页共用 -->
+				<section class="card note" id="skills">
+					<h2>我的技能</h2>
+					<div class="skill-list">
+						{skillTags.map((tag) => {
+							const parts = skillParts[tag.label];
+							return (
+								<p class="skill-line">
+									<span class:list={['skill-parts', { 'is-empty': !parts }]}>
+										{(parts ?? placeholderParts).join(' + ')}
+									</span>
+									<span class="skill-equals">=</span>
+									<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+								</p>
+							);
+						})}
 					</div>
 				</section>
 
