@@ -23,7 +23,7 @@ export const reflections: Reflection[] = [
 		weather: '晴',
 		records: [
 			{ category: '起床', status: '10:00', detail: '' },
-			{ category: '三餐', status: '', detail: '中：辣椒炒肉、鸡蛋肉饼汤、米饭、橘子、水' },
+			{ category: '三餐', status: '', detail: '中：辣椒炒肉、鸡蛋肉饼汤、米饭、橘子、水；晚：土豆、白菜' },
 			{ category: '运动', status: '', detail: '' },
 			{ category: '睡觉', status: '23:00–02:00，06:00–10:00', detail: '7 小时' },
 			{ category: '收支', status: '', detail: '' },
