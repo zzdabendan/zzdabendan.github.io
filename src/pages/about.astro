@@ -12,7 +12,7 @@ const latestReflection = reflections[0];
 const aboutSections = [
 	{ id: 'intro', label: '自我介绍' },
 	{ id: 'timeline', label: '我的经历' },
-	{ id: 'map', label: '活动地图' },
+	{ id: 'map', label: '活动范围' },
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
 	{ id: 'reflections', label: '我的感悟' },
@@ -90,7 +90,7 @@ const skillTags = ['个人', '社会'].flatMap((category) =>
 		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }))
 );
 
-// 活动地图：常去地点，坐标为大致位置，按实际调整
+// 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
 	{ name: '八一广场', lat: 28.6825, lng: 115.8917, desc: '市中心，常经停' },
 	{ name: '南昌理工学校', lat: 28.7425, lng: 115.8268, desc: '2026/10 网络管理员考试' },
@@ -619,10 +619,10 @@ const splitItem = (raw) => {
 
 			</aside>
 
-			<!-- 宽栏：活动地图 + 我的资产 -->
+			<!-- 宽栏：活动范围 + 我的资产 -->
 			<aside class="col-main">
 				<section class="card side-map" id="map">
-					<h2>活动地图</h2>
+					<h2>活动范围</h2>
 					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
 						<button class="map-open" type="button">正在准备地图…</button>
 					</div>
@@ -1103,7 +1103,7 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 宽栏顺序：活动地图 → 我的资产 */
+	/* 宽栏顺序：活动范围 → 我的资产 */
 	.card.side-map { order: 1; }
 	.card.assets { order: 2; }
 
@@ -1675,7 +1675,7 @@ const splitItem = (raw) => {
 		font-size: 15px;
 	}
 
-	/* 活动地图：默认占位，点击后加载 Leaflet */
+	/* 活动范围：默认占位，点击后加载 Leaflet */
 	.map-facade {
 		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
 		position: relative;
