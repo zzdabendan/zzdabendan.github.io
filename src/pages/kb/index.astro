@@ -70,25 +70,33 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 						<section data-group={group.category}>
 							<h2 id={group.category}>{group.category}</h2>
 							<div class="kb-links">
-								{group.items.map((article) => {
-									const parts = skillParts[article.data.title];
-									return (
-										<p class="kb-line">
-											<span class:list={['kb-parts', { 'is-empty': !parts }]}>
-												{(parts ?? placeholderParts).join(' + ')}
-											</span>
-											<span class="kb-equals">=</span>
-											<a
-												href={`/kb/${article.id}/`}
-												class="kb-link"
-												data-tags={JSON.stringify(article.data.tags ?? [])}
-											>
-												{article.data.title}
-											</a>
-										</p>
-									);
-								})}
-							</div>
+									<table class="kb-table">
+										<thead>
+											<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+										</thead>
+										<tbody>
+											{group.items.map((article) => {
+												const parts = skillParts[article.data.title];
+												return (
+													<tr class="kb-line">
+														<th scope="row" class="kb-skill">
+															<a
+																href={`/kb/${article.id}/`}
+																class="kb-link"
+																data-tags={JSON.stringify(article.data.tags ?? [])}
+															>
+																{article.data.title}
+															</a>
+														</th>
+														<td class:list={['kb-parts', { 'is-empty': !parts }]}>
+															{(parts ?? placeholderParts).join('、')}
+														</td>
+													</tr>
+												);
+											})}
+										</tbody>
+									</table>
+								</div>
 						</section>
 					))
 				}
@@ -110,7 +118,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 					btns.forEach((b) => b.classList.remove('active'));
 					btn.classList.add('active');
 
-					// 公式整行显隐：只藏链接会留下半条公式
+					// 表格整行显隐：只藏链接会留下不完整的行
 					lines.forEach((line) => {
 						const link = line.querySelector('.kb-link');
 						const tags = JSON.parse(link.dataset.tags || '[]');
@@ -173,26 +181,43 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	/* 公式式文章列表：与关于页技能栏一致，每行「子项 + 子项 + 子项 = 标题」 */
-	.kb-links {
+	/* 无边框两列表格：技能名列保持紧凑，构成元素列自然折行 */
+	.kb-table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
 		margin: 8px 0 24px;
 		font-size: 15px;
-		line-height: 1.9;
+		line-height: 1.8;
 	}
 
-	.kb-line {
-		margin: 0;
-		/* 公式过长换行时悬挂缩进，第二行与等号后对齐 */
-		padding-left: 1em;
-		text-indent: -1em;
+	.kb-table th,
+	.kb-table td {
+		padding: 5px 0;
+		text-align: left;
+		vertical-align: top;
+		background: transparent;
+		border: 0;
 	}
 
-	.kb-parts.is-empty {
+	.kb-table thead th {
+		padding-top: 0;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	.kb-table thead th:first-child {
+		width: 96px;
+	}
+
+	.kb-table .kb-skill {
+		padding-right: 16px;
+		font-weight: 500;
+	}
+
+	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
-	}
-
-	.kb-equals {
-		margin: 0 6px;
 	}
 
 	/* 分组导航：纯文字链接，任何状态都不显示下划线 */
