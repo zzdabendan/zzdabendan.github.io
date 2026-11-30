@@ -17,7 +17,13 @@ export type ForesightRow = {
 };
 
 export const foresightColumns: ForesightColumn[] = [
-	{ horizon: '一年', year: 2027, up: '', mid: '', down: '' },
+	{
+		horizon: '一年',
+		year: 2027,
+		up: '换到一份更合适的运维工作，收入提高；存款超过 1 万，锻炼和写作都变成稳定习惯。',
+		mid: '继续现在的运维岗位，兼职照常。每月收支转正，年底存款到 1 万；保持锻炼和每日记录。',
+		down: '公司变动或兼职中断。先留够 3 个月固定支出，再凭运维经验和网络管理员证书找下一份；作息上先保睡眠。',
+	},
 	{ horizon: '三年', year: 2029, up: '', mid: '', down: '' },
 	{ horizon: '四年', year: 2030, up: '', mid: '', down: '' },
 	{ horizon: '十年', year: 2036, up: '', mid: '', down: '' },
