@@ -8,16 +8,16 @@ import { reflections } from '../data/reflections';
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
 
-// 栏目索引：标题下的一行锚点导航，兴趣爱好/联系方式/我的技能指向自我介绍卡片内的段落
+// 栏目索引：标题下的一行锚点导航，兴趣爱好/联系方式指向自我介绍卡片内的段落
 const aboutSections = [
 	{ id: 'intro', label: '自我介绍' },
 	{ id: 'timeline', label: '我的经历' },
 	{ id: 'map', label: '活动地图' },
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
-	{ id: 'skills', label: '我的技能' },
 	{ id: 'reflections', label: '我的感悟' },
 	{ id: 'plan', label: '我的谋划' },
+	{ id: 'skills', label: '我的技能' },
 	{ id: 'assets', label: '我的资产' },
 ];
 
@@ -589,9 +589,19 @@ const splitItem = (raw) => {
 						))}
 					</div>
 				</section>
+
+				<!-- 我的技能：从自我介绍抽出为独立栏目，标签仍取知识库目录 -->
+				<section class="card note" id="skills">
+					<h2>我的技能</h2>
+					<div class="tag-cloud">
+						{skillTags.map((tag) => (
+							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+						))}
+					</div>
+				</section>
 			</aside>
 
-			<!-- 宽栏：自我介绍 + 我的技能 + 我的资产 -->
+			<!-- 宽栏：自我介绍 + 我的资产 -->
 			<aside class="col-main">
 				<!-- 自我介绍 -->
 				<section class="card intro" id="intro">
@@ -614,11 +624,6 @@ const splitItem = (raw) => {
 									<span class="contact-popover-tip">{item.url ? '点击跳转' : '点击复制'}</span>
 								</span>
 							</span>
-						))}
-					</p>
-					<p class="intro-text tag-cloud" id="skills">我的技能：
-						{skillTags.map((tag) => (
-							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
 						))}
 					</p>
 				</section>
