@@ -873,6 +873,7 @@ const splitItem = (raw) => {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: 4px 20px;
 		margin: 0 0 24px;
 		font-size: 14px;
 		line-height: 1.8;
@@ -886,12 +887,6 @@ const splitItem = (raw) => {
 
 	.about-nav a:hover {
 		text-decoration: underline;
-	}
-
-	.about-nav a:not(:last-child)::after {
-		content: '·';
-		margin: 0 10px;
-		color: #d1d5db;
 	}
 
 	/* 锚点跳转后为顶部导航留出空间，避免栏目被遮住 */
