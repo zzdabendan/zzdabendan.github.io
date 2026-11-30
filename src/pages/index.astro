@@ -17,14 +17,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 					<path class="swirl-line" d="M67.5 60.0L67.9 61.4L68.0 62.9L67.8 64.5L67.3 66.1L66.4 67.7L65.2 69.1L63.8 70.3L62.0 71.3L60.0 72.0L57.8 72.3L55.6 72.2L53.3 71.7L51.0 70.7L48.9 69.3L47.0 67.5L45.5 65.3L44.3 62.8L43.5 60.0L43.3 57.1L43.6 54.0L44.5 51.0L45.9 48.1L47.8 45.5L50.3 43.2L53.2 41.3L56.5 39.9L60.0 39.1L63.7 38.9L67.5 39.4L71.2 40.6L74.7 42.4L77.9 44.9L80.7 48.0L82.9 51.7L84.5 55.7L85.4 60.0L85.5 64.5L84.8 69.0L83.3 73.4L81.0 77.6L77.9 81.4L74.2 84.6L69.9 87.1L65.1 88.9L60.0 89.9L54.7 89.9L49.4 89.0L44.3 87.2L39.5 84.4L35.2 80.8L31.5 76.4L28.6 71.4L26.7 65.9L25.6 60.0L25.7 53.9L26.8 47.9L29.0 42.1L32.2 36.6L36.3 31.8L41.3 27.7L47.1 24.4L53.3 22.2L60.0 21.2L66.8 21.3L73.6 22.6L80.2 25.1L86.2 28.7L91.7 33.4L96.2 39.1L99.8 45.5L102.2 52.6L103.3 60.0" transform="rotate(180 60 60)" />
 				</svg>
 			</div>
-			<div class="hero-search">
-				<input
-					type="text"
-					id="deepseek-input"
-					class="search-input"
-					placeholder="是否存在一件事，让所有人都开心"
-				/>
-				<button class="search-btn" onclick="goDeepSeek()">提问</button>
+			<div class="hero-ask">
+				<div class="hero-search">
+					<input
+						type="text"
+						id="deepseek-input"
+						class="search-input"
+						placeholder="是否存在一件事，让所有人都开心"
+					/>
+					<button class="search-btn" onclick="goDeepSeek()">提问</button>
+					<button class="search-btn search-btn-ghost" onclick="goQwen()">千问</button>
+				</div>
+				<p class="search-hint" id="qwen-hint" role="status" aria-live="polite"></p>
 			</div>
 		</div>
 	</section>
@@ -49,6 +53,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			if (e.key === 'Enter') goDeepSeek();
 		});
 	});
+
+	// 千问访客模式：该页面不接收 URL 传参，先复制问题再跳转
+	function showQwenHint(text) {
+		const hint = document.getElementById('qwen-hint');
+		if (!hint) return;
+		hint.textContent = text;
+		hint.classList.add('is-visible');
+		clearTimeout(showQwenHint.timer);
+		showQwenHint.timer = setTimeout(() => hint.classList.remove('is-visible'), 6000);
+	}
+
+	async function goQwen() {
+		const input = document.getElementById('deepseek-input');
+		if (!input) return;
+		const q = input.value.trim();
+		if (!q) return;
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(q);
+			copied = true;
+		} catch (e) {
+			copied = false;
+		}
+		showQwenHint(copied ? '问题已复制，到千问页粘贴即可' : '已打开千问访客模式，请手动输入问题');
+		window.open('https://chat.qwen.ai/c/guest', '_blank', 'noopener');
+		input.value = '';
+	}
 </script>
 
 <style>
@@ -120,13 +151,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		padding-bottom: 0;
 	}
 
-	/* 提问框：首页英雄区，漩涡下方居中 */
+	/* 提问区外壳：宽度固定，提示条绝对定位在下方，出现时不顶动布局 */
+	.hero-ask {
+		position: relative;
+		width: 388px;
+		max-width: 100%;
+		margin-top: 16px;
+	}
+
+	/* 提问框：输入 + 提问 + 千问 */
 	.hero-search {
 		display: flex;
 		gap: 8px;
-		width: 340px;
-		max-width: 100%;
-		margin-top: 16px;
+		width: 100%;
 	}
 
 	.search-input {
@@ -166,6 +203,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		background: #333333;
 	}
 
+	/* 千问按钮：次级样式，浅底描边，不抢主按钮 */
+	.search-btn-ghost {
+		color: #374151;
+		background: #ffffff;
+		border: 1px solid var(--line);
+	}
+
+	.search-btn-ghost:hover {
+		background: #f3f4f6;
+	}
+
+	/* 千问提示：绝对定位在提问框下方，淡入淡出不顶动布局 */
+	.search-hint {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		margin: 8px 0 0;
+		font-size: 12px;
+		line-height: 1.5;
+		color: #6b7280;
+		text-align: center;
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+
+	.search-hint.is-visible {
+		opacity: 1;
+	}
+
 	/* 桌面端：整页恰好一屏，hero 弹性占据剩余空间 */
 	@media (min-width: 901px) {
 		:global(body) {
@@ -198,7 +265,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		}
 
 		/* 手机端提问框占满可用宽度 */
-		.hero-search {
+		.hero-ask {
 			width: 100%;
 		}
 
