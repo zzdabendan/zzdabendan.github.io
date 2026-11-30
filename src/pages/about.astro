@@ -16,8 +16,8 @@ const aboutSections = [
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
 	{ id: 'reflections', label: '我的感悟' },
-	{ id: 'plan', label: '我的谋划' },
 	{ id: 'skills', label: '我的技能' },
+	{ id: 'plan', label: '我的谋划' },
 	{ id: 'assets', label: '我的资产' },
 ];
 
@@ -587,6 +587,16 @@ const splitItem = (raw) => {
 					</ul>
 				</section>
 
+				<!-- 我的技能：独立栏目，标签仍取知识库目录 -->
+				<section class="card note" id="skills">
+					<h2>我的技能</h2>
+					<div class="tag-cloud">
+						{skillTags.map((tag) => (
+							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+						))}
+					</div>
+				</section>
+
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
@@ -607,15 +617,6 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
-				<!-- 我的技能：从自我介绍抽出为独立栏目，标签仍取知识库目录 -->
-				<section class="card note" id="skills">
-					<h2>我的技能</h2>
-					<div class="tag-cloud">
-						{skillTags.map((tag) => (
-							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-						))}
-					</div>
-				</section>
 			</aside>
 
 			<!-- 宽栏：活动地图 + 我的资产 -->
