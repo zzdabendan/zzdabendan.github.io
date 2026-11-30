@@ -90,6 +90,12 @@ const skillTags = ['个人', '社会'].flatMap((category) =>
 		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }))
 );
 
+// 技能公式试点：把「运动」「写作」显示成「子项 = 技能」的结构，其余标签保持原名
+const skillFormulas: Record<string, string> = {
+	运动: '饮食 + 睡眠 + 训练 = 运动',
+	写作: '记录 + 修改 + 发布 = 写作',
+};
+
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
 	{ name: '八一广场', lat: 28.6825, lng: 115.8917, desc: '市中心，常经停' },
@@ -593,7 +599,7 @@ const splitItem = (raw) => {
 					<h2>我的技能</h2>
 					<div class="tag-cloud">
 						{skillTags.map((tag) => (
-							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+							<a class="skill-tag skill-tag-link" href={tag.href}>{skillFormulas[tag.label] ?? tag.label}</a>
 						))}
 					</div>
 				</section>
@@ -1175,6 +1181,8 @@ const splitItem = (raw) => {
 	.skill-tag {
 		color: #2563eb;
 		text-decoration: none;
+		/* 公式形式的标签整体换行，不在加号、等号之间断开 */
+		white-space: nowrap;
 	}
 
 	.skill-tag:hover {
