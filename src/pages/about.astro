@@ -765,7 +765,7 @@ const splitItem = (raw) => {
 
 				const canvas = document.createElement('div');
 				canvas.style.width = '100%';
-				canvas.style.height = '260px';
+				canvas.style.height = '100%';
 				canvas.style.borderRadius = '3px';
 				box.appendChild(canvas);
 
@@ -1680,7 +1680,8 @@ const splitItem = (raw) => {
 		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
 		position: relative;
 		z-index: 0;
-		min-height: 260px;
+		/* 与左栏直播间同高：左栏固定 320px 宽，播放器 16:9 → 180px；左栏宽度若改，这里同步改 */
+		height: 180px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1689,10 +1690,9 @@ const splitItem = (raw) => {
 		background: #fafafa;
 	}
 
-	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0 */
+	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0；高度沿用占位高度 */
 	.map-facade.is-open {
 		display: block;
-		min-height: 0;
 		padding: 0;
 		border: none;
 		background: none;
@@ -1720,5 +1720,14 @@ const splitItem = (raw) => {
 		font-size: 13px;
 		color: #6b7280;
 		margin-top: 8px;
+	}
+
+	/* 单栏时地图与直播间同宽，沿用 16:9 即可同高；直播间最大宽 420px，对应高度封顶 236px */
+	@media (max-width: 900px) {
+		.map-facade {
+			height: auto;
+			aspect-ratio: 16 / 9;
+			max-height: 236px;
+		}
 	}
 </style>
