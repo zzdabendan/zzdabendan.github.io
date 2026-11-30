@@ -536,17 +536,17 @@ const splitItem = (raw) => {
 				<section class="card note">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
-					{latestReflection.records.length > 0 && (
-						<ul class="note-records">
-							{latestReflection.records.map((r) => (
-								<li>
-									<span class="note-rec-key">{r.category}</span>
-									<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-								</li>
-							))}
-						</ul>
-					)}
-					<p class="note-text">{latestReflection.insight}</p>
+					<ul class="note-records">
+						{latestReflection.records.map((r) => (
+							<li>
+								<span class="note-rec-key">{r.category}</span>
+								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+							</li>
+						))}
+						<li class="note-insight">
+							<span class="note-rec-val">{latestReflection.insight}</span>
+						</li>
+					</ul>
 				</section>
 
 				<section class="card note">
@@ -876,21 +876,10 @@ const splitItem = (raw) => {
 		color: #6b7280;
 	}
 
-	.note-text {
-		margin: 0;
-		font-size: 14px;
-		line-height: 1.9;
-		color: #333333;
-		display: -webkit-box;
-		-webkit-line-clamp: 6;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-
-	/* 感悟栏里的今日固定记录：两列表格，外框圆角，配色与感悟页同一套色阶 */
+	/* 感悟栏里的今日记录：一张两列表，固定记录 + 感悟行，与感悟页同一套结构 */
 	.note-records {
 		list-style: none;
-		margin: 0 0 12px;
+		margin: 0;
 		padding: 0;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
@@ -920,6 +909,22 @@ const splitItem = (raw) => {
 		padding: 4px 8px;
 		color: #333333;
 		overflow-wrap: anywhere;
+	}
+
+	/* 感悟行：同表最后一行，整行跨两列，色条退为中性灰，摘要截断到 6 行 */
+	.note-records li.note-insight {
+		grid-template-columns: minmax(0, 1fr);
+		box-shadow: inset 3px 0 0 #d1d5db;
+	}
+
+	.note-insight .note-rec-val {
+		padding: 5px 8px 5px 9px;
+		font-size: 13px;
+		line-height: 1.8;
+		display: -webkit-box;
+		-webkit-line-clamp: 6;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 
 	/* 色阶与感悟页固定记录保持一致：起床 → 三餐 → 运动 → 睡觉 → 收支 */
