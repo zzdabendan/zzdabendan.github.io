@@ -902,12 +902,12 @@ const splitItem = (raw) => {
 	.note-rec-key {
 		padding: 4px 6px 4px 9px;
 		font-weight: 600;
-		color: var(--rec-ink, #6b7280);
+		color: var(--text);
 	}
 
 	.note-rec-val {
 		padding: 4px 8px;
-		color: #333333;
+		color: var(--text);
 		overflow-wrap: anywhere;
 	}
 
@@ -927,12 +927,12 @@ const splitItem = (raw) => {
 		overflow: hidden;
 	}
 
-	/* 色阶与感悟页固定记录保持一致：起床 → 三餐 → 运动 → 睡觉 → 收支 */
-	.note-records li:nth-child(1) { --rec-bar: #d97706; --rec-bg: #fdf6e8; --rec-ink: #92400e; }
-	.note-records li:nth-child(2) { --rec-bar: #c2410c; --rec-bg: #fdf1ea; --rec-ink: #9a3412; }
-	.note-records li:nth-child(3) { --rec-bar: #15803d; --rec-bg: #eef7f0; --rec-ink: #166534; }
-	.note-records li:nth-child(4) { --rec-bar: #1d4ed8; --rec-bg: #edf2fd; --rec-ink: #1e3a8a; }
-	.note-records li:nth-child(5) { --rec-bar: #6d28d9; --rec-bg: #f4eefc; --rec-ink: #5b21b6; }
+	/* 色阶与感悟页固定记录保持一致：起床 → 三餐 → 运动 → 睡觉 → 收支，只染底色与色条 */
+	.note-records li:nth-child(1) { --rec-bar: #d97706; --rec-bg: #fdf6e8; }
+	.note-records li:nth-child(2) { --rec-bar: #c2410c; --rec-bg: #fdf1ea; }
+	.note-records li:nth-child(3) { --rec-bar: #15803d; --rec-bg: #eef7f0; }
+	.note-records li:nth-child(4) { --rec-bar: #1d4ed8; --rec-bg: #edf2fd; }
+	.note-records li:nth-child(5) { --rec-bar: #6d28d9; --rec-bg: #f4eefc; }
 
 	/* 卡片标题可点击跳转：保留标题样式，右侧箭头提示可点击 */
 	.card-title-link {
