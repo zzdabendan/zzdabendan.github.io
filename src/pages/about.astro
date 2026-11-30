@@ -4,9 +4,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import { foresightColumns, foresightRows } from '../data/foresight';
 import { reflections } from '../data/reflections';
+import { courses } from '../data/courses';
 
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
+
+// 栏目索引：标题下的一行锚点导航，兴趣爱好/联系方式/我的技能指向自我介绍卡片内的段落
+const aboutSections = [
+	{ id: 'intro', label: '自我介绍' },
+	{ id: 'timeline', label: '我的经历' },
+	{ id: 'map', label: '活动地图' },
+	{ id: 'hobbies', label: '兴趣爱好' },
+	{ id: 'contact', label: '联系方式' },
+	{ id: 'skills', label: '我的技能' },
+	{ id: 'reflections', label: '我的感悟' },
+	{ id: 'plan', label: '我的谋划' },
+	{ id: 'assets', label: '我的资产' },
+	{ id: 'courses', label: '我的课程' },
+];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 四年 / 十年）的上 / 中 / 下
 
@@ -494,11 +509,17 @@ const splitItem = (raw) => {
 	<article class="about">
 		<h1>关于</h1>
 
+		<nav class="about-nav" aria-label="栏目索引">
+			{aboutSections.map((s) => (
+				<a href={`#${s.id}`}>{s.label}</a>
+			))}
+		</nav>
+
 		<div class="cols">
 
 			<!-- 窄栏：活动地图 + 我的经历 -->
 			<div class="col-side">
-				<section class="card side-map">
+				<section class="card side-map" id="map">
 					<h2>活动地图</h2>
 					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
 						<button class="map-open" type="button">正在准备地图…</button>
@@ -533,7 +554,7 @@ const splitItem = (raw) => {
 
 			<!-- 第三栏：最新感悟节选（静态，需要时手动更新） -->
 			<aside class="col-note">
-				<section class="card note">
+				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
 					<ul class="note-records">
@@ -551,7 +572,7 @@ const splitItem = (raw) => {
 					</ul>
 				</section>
 
-				<section class="card note">
+				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
 						{foresightColumns.map((col, index) => (
@@ -579,8 +600,8 @@ const splitItem = (raw) => {
 					<h2>自我介绍</h2>
 					<LiveBili roomId="21648980" title="我的直播间" />
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员，负责客服技术维护与客户服务。毕业于江西信息应用职业技术学院计算机网络技术专业，学过组网技术、Linux 系统、无线技术、Windows 系统、综合布线等课程。</p>
-					<p class="intro-text">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。工作之外维护这个个人主页和个人知识库，记录生活方法、学校功课与工作运维笔记，也在写博客文章和每日感悟。目前关注的学习方向是个人成长。长期目标是坚持锻炼健身，保持健康的身体。</p>
-					<p class="intro-text contact-icons">联系方式：
+					<p class="intro-text" id="hobbies">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。工作之外维护这个个人主页和个人知识库，记录生活方法、学校功课与工作运维笔记，也在写博客文章和每日感悟。目前关注的学习方向是个人成长。长期目标是坚持锻炼健身，保持健康的身体。</p>
+					<p class="intro-text contact-icons" id="contact">联系方式：
 						{contactList.map(({ label, item }) => (
 							<span class="contact-icon">
 								{item.url ? (
@@ -597,11 +618,27 @@ const splitItem = (raw) => {
 							</span>
 						))}
 					</p>
-					<p class="intro-text tag-cloud">我的技能：
+					<p class="intro-text tag-cloud" id="skills">我的技能：
 						{skillTags.map((tag) => (
 							<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
 						))}
 					</p>
+				</section>
+
+				<!-- 我的课程：技能的获取与训练，数据在 src/data/courses.ts -->
+				<section class="card courses" id="courses">
+					<h2>我的课程</h2>
+					<ul class="course-list">
+						{courses.map((c) => (
+							<li class="course-row">
+								<div class="course-main">
+									<span class="course-name">{c.name}</span>
+									<span class="course-sub">{c.skill} · {c.source}{c.note ? ` · ${c.note}` : ''}</span>
+								</div>
+								<span class:list={['course-status', { 'is-done': c.status === '已完', 'is-learning': c.status === '在学' }]}>{c.status}</span>
+							</li>
+						))}
+					</ul>
 				</section>
 
 				<section class="card assets" id="assets">
@@ -831,6 +868,41 @@ const splitItem = (raw) => {
 		align-items: start;
 	}
 
+	/* 栏目索引：标题下的一行锚点链接，窄屏自动换行 */
+	.about-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		margin: 0 0 24px;
+		font-size: 14px;
+		line-height: 1.8;
+	}
+
+	.about-nav a {
+		color: var(--text);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.about-nav a:hover {
+		text-decoration: underline;
+	}
+
+	.about-nav a:not(:last-child)::after {
+		content: '·';
+		margin: 0 10px;
+		color: #d1d5db;
+	}
+
+	/* 锚点跳转后为顶部导航留出空间，避免栏目被遮住 */
+	.about [id] {
+		scroll-margin-top: 76px;
+	}
+
+	:global(html) {
+		scroll-behavior: smooth;
+	}
+
 	/* 资产卡在中栏内部、紧跟自我介绍，间距由自我介绍的下边距提供 */
 	.col-main .card.assets {
 		margin-top: 0;
@@ -935,6 +1007,55 @@ const splitItem = (raw) => {
 	.note-records li:nth-child(3) { --rec-bar: #94a3b8; --rec-bg: #e2e8f0; }
 	.note-records li:nth-child(4) { --rec-bar: #64748b; --rec-bg: #cbd5e1; }
 	.note-records li:nth-child(5) { --rec-bar: #475569; --rec-bg: #e2e8f0; }
+
+	/* 我的课程：每行一门课，左侧名称与技能来源，右侧状态 */
+	.course-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border: 1px solid #e5e7eb;
+		border-radius: 6px;
+		overflow: hidden;
+	}
+
+	.course-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 12px;
+	}
+
+	.course-row + .course-row {
+		border-top: 1px solid #f3f4f6;
+	}
+
+	.course-main {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.course-name {
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.course-sub {
+		font-size: 12px;
+		color: #6b7280;
+	}
+
+	.course-status {
+		flex-shrink: 0;
+		font-size: 12px;
+		color: #6b7280;
+	}
+
+	.course-status.is-done { color: #2e7d32; }
+	.course-status.is-learning { color: #1a4b9b; }
 
 	/* 卡片标题可点击跳转：保留标题样式，右侧箭头提示可点击 */
 	.card-title-link {
@@ -1049,9 +1170,10 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 宽栏顺序：自我介绍 → 我的资产 */
+	/* 宽栏顺序：自我介绍 → 我的课程 → 我的资产 */
 	.card.intro { order: 1; }
-	.card.assets { order: 2; }
+	.card.courses { order: 2; }
+	.card.assets { order: 3; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1075,7 +1197,7 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：自我介绍 → 资产 → 经历 → 感悟 → 地图 */
+		/* 手机端单栏堆叠：自我介绍 → 课程 → 资产 → 经历 → 感悟 → 地图 */
 		.cols {
 			grid-template-columns: 1fr;
 		}
@@ -1087,17 +1209,18 @@ const splitItem = (raw) => {
 		}
 
 		#intro { order: 1; }
+		#courses { order: 2; }
 		#assets {
-			order: 2;
+			order: 3;
 			margin-top: 0;
 		}
-		#timeline { order: 3; }
+		#timeline { order: 4; }
 		.card.note {
-			order: 4;
+			order: 5;
 			margin-top: 0;
 			margin-bottom: 40px;
 		}
-		.card.side-map { order: 5; }
+		.card.side-map { order: 6; }
 	}
 
 	/* 二级标题：各板块，和知识库 h2 一致 */
