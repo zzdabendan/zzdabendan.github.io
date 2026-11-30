@@ -5,6 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
+import { placeholderParts, skillParts } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -68,17 +69,26 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 					groups.map((group) => (
 						<section data-group={group.category}>
 							<h2 id={group.category}>{group.category}</h2>
-							<p class="kb-links">
-								{group.items.map((article) => (
-									<a
-										href={`/kb/${article.id}/`}
-										class="kb-link"
-										data-tags={JSON.stringify(article.data.tags ?? [])}
-									>
-										{article.data.title}
-									</a>
-								))}
-							</p>
+							<div class="kb-links">
+								{group.items.map((article) => {
+									const parts = skillParts[article.data.title];
+									return (
+										<p class="kb-line">
+											<span class:list={['kb-parts', { 'is-empty': !parts }]}>
+												{(parts ?? placeholderParts).join(' + ')}
+											</span>
+											<span class="kb-equals">=</span>
+											<a
+												href={`/kb/${article.id}/`}
+												class="kb-link"
+												data-tags={JSON.stringify(article.data.tags ?? [])}
+											>
+												{article.data.title}
+											</a>
+										</p>
+									);
+								})}
+							</div>
 						</section>
 					))
 				}
@@ -91,7 +101,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		// 标签筛选：点击标签显示对应文章，点击"全部"恢复
 		document.addEventListener('DOMContentLoaded', () => {
 			const btns = document.querySelectorAll('.tag-btn');
-			const links = document.querySelectorAll('.kb-link');
+			const lines = document.querySelectorAll('.kb-line');
 			const sections = document.querySelectorAll('section[data-group]');
 
 			btns.forEach((btn) => {
@@ -100,17 +110,18 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 					btns.forEach((b) => b.classList.remove('active'));
 					btn.classList.add('active');
 
-					links.forEach((link) => {
+					// 公式整行显隐：只藏链接会留下半条公式
+					lines.forEach((line) => {
+						const link = line.querySelector('.kb-link');
 						const tags = JSON.parse(link.dataset.tags || '[]');
-						link.style.display = !tag || tags.includes(tag) ? '' : 'none';
+						line.style.display = !tag || tags.includes(tag) ? '' : 'none';
 					});
 
-					// 隐藏空分组，并让每组最后一条不显示顿号
+					// 隐藏空分组
 					sections.forEach((sec) => {
-						const visible = [...sec.querySelectorAll('.kb-link')].filter(
+						const visible = [...sec.querySelectorAll('.kb-line')].filter(
 							(el) => el.style.display !== 'none'
 						);
-						visible.forEach((el, i) => el.classList.toggle('is-last', i === visible.length - 1));
 						sec.style.display = visible.length ? '' : 'none';
 					});
 				});
@@ -162,11 +173,26 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	/* 段落式文章列表：与关于页技能标签一致 */
+	/* 公式式文章列表：与关于页技能栏一致，每行「子项 + 子项 + 子项 = 标题」 */
 	.kb-links {
 		margin: 8px 0 24px;
 		font-size: 15px;
 		line-height: 1.9;
+	}
+
+	.kb-line {
+		margin: 0;
+		/* 公式过长换行时悬挂缩进，第二行与等号后对齐 */
+		padding-left: 1em;
+		text-indent: -1em;
+	}
+
+	.kb-parts.is-empty {
+		color: #9ca3af;
+	}
+
+	.kb-equals {
+		margin: 0 6px;
 	}
 
 	/* 分组导航：纯文字链接，任何状态都不显示下划线 */
@@ -178,17 +204,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 	.kb-links .kb-link:hover {
 		color: #1d4ed8;
 		text-decoration: none;
-	}
-
-	/* 条目之间用顿号分隔 */
-	.kb-link:not(:last-child)::after {
-		content: '、';
-		color: var(--text);
-	}
-
-	/* 标签筛选后，每组最后一条不显示顿号 */
-	.kb-link.is-last::after {
-		content: '';
 	}
 
 	/* 标签栏 */

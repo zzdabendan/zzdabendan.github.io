@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import { foresightColumns, foresightRows } from '../data/foresight';
 import { reflections } from '../data/reflections';
+import { placeholderParts, skillParts } from '../data/skills';
 
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
@@ -90,13 +91,7 @@ const skillTags = ['个人', '社会'].flatMap((category) =>
 		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }))
 );
 
-// 技能公式：统一为「子项 + 子项 + 子项 = 技能」，每行一条
-// 已确定的先填子项，其余用「待填」占位，之后逐个补齐
-const skillParts: Record<string, string[]> = {
-	运动: ['饮食', '睡眠', '训练'],
-	写作: ['记录', '修改', '发布'],
-};
-const placeholderParts = ['待填', '待填', '待填'];
+// 技能公式数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
