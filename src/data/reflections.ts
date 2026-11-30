@@ -26,7 +26,7 @@ export const reflections: Reflection[] = [
 			{ category: '三餐', status: '', detail: '早：烧卖 2 个、茶叶蛋 1 个；中：米饭、豆腐、菠菜、包心菜、猪肉、辣椒' },
 			{ category: '运动', status: '', detail: '' },
 			{ category: '睡觉', status: '03:00–07:00', detail: '4 小时' },
-			{ category: '收支', status: '', detail: '' },
+			{ category: '收支', status: '', detail: '建设银行存入 401，兼职收入 100' },
 		],
 		insight: `从今天起，每天固定记五样：起床、三餐、运动、睡觉、收支。
 不是为了打卡，也不是为了给谁看。只是觉得日子过得太快，很多事当时记得，过一个月就模糊了。
