@@ -5,6 +5,7 @@ export const skillParts: Record<string, string[]> = {
 	写作: ['记录', '修改', '发布'],
 	声音: ['力气', '呼吸', '口嘴', '共鸣'],
 	客服技术: ['协作', '清单', '文档'],
+	兼职外卖: ['接单', '取餐', '配送', '交付', '异常处理'],
 };
 
 export const placeholderParts = ['待填', '待填', '待填'];
