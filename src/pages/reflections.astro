@@ -17,22 +17,19 @@ const dayNum = (date: string) => {
 		{
 			reflections.map((entry, i) => (
 				<section class:list={['entry', { tinted: i % 2 === 1 }]}>
-					<h2 class="entry-title">{entry.date} {entry.day} · {entry.city} · {entry.weather}</h2>
+					<h2 class="entry-title">{entry.date} {entry.day} · {entry.city} · {entry.weather} · 第 {dayNum(entry.date)} 天</h2>
 
-					{entry.records.length > 0 && (
-					<h3 class="records-label">固定记录</h3>
 					<div class="records">
-							{entry.records.map((rec) => (
-								<div class="record-row">
-									<span class="record-key">{rec.category}</span>
-									<span class="record-val">{[rec.status, rec.detail].filter(Boolean).join('，')}</span>
-								</div>
-							))}
+						{entry.records.map((rec) => (
+							<div class="record-row">
+								<span class="record-key">{rec.category}</span>
+								<span class="record-val">{[rec.status, rec.detail].filter(Boolean).join('，')}</span>
+							</div>
+						))}
+						<div class="record-row record-insight">
+							<span class="record-val">{entry.insight}</span>
 						</div>
-					)}
-
-					<h3 class="insight-label">今日感悟（第 {dayNum(entry.date)} 天）</h3>
-					<p class="insight-text">{entry.insight}</p>
+					</div>
 				</section>
 			))
 		}
@@ -64,9 +61,8 @@ const dayNum = (date: string) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 固定记录：两列表格，外框与圆角；五条记录按暖→冷排成一组色阶 */
+	/* 当日记录：一张两列表，五条固定记录按暖→冷排成一组色阶 */
 	.records {
-		margin-bottom: 16px;
 		border: 1px solid #e5e7eb;
 		border-radius: 8px;
 		overflow: hidden;
@@ -106,31 +102,16 @@ const dayNum = (date: string) => {
 	.record-row:nth-child(4) { --rec-bar: #1d4ed8; --rec-bg: #edf2fd; --rec-ink: #1e3a8a; }
 	.record-row:nth-child(5) { --rec-bar: #6d28d9; --rec-bg: #f4eefc; --rec-ink: #5b21b6; }
 
-	/* 三级标题：固定记录/今日感悟，和知识库 h3 一致 */
-	.records-label {
-		font-size: 15px;
-		font-weight: 600;
-		margin: 0 0 8px;
-		padding: 2px 8px;
-		background: #d1d5db;
-		border-radius: 4px;
-		display: inline-block;
+	/* 感悟行：同一张表里的收尾段落，整行跨两列，色条退为中性灰 */
+	.record-row.record-insight {
+		grid-template-columns: minmax(0, 1fr);
+		box-shadow: inset 3px 0 0 #d1d5db;
 	}
 
-	.insight-label {
-		font-size: 15px;
-		font-weight: 600;
-		margin: 0 0 8px;
-		padding: 2px 8px;
-		background: #d1d5db;
-		border-radius: 4px;
-		display: inline-block;
-	}
-
-	.insight-text {
+	.record-insight .record-val {
+		padding: 8px 12px 8px 14px;
 		font-size: 15px;
 		line-height: 1.9;
-		color: var(--text);
 		white-space: pre-wrap;
 	}
 
