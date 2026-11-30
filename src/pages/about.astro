@@ -611,23 +611,29 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
-				<!-- 我的技能：独立栏目，公式数据与知识库首页共用 -->
+				<!-- 我的技能：独立栏目，两列表格数据与知识库首页共用 -->
 				<section class="card note" id="skills">
 					<h2>我的技能</h2>
-					<div class="skill-list">
-						{skillTags.map((tag) => {
-							const parts = skillParts[tag.label];
-							return (
-								<p class="skill-line">
-									<span class:list={['skill-parts', { 'is-empty': !parts }]}>
-										{(parts ?? placeholderParts).join(' + ')}
-									</span>
-									<span class="skill-equals">=</span>
-									<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-								</p>
-							);
-						})}
-					</div>
+					<table class="skill-table">
+						<thead>
+							<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+						</thead>
+						<tbody>
+							{skillTags.map((tag) => {
+								const parts = skillParts[tag.label];
+								return (
+									<tr>
+										<th scope="row" class="skill-name">
+											<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+										</th>
+										<td class:list={['skill-parts', { 'is-empty': !parts }]}>
+											{(parts ?? placeholderParts).join('、')}
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
 				</section>
 
 			</aside>
@@ -1176,27 +1182,44 @@ const splitItem = (raw) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 我的技能：每行一条公式「子项 + 子项 + 子项 = 技能」，技能名保留知识库链接 */
-	.skill-list {
-		font-size: 15px;
-		line-height: 1.9;
-		color: var(--text);
+	/* 我的技能：无边框两列表格，技能名保留知识库链接 */
+	.skill-table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
 		margin-top: 4px;
+		font-size: 15px;
+		line-height: 1.8;
+		color: var(--text);
 	}
 
-	.skill-line {
-		margin: 0;
-		/* 公式过长换行时悬挂缩进，第二行与等号后对齐，不与行首混淆 */
-		padding-left: 1em;
-		text-indent: -1em;
+	.skill-table th,
+	.skill-table td {
+		padding: 5px 0;
+		text-align: left;
+		vertical-align: top;
+		background: transparent;
+		border: 0;
 	}
 
-	.skill-parts.is-empty {
+	.skill-table thead th {
+		padding-top: 0;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	.skill-table thead th:first-child {
+		width: 96px;
+	}
+
+	.skill-table .skill-name {
+		padding-right: 16px;
+		font-weight: 500;
+	}
+
+	.skill-table .skill-parts.is-empty {
 		color: #9ca3af;
-	}
-
-	.skill-equals {
-		margin: 0 6px;
 	}
 
 	.skill-tag {
