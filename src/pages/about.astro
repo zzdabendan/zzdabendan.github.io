@@ -396,11 +396,11 @@ const totalDeposit = depositRows.reduce((s, r) => s + r.value, 0);
 
 // 物品卡内部的四个状态节，顺序与资金卡对齐：收入→使用、花费→维护、欠款→清理、存款→存放
 // 现有条目：白箱黑箱属于存放，其余各卡属于使用；维护与清理先留空
-function zoneStates(zone: { name: string; items: string[] }) {
+function zoneStates(zone: { name: string; items: string[]; states?: Record<string, string[]> }) {
 	const storage = /^[白黑]箱/.test(zone.name);
 	return ['使用', '维护', '清理', '存放'].map((label) => ({
 		label,
-		items: label === (storage ? '存放' : '使用') ? zone.items : [],
+		items: zone.states?.[label] ?? (label === (storage ? '存放' : '使用') ? zone.items : []),
 	}));
 }
 
@@ -447,7 +447,6 @@ const categories = [
 				tone: 'tone-teal',
 				items: [
 					'晾衣架（0）',
-					'衣物（0）',
 					'毛巾（0）',
 					'排插1（0）',
 					'小米智能音箱（0）',
@@ -465,6 +464,8 @@ const categories = [
 					'平板（0）',
 					'备用手机（0）',
 				],
+				// 阳台待处理衣物单独计入清理：衣服、裤子、内裤、袜子共 8 件，洗完晾晒后再归入使用
+				states: { 清理: ['待洗衣物 ×8（0）'] },
 			},
 			{ name: '厨房', tone: 'tone-teal', items: ['牙刷（0）', '牙杯（0）', '牙膏（0）'] },
 			{ name: '厕所', tone: 'tone-teal', items: ['洗头液（0）'] },
@@ -673,7 +674,7 @@ const splitItem = (raw) => {
 									<details class={`zone ${zone.tone || ''}`} open>
 										<summary class="zone-title">
 											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}{zone.size && <span class="zone-sup"> · {zone.size}</span>}
-											<span class="zone-count">{zone.items.length}</span>
+											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
 										</summary>
 										{zoneStates(zone).map((state) => (
 											<details class:list={['item-section', { 'has-items': state.items.length > 0 }]}>
