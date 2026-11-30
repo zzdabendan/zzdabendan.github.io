@@ -1186,17 +1186,9 @@ const splitItem = (raw) => {
 
 	.skill-line {
 		margin: 0;
-		/* 公式默认不换行：卡片随最长公式变宽，宁可出框也不折行 */
-		white-space: nowrap;
-	}
-
-	/* 极窄屏回退：不换行会把页面撑出横向滚动，380px 以下允许折行并悬挂缩进 */
-	@media (max-width: 380px) {
-		.skill-line {
-			white-space: normal;
-			padding-left: 1em;
-			text-indent: -1em;
-		}
+		/* 公式过长换行时悬挂缩进，第二行与等号后对齐，不与行首混淆 */
+		padding-left: 1em;
+		text-indent: -1em;
 	}
 
 	.skill-parts.is-empty {
