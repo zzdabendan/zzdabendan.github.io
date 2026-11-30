@@ -74,11 +74,32 @@ const {
 	* {
 		box-sizing: border-box;
 		margin: 0;
+		scrollbar-width: thin;
+		scrollbar-color: #c7c7c7 transparent;
 	}
 
 	/* 裁掉 100vw 通栏元素因滚动条宽度产生的横向溢出（clip 不产生滚动容器，不影响 sticky） */
 	html {
 		overflow-x: clip;
+	}
+
+	/* 全站简洁滚动条：透明轨道、浅灰圆角滑块 */
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: #c7c7c7;
+		border-radius: 999px;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: #a8a8a8;
 	}
 
 	body {
