@@ -26,9 +26,11 @@ const dayNum = (date: string) => {
 								<span class="record-val">{[rec.status, rec.detail].filter(Boolean).join('，')}</span>
 							</div>
 						))}
-						<div class="record-row record-insight">
-							<span class="record-val">{entry.insight}</span>
-						</div>
+						{entry.insight && (
+							<div class="record-row record-insight">
+								<span class="record-val">{entry.insight}</span>
+							</div>
+						)}
 					</div>
 				</section>
 			))

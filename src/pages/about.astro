@@ -543,9 +543,11 @@ const splitItem = (raw) => {
 								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
 							</li>
 						))}
-						<li class="note-insight">
-							<span class="note-rec-val">{latestReflection.insight}</span>
-						</li>
+						{latestReflection.insight && (
+							<li class="note-insight">
+								<span class="note-rec-val">{latestReflection.insight}</span>
+							</li>
+						)}
 					</ul>
 				</section>
 
