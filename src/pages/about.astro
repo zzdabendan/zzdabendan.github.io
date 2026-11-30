@@ -551,9 +551,9 @@ const splitItem = (raw) => {
 
 				<section class="card note">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-					<ul class="plan-list">
+					<div class="plan-groups">
 						{foresightColumns.map((col, index) => (
-							<Fragment>
+							<ul class="plan-list">
 								<li class:list={['plan-stage', { 'is-first': index === 0 }]}>
 									<span>{col.horizon}</span>
 									<span class="plan-stage-year">{col.year}</span>
@@ -564,9 +564,9 @@ const splitItem = (raw) => {
 										<span class="plan-val">{col[row.key] || `待填写：${row.hint}`}</span>
 									</li>
 								))}
-							</Fragment>
+							</ul>
 						))}
-					</ul>
+					</div>
 				</section>
 			</aside>
 
@@ -953,7 +953,12 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 谋划摘要：各阶段预知的上 / 中 / 下，与固定记录同为两列圆角表格 */
+	/* 谋划摘要：各阶段预知的上 / 中 / 下，每个阶段独立成表、彼此留出间隔 */
+	.plan-groups {
+		display: grid;
+		gap: 12px;
+	}
+
 	.plan-list {
 		list-style: none;
 		margin: 0;
