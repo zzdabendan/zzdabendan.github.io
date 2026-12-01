@@ -183,17 +183,18 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 无边框两列表格：技能名列保持紧凑，构成元素列自然折行 */
 	.kb-table {
-		width: 100%;
+		width: calc(100% + 20px);
 		table-layout: fixed;
 		border-collapse: collapse;
-		margin: 8px 0 24px;
+		/* 左右各外扩 10px，底色块有留白，文字仍与标题对齐 */
+		margin: 8px -10px 24px;
 		font-size: 15px;
 		line-height: 1.8;
 	}
 
 	.kb-table th,
 	.kb-table td {
-		padding: 5px 0;
+		padding: 6px 10px;
 		text-align: left;
 		vertical-align: top;
 		background: transparent;
@@ -201,7 +202,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 	}
 
 	.kb-table thead th {
-		padding-top: 0;
 		color: var(--muted);
 		font-size: 13px;
 		font-weight: 400;
@@ -218,6 +218,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
+	}
+
+	/* 分组底色：个人冷调、社会暖调，颜色都很淡，只起区分作用 */
+	section[data-group='个人'] .kb-table {
+		background: #f7fafc;
+	}
+
+	section[data-group='社会'] .kb-table {
+		background: #fbf8f3;
 	}
 
 	/* 分组导航：纯文字链接，任何状态都不显示下划线 */
