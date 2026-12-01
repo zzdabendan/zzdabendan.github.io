@@ -84,12 +84,13 @@ const contactList = [...contacts, ...socialLinks].flatMap((c) =>
 );
 // 技能标签：直接取知识库目录，按「个人 → 社会」分组、组内按 order 排序
 const kbEntries = await getCollection('kb');
-const skillTags = ['个人', '社会'].flatMap((category) =>
-	kbEntries
+const skillGroups = ['个人', '社会'].map((category) => ({
+	category,
+	items: kbEntries
 		.filter((entry) => entry.data.category === category)
 		.sort((a, b) => a.data.order - b.data.order)
-		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }))
-);
+		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` })),
+}));
 
 // 技能公式数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
@@ -614,28 +615,31 @@ const splitItem = (raw) => {
 				<!-- 我的技能：独立栏目，两列表格数据与知识库首页共用 -->
 				<section class="card note" id="skills">
 					<h2>我的技能</h2>
-					<div class="skill-table-wrap">
-						<table class="skill-table">
-							<thead>
-								<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
-							</thead>
-							<tbody>
-								{skillTags.map((tag) => {
-									const parts = skillParts[tag.label];
-									return (
-										<tr>
-											<th scope="row" class="skill-name">
-												<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-											</th>
-											<td class:list={['skill-parts', { 'is-empty': !parts }]}>
-												{(parts ?? placeholderParts).join('、')}
-											</td>
-										</tr>
-									);
-								})}
-							</tbody>
-						</table>
-					</div>
+					{skillGroups.map((group) => (
+						<div class="skill-table-wrap" data-group={group.category}>
+							<table class="skill-table">
+								<caption class="skill-caption">{group.category}</caption>
+								<thead>
+									<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+								</thead>
+								<tbody>
+									{group.items.map((tag) => {
+										const parts = skillParts[tag.label];
+										return (
+											<tr>
+												<th scope="row" class="skill-name">
+													<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+												</th>
+												<td class:list={['skill-parts', { 'is-empty': !parts }]}>
+													{(parts ?? placeholderParts).join('、')}
+												</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						</div>
+					))}
 				</section>
 
 			</aside>
@@ -1184,13 +1188,33 @@ const splitItem = (raw) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 我的技能：两列表格，浅灰表头 + 细行线，技能名保留知识库链接 */
-	/* 圆角放在外层容器上：collapse 的表格自身不吃 border-radius */
+	/* 我的技能：按个人/社会分两张表，圆角放在外层容器上（collapse 表格自身不吃 border-radius） */
 	.skill-table-wrap {
 		margin-top: 4px;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
 		overflow: hidden;
+	}
+
+	/* 两组底色与知识库首页一致：个人冷调、社会暖调 */
+	.skill-table-wrap[data-group='个人'] {
+		background: #f7fafc;
+	}
+
+	.skill-table-wrap[data-group='社会'] {
+		background: #fbf8f3;
+	}
+
+	.skill-table-wrap + .skill-table-wrap {
+		margin-top: 16px;
+	}
+
+	/* 组名直接用表格标题，字号与表头一致 */
+	.skill-caption {
+		text-align: left;
+		padding: 8px 10px 0;
+		color: var(--muted);
+		font-size: 13px;
 	}
 
 	.skill-table {
@@ -1211,7 +1235,6 @@ const splitItem = (raw) => {
 	}
 
 	.skill-table thead th {
-		background: #f6f7f8;
 		color: var(--muted);
 		font-size: 13px;
 		font-weight: 400;
