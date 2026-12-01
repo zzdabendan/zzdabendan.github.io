@@ -1112,15 +1112,15 @@ const splitItem = (raw) => {
 		font-weight: 700;
 	}
 
-	/* 情景配色与 plan 页预知层一致：上绿 / 中蓝 / 下红 */
+	/* 情景配色与 plan 页预知层一致：上绿 / 中蓝 / 下红（仅标签与底色，正文保持默认黑字） */
 	.plan-item.is-now.is-up .plan-key { background: #2e7d32; }
-	.plan-item.is-now.is-up .plan-val { background: #e8f5e9; color: #1b5e20; }
+	.plan-item.is-now.is-up .plan-val { background: #e8f5e9; color: var(--text); }
 
 	.plan-item.is-now.is-mid .plan-key { background: #1a4b9b; }
-	.plan-item.is-now.is-mid .plan-val { background: #e8f0fe; color: #1a4b9b; }
+	.plan-item.is-now.is-mid .plan-val { background: #e8f0fe; color: var(--text); }
 
 	.plan-item.is-now.is-down .plan-key { background: #c62828; }
-	.plan-item.is-now.is-down .plan-val { background: #fdecea; color: #b3261e; }
+	.plan-item.is-now.is-down .plan-val { background: #fdecea; color: var(--text); }
 
 	/* 三年及以后：正文用中性灰，整组退到背景 */
 	.plan-item:not(.is-now) .plan-val {
