@@ -616,31 +616,28 @@ const splitItem = (raw) => {
 				<section class="card note" id="skills">
 					<h2>我的技能</h2>
 					{skillGroups.map((group) => (
-						<>
-							<p class="skill-group-title">{group.category}</p>
-							<div class="skill-table-wrap" data-group={group.category}>
-								<table class="skill-table">
-									<thead>
-										<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
-									</thead>
-									<tbody>
-										{group.items.map((tag) => {
-											const parts = skillParts[tag.label];
-											return (
-												<tr>
-													<th scope="row" class="skill-name">
-														<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-													</th>
-													<td class:list={['skill-parts', { 'is-empty': !parts }]}>
-														{(parts ?? placeholderParts).join('、')}
-													</td>
-												</tr>
-											);
-										})}
-									</tbody>
-								</table>
-							</div>
-						</>
+						<div class="skill-table-wrap" data-group={group.category}>
+							<table class="skill-table">
+								<thead>
+									<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+								</thead>
+								<tbody>
+									{group.items.map((tag) => {
+										const parts = skillParts[tag.label];
+										return (
+											<tr>
+												<th scope="row" class="skill-name">
+													<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+												</th>
+												<td class:list={['skill-parts', { 'is-empty': !parts }]}>
+													{(parts ?? placeholderParts).join('、')}
+												</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						</div>
 					))}
 				</section>
 
@@ -1209,14 +1206,6 @@ const splitItem = (raw) => {
 
 	.skill-table-wrap + .skill-table-wrap {
 		margin-top: 16px;
-	}
-
-	/* 组名放在表格外，作为小标题：不受表格列宽挤压，也不会被折成竖排 */
-	.skill-group-title {
-		margin: 14px 0 6px;
-		font-size: 15px;
-		font-weight: 600;
-		color: var(--text);
 	}
 
 	.skill-table {
