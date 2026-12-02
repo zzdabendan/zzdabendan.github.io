@@ -108,6 +108,15 @@ const mapPoints = [
 	{ name: '杭州', lat: 30.2741, lng: 120.1551, desc: '到访城市' },
 ];
 
+// 活动范围下方的事件快照：时间、世界、工作、家务、个人
+const liveEvents = [
+	{ type: '时间事件', text: '晚上了' },
+	{ type: '世界事件', text: '两国访问事件' },
+	{ type: '工作事件', text: '服务器正常运行' },
+	{ type: '家务事件', text: '水热了' },
+	{ type: '个人事件', text: '精力下降了' },
+];
+
 // ⑤ 个人经历时间线（按人生阶段→年份→月份嵌套）
 const timeline = [
 	{
@@ -617,6 +626,14 @@ const splitItem = (raw) => {
 					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
 						<button class="map-open" type="button">正在准备地图…</button>
 					</div>
+					<ul class="event-list">
+						{liveEvents.map((e) => (
+							<li>
+								<span class="event-key">{e.type}</span>
+								<span class="event-val">{e.text}</span>
+							</li>
+						))}
+					</ul>
 				</section>
 			</aside>
 
@@ -1808,6 +1825,40 @@ const splitItem = (raw) => {
 		font-size: 13px;
 		color: #6b7280;
 		margin-top: 8px;
+	}
+
+	/* 地图下方的事件快照：与感悟记录同一套两列表样式 */
+	.event-list {
+		list-style: none;
+		margin: 12px 0 0;
+		padding: 0;
+		border: 1px solid #e5e7eb;
+		border-radius: 6px;
+		overflow: hidden;
+		font-size: 12px;
+	}
+
+	.event-list li {
+		display: grid;
+		grid-template-columns: 60px minmax(0, 1fr);
+		line-height: 1.6;
+	}
+
+	.event-list li + li {
+		border-top: 1px solid #e5e7eb;
+	}
+
+	.event-key {
+		padding: 4px 6px;
+		font-weight: 600;
+		color: var(--text);
+		background: #f8fafc;
+	}
+
+	.event-val {
+		padding: 4px 8px;
+		color: var(--text);
+		overflow-wrap: anywhere;
 	}
 
 	/* 单栏时地图与直播间同宽，沿用 16:9 即可同高；直播间最大宽 420px，对应高度封顶 236px */
