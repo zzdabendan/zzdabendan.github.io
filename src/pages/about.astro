@@ -11,9 +11,9 @@ const latestReflection = reflections[0];
 
 // 栏目索引：标题下的一行锚点导航，兴趣爱好/联系方式指向自我介绍卡片内的段落
 const aboutSections = [
+	{ id: 'map', label: '活动范围' },
 	{ id: 'intro', label: '自我介绍' },
 	{ id: 'timeline', label: '我的经历' },
-	{ id: 'map', label: '活动范围' },
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
 	{ id: 'reflections', label: '我的感悟' },
@@ -520,8 +520,15 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
-			<!-- 窄栏：自我介绍 + 我的经历 -->
+			<!-- 窄栏：活动范围 + 自我介绍 + 我的经历 -->
 			<div class="col-side">
+				<section class="card side-map" id="map">
+					<h2>活动范围</h2>
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
+						<button class="map-open" type="button">正在准备地图…</button>
+					</div>
+				</section>
+
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
 					<LiveBili roomId="21648980" title="我的直播间" />
@@ -614,15 +621,8 @@ const splitItem = (raw) => {
 
 			</aside>
 
-			<!-- 宽栏：活动范围 + 我的资产 -->
+			<!-- 宽栏：我的资产 + 我的技能 -->
 			<aside class="col-main">
-				<section class="card side-map" id="map">
-					<h2>活动范围</h2>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
-						<button class="map-open" type="button">正在准备地图…</button>
-					</div>
-				</section>
-
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
 					<div class="cards-row">
@@ -929,7 +929,7 @@ const splitItem = (raw) => {
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
 		background: #fafafa;
-		/* 不额外留白，让自我介绍标题与另外两栏顶部对齐 */
+		/* 不额外留白，让地图与另外两栏顶部对齐 */
 		padding: 0;
 		border-radius: 8px;
 		overflow: hidden;
@@ -1127,10 +1127,9 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 宽栏顺序：活动范围 → 我的资产 → 我的技能 */
-	.card.side-map { order: 1; }
-	.card.assets { order: 2; }
-	.card#skills { order: 3; }
+	/* 宽栏顺序：我的资产 → 我的技能 */
+	.card.assets { order: 1; }
+	.card#skills { order: 2; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1154,7 +1153,7 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：自我介绍 → 资产 → 经历 → 感悟 → 地图 */
+		/* 手机端单栏堆叠：活动范围 → 自我介绍 → 资产 → 技能 → 经历 → 感悟谋划 */
 		.cols {
 			grid-template-columns: 1fr;
 		}
@@ -1165,19 +1164,19 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		#intro { order: 1; }
+		#map { order: 1; }
+		#intro { order: 2; }
 		#assets {
-			order: 2;
+			order: 3;
 			margin-top: 0;
 		}
-		#skills { order: 3; }
-		#timeline { order: 4; }
+		#skills { order: 4; }
+		#timeline { order: 5; }
 		.card.note {
-			order: 5;
+			order: 6;
 			margin-top: 0;
 			margin-bottom: 40px;
 		}
-		.card.side-map { order: 6; }
 	}
 
 	/* 二级标题：各板块，和知识库 h2 一致 */
