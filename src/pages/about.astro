@@ -623,9 +623,6 @@ const splitItem = (raw) => {
 
 				<section class="card side-map" id="map">
 					<h2>活动范围</h2>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
-						<button class="map-open" type="button">正在准备地图…</button>
-					</div>
 					<ul class="event-list">
 						{liveEvents.map((e) => (
 							<li>
@@ -634,6 +631,9 @@ const splitItem = (raw) => {
 							</li>
 						))}
 					</ul>
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
+						<button class="map-open" type="button">正在准备地图…</button>
+					</div>
 				</section>
 			</aside>
 
@@ -1827,10 +1827,10 @@ const splitItem = (raw) => {
 		margin-top: 8px;
 	}
 
-	/* 地图下方的事件快照：与感悟记录同一套两列表样式 */
+	/* 事件快照在地图上方，地图与其间距由这里提供 */
 	.event-list {
 		list-style: none;
-		margin: 12px 0 0;
+		margin: 0 0 12px;
 		padding: 0;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
