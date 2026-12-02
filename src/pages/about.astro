@@ -11,15 +11,15 @@ const latestReflection = reflections[0];
 
 // 栏目索引：标题下的一行锚点导航，兴趣爱好/联系方式指向自我介绍卡片内的段落
 const aboutSections = [
-	{ id: 'map', label: '活动范围' },
 	{ id: 'intro', label: '自我介绍' },
 	{ id: 'timeline', label: '我的经历' },
 	{ id: 'hobbies', label: '兴趣爱好' },
 	{ id: 'contact', label: '联系方式' },
-	{ id: 'reflections', label: '我的感悟' },
-	{ id: 'plan', label: '我的谋划' },
 	{ id: 'assets', label: '我的资产' },
 	{ id: 'skills', label: '我的技能' },
+	{ id: 'plan', label: '我的谋划' },
+	{ id: 'reflections', label: '我的感悟' },
+	{ id: 'map', label: '活动范围' },
 ];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
@@ -520,15 +520,8 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
-			<!-- 窄栏：活动范围 + 自我介绍 + 我的经历 -->
+			<!-- 窄栏：自我介绍 + 我的经历 -->
 			<div class="col-side">
-				<section class="card side-map" id="map">
-					<h2>活动范围</h2>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
-						<button class="map-open" type="button">正在准备地图…</button>
-					</div>
-				</section>
-
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
 					<LiveBili roomId="21648980" title="我的直播间" />
@@ -579,26 +572,8 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 第三栏：最新感悟节选（静态，需要时手动更新） -->
+			<!-- 第三栏：我的谋划 + 我的感悟 + 活动范围 -->
 			<aside class="col-note">
-				<section class="card note" id="reflections">
-					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
-					<ul class="note-records">
-						{latestReflection.records.map((r) => (
-							<li>
-								<span class="note-rec-key">{r.category}</span>
-								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-							</li>
-						))}
-						{latestReflection.insight && (
-							<li class="note-insight">
-								<span class="note-rec-val">{latestReflection.insight}</span>
-							</li>
-						)}
-					</ul>
-				</section>
-
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
@@ -619,6 +594,30 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
+				<section class="card note" id="reflections">
+					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
+					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
+					<ul class="note-records">
+						{latestReflection.records.map((r) => (
+							<li>
+								<span class="note-rec-key">{r.category}</span>
+								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+							</li>
+						))}
+						{latestReflection.insight && (
+							<li class="note-insight">
+								<span class="note-rec-val">{latestReflection.insight}</span>
+							</li>
+						)}
+					</ul>
+				</section>
+
+				<section class="card side-map" id="map">
+					<h2>活动范围</h2>
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
+						<button class="map-open" type="button">正在准备地图…</button>
+					</div>
+				</section>
 			</aside>
 
 			<!-- 宽栏：我的资产 + 我的技能 -->
@@ -909,7 +908,7 @@ const splitItem = (raw) => {
 		scroll-behavior: smooth;
 	}
 
-	/* 资产卡在中栏内部、紧跟自我介绍，间距由自我介绍的下边距提供 */
+	/* 资产卡是中栏第一个卡片，顶部不留额外间距 */
 	.col-main .card.assets {
 		margin-top: 0;
 	}
@@ -929,7 +928,7 @@ const splitItem = (raw) => {
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
 		background: #fafafa;
-		/* 不额外留白，让地图与另外两栏顶部对齐 */
+		/* 不额外留白，让自我介绍与另外两栏顶部对齐 */
 		padding: 0;
 		border-radius: 8px;
 		overflow: hidden;
@@ -945,6 +944,11 @@ const splitItem = (raw) => {
 	}
 
 	.card.note {
+		margin-bottom: 0;
+	}
+
+	/* 右栏用 grid gap 控制间距，地图卡片也去掉默认下外边距 */
+	.col-note .side-map {
 		margin-bottom: 0;
 	}
 
@@ -1153,7 +1157,7 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：活动范围 → 自我介绍 → 资产 → 技能 → 经历 → 感悟谋划 */
+		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 谋划 → 感悟 → 活动范围 */
 		.cols {
 			grid-template-columns: 1fr;
 		}
@@ -1164,18 +1168,26 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		#map { order: 1; }
-		#intro { order: 2; }
+		#intro { order: 1; }
+		#timeline { order: 2; }
 		#assets {
 			order: 3;
 			margin-top: 0;
 		}
 		#skills { order: 4; }
-		#timeline { order: 5; }
-		.card.note {
+		#plan {
+			order: 5;
+			margin-top: 0;
+			margin-bottom: 40px;
+		}
+		#reflections {
 			order: 6;
 			margin-top: 0;
 			margin-bottom: 40px;
+		}
+		#map {
+			order: 7;
+			margin-top: 0;
 		}
 	}
 
