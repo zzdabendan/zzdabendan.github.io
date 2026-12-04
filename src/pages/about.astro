@@ -714,22 +714,25 @@ const splitItem = (raw) => {
 						<div class="skill-table-wrap" data-group={group.category}>
 							<table class="skill-table">
 								<thead>
-									<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+									<tr>
+										{group.items.map((tag) => (
+											<th scope="col" class="skill-name">
+												<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
+											</th>
+										))}
+									</tr>
 								</thead>
 								<tbody>
-									{group.items.map((tag) => {
-										const parts = skillParts[tag.label];
-										return (
-											<tr>
-												<th scope="row" class="skill-name">
-													<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-												</th>
+									<tr>
+										{group.items.map((tag) => {
+											const parts = skillParts[tag.label];
+											return (
 												<td class:list={['skill-parts', { 'is-empty': !parts }]}>
 													{(parts ?? placeholderParts).join('、')}
 												</td>
-											</tr>
-										);
-									})}
+											);
+										})}
+									</tr>
 								</tbody>
 							</table>
 						</div>
@@ -1247,35 +1250,28 @@ const splitItem = (raw) => {
 		color: var(--text);
 	}
 
+	/* 转置后：第一行是技能名（表头），第二行是公式；每列之间一条淡竖线 */
 	.skill-table th,
 	.skill-table td {
 		padding: 4px 8px;
 		text-align: left;
 		vertical-align: top;
-		border-bottom: 1px solid #eef0f2;
-	}
-
-	.skill-table thead th {
-		color: var(--muted);
-		font-size: 12px;
-		font-weight: 400;
-		border-bottom: 1px solid #dcdfe3;
-	}
-
-	.skill-table thead th:first-child {
-		width: 104px;
-	}
-
-	/* 竖向分隔：两列之间一条更淡的线，避免行内容糊在一起 */
-	.skill-table .skill-name {
-		font-weight: 500;
 		border-right: 1px solid #eef0f2;
 	}
 
-	/* 最后一行不需要底部横线，否则与表格外框重叠 */
-	.skill-table tbody tr:last-child th,
-	.skill-table tbody tr:last-child td {
-		border-bottom: 0;
+	/* 表头行是技能名，下方一条横线与公式分隔 */
+	.skill-table thead th {
+		font-weight: 500;
+		border-bottom: 1px solid #dcdfe3;
+	}
+
+	/* 最后一列不需要右边竖线，否则与表格外框重叠 */
+	.skill-table tr > *:last-child {
+		border-right: 0;
+	}
+
+	.skill-table .skill-name {
+		font-weight: 500;
 	}
 
 	.skill-table .skill-parts.is-empty {

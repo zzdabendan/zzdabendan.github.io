@@ -72,28 +72,30 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 							<div class="kb-links">
 									<table class="kb-table">
 										<thead>
-											<tr><th scope="col">技能</th><th scope="col">构成元素</th></tr>
+											<tr>
+												{group.items.map((article) => (
+													<th scope="col" class="kb-skill kb-col" data-tags={JSON.stringify(article.data.tags ?? [])}>
+														<a href={`/kb/${article.id}/`} class="kb-link">
+															{article.data.title}
+														</a>
+													</th>
+												))}
+											</tr>
 										</thead>
 										<tbody>
-											{group.items.map((article) => {
-												const parts = skillParts[article.data.title];
-												return (
-													<tr class="kb-line">
-														<th scope="row" class="kb-skill">
-															<a
-																href={`/kb/${article.id}/`}
-																class="kb-link"
-																data-tags={JSON.stringify(article.data.tags ?? [])}
-															>
-																{article.data.title}
-															</a>
-														</th>
-														<td class:list={['kb-parts', { 'is-empty': !parts }]}>
+											<tr>
+												{group.items.map((article) => {
+													const parts = skillParts[article.data.title];
+													return (
+														<td
+															class:list={['kb-parts', 'kb-col', { 'is-empty': !parts }]}
+															data-tags={JSON.stringify(article.data.tags ?? [])}
+														>
 															{(parts ?? placeholderParts).join('、')}
 														</td>
-													</tr>
-												);
-											})}
+													);
+												})}
+											</tr>
 										</tbody>
 									</table>
 								</div>
@@ -109,7 +111,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		// 标签筛选：点击标签显示对应文章，点击"全部"恢复
 		document.addEventListener('DOMContentLoaded', () => {
 			const btns = document.querySelectorAll('.tag-btn');
-			const lines = document.querySelectorAll('.kb-line');
+			const cols = document.querySelectorAll('.kb-col');
 			const sections = document.querySelectorAll('section[data-group]');
 
 			btns.forEach((btn) => {
@@ -118,16 +120,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 					btns.forEach((b) => b.classList.remove('active'));
 					btn.classList.add('active');
 
-					// 表格整行显隐：只藏链接会留下不完整的行
-					lines.forEach((line) => {
-						const link = line.querySelector('.kb-link');
-						const tags = JSON.parse(link.dataset.tags || '[]');
-						line.style.display = !tag || tags.includes(tag) ? '' : 'none';
+					// 转置后每个技能是一列：表头 th 与数据 td 用同一 data-tags，整列显隐
+					cols.forEach((col) => {
+						const tags = JSON.parse(col.dataset.tags || '[]');
+						col.style.display = !tag || tags.includes(tag) ? '' : 'none';
 					});
 
-					// 隐藏空分组
+					// 隐藏空分组：看表头行还有没有可见技能
 					sections.forEach((sec) => {
-						const visible = [...sec.querySelectorAll('.kb-line')].filter(
+						const visible = [...sec.querySelectorAll('.kb-skill')].filter(
 							(el) => el.style.display !== 'none'
 						);
 						sec.style.display = visible.length ? '' : 'none';
@@ -181,7 +182,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	/* 无边框两列表格：技能名列保持紧凑，构成元素列自然折行 */
+	/* 转置后：第一行是技能名（表头），第二行是公式，无边框，靠底色区分组 */
 	.kb-table {
 		width: calc(100% + 20px);
 		table-layout: fixed;
@@ -201,18 +202,12 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border: 0;
 	}
 
+	/* 表头行是技能名，正常字重 */
 	.kb-table thead th {
-		color: var(--muted);
-		font-size: 13px;
-		font-weight: 400;
-	}
-
-	.kb-table thead th:first-child {
-		width: 96px;
+		font-weight: 500;
 	}
 
 	.kb-table .kb-skill {
-		padding-right: 16px;
 		font-weight: 500;
 	}
 
