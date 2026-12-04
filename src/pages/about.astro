@@ -728,7 +728,7 @@ const splitItem = (raw) => {
 											const parts = skillParts[tag.label];
 											return (
 												<td class:list={['skill-parts', { 'is-empty': !parts }]}>
-													{(parts ?? placeholderParts).join('、')}
+													{(parts ?? placeholderParts).map((part) => <span class="part-item">{part}</span>)}
 												</td>
 											);
 										})}
@@ -1276,6 +1276,11 @@ const splitItem = (raw) => {
 
 	.skill-table .skill-parts.is-empty {
 		color: #9ca3af;
+	}
+
+	/* 构成项每项独占一行，不再用顿号连接 */
+	.skill-table .skill-parts .part-item {
+		display: block;
 	}
 
 	.skill-tag {

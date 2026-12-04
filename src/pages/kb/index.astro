@@ -91,7 +91,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															class:list={['kb-parts', 'kb-col', { 'is-empty': !parts }]}
 															data-tags={JSON.stringify(article.data.tags ?? [])}
 														>
-															{(parts ?? placeholderParts).join('、')}
+															{(parts ?? placeholderParts).map((part) => <span class="part-item">{part}</span>)}
 														</td>
 													);
 												})}
@@ -213,6 +213,11 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
+	}
+
+	/* 构成项每项独占一行，不再用顿号连接 */
+	.kb-table .kb-parts .part-item {
+		display: block;
 	}
 
 	/* 分组底色：个人冷调、社会暖调，颜色都很淡，只起区分作用 */
