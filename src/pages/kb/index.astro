@@ -91,7 +91,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															class:list={['kb-parts', 'kb-col', { 'is-empty': !parts }]}
 															data-tags={JSON.stringify(article.data.tags ?? [])}
 														>
-															{(parts ?? placeholderParts).map((part) => <span class="part-item">{part}</span>)}
+															{(parts ?? placeholderParts).map((part) => {
+															const m = part.match(/^(.*?)（(.*)）$/);
+															return (
+																<span class="part-item">
+																	{m ? m[1] : part}
+																	{m && <span class="part-sub">{m[2]}</span>}
+																</span>
+															);
+														})}
 														</td>
 													);
 												})}
@@ -218,6 +226,13 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 	/* 构成项每项独占一行，不再用顿号连接 */
 	.kb-table .kb-parts .part-item {
 		display: block;
+	}
+
+	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐 */
+	.kb-table .kb-parts .part-sub {
+		display: block;
+		font-size: 11px;
+		color: #9ca3af;
 	}
 
 	/* 分组底色：个人冷调、社会暖调，颜色都很淡，只起区分作用 */
