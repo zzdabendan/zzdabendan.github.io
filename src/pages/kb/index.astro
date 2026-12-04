@@ -96,7 +96,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															return (
 																<span class="part-item">
 																	{m ? m[1] : part}
-																	{m && <span class="part-sub">{m[2]}</span>}
+																	{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
 																</span>
 															);
 														})}
