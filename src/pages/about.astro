@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
-import { foresightColumns, foresightRows, barPercent } from '../data/foresight';
+import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts } from '../data/skills';
 
@@ -586,30 +586,37 @@ const splitItem = (raw) => {
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
-						{foresightColumns.map((col, index) => (
-							<ul class="plan-list">
-								<li class:list={['plan-stage', { 'is-first': index === 0 }]}>
+						{foresightColumns.map((col) => (
+							<div class="plan-stage-block">
+								<div class="plan-stage-head">
 									<span>{col.horizon}</span>
 									<span class="plan-stage-year">{col.year}</span>
-								</li>
-								{foresightRows.map((row) => (
-									<li class:list={['plan-item', `is-${row.key}`, { 'is-now': index === 0 }]}>
-										<span class="plan-key">{row.label}</span>
-										<span class="plan-val">
-											{col[row.key].length
-												? col[row.key].map((item) => (
-													<span class="plan-kv">
-														<b>{item.key}：</b>{item.value}
-														{typeof item.num === 'number' && (
+								</div>
+								{col.up.length || col.mid.length || col.down.length ? (
+									groupByMetric(col).map((metric) => (
+										<div class="plan-metric">
+											<div class="plan-metric-name">{metric.key}</div>
+											{metric.rows.map(({ row, item }) => (
+												<div class={`plan-metric-row is-${row.key}`}>
+													<span class="plan-metric-label">{row.label}</span>
+													{item && typeof item.num === 'number' && (
+														<>
 															<span class="plan-bar"><span class="plan-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
-														)}
-													</span>
-												))
-												: `待填写：${row.hint}`}
-										</span>
-									</li>
-								))}
-							</ul>
+															<span class="plan-metric-value">{item.value}</span>
+														</>
+													)}
+													{item && typeof item.num !== 'number' && (
+														<span class="plan-metric-text">{item.value}</span>
+													)}
+													{!item && <span class="plan-metric-text">待填写</span>}
+												</div>
+											))}
+										</div>
+									))
+								) : (
+									<p class="plan-empty">待填写：这一阶段的目标还没定</p>
+								)}
+							</div>
 						))}
 					</div>
 				</section>
@@ -1086,118 +1093,98 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 谋划摘要：各阶段预知的上 / 中 / 下，每个阶段独立成表、彼此留出间隔 */
+	/* 谋划摘要：按指标分组，每个指标下面上 / 中 / 下三条满宽横条 */
 	.plan-groups {
 		display: grid;
-		gap: 12px;
+		gap: 14px;
 	}
 
-	.plan-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	.plan-stage-block {
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
-		overflow: hidden;
-		font-size: 12px;
+		padding: 6px 8px 8px;
 	}
 
-	.plan-list li {
-		display: grid;
-		grid-template-columns: 40px minmax(0, 1fr);
-		line-height: 1.6;
-		color: #333333;
-	}
-
-	.plan-list li + li {
-		border-top: 1px solid #e5e7eb;
-	}
-
-	/* 阶段分隔行：整行表头，左侧阶段名、右侧年份；只有当年阶段加深，其余弱化 */
-	.plan-list .plan-stage {
+	.plan-stage-head {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 8px;
-		padding: 4px 8px;
-		background: #f7f7f7;
-		font-size: 11px;
-		font-weight: 600;
-		color: #9ca3af;
-	}
-
-	.plan-list .plan-stage.is-first {
-		background: #e5e5e5;
+		padding-bottom: 4px;
+		margin-bottom: 6px;
+		border-bottom: 1px solid #eeeeee;
+		font-size: 12px;
 		font-weight: 700;
 		color: #111111;
-		border-top: none;
 	}
 
 	.plan-stage-year {
 		font-weight: 400;
+		font-size: 11px;
 		color: #9ca3af;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* 情景格：默认灰底灰字，只有当年阶段才用深色底白字 */
-	.plan-key {
-		padding: 4px 6px;
-		background: #f7f7f7;
-		border-right: 1px solid #e5e7eb;
-		color: #9ca3af;
+	.plan-metric + .plan-metric {
+		margin-top: 8px;
+	}
+
+	.plan-metric-name {
+		margin-bottom: 2px;
 		font-size: 12px;
-		text-align: center;
+		font-weight: 600;
+		color: #374151;
 	}
 
-	.plan-val {
-		padding: 4px 8px;
-		overflow-wrap: anywhere;
+	/* 每条：情景标签 + 满宽横条 + 数值；文字项则让文字铺满右侧两列 */
+	.plan-metric-row {
+		display: grid;
+		grid-template-columns: 18px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 6px;
+		font-size: 12px;
+		line-height: 1.9;
+		color: #333333;
 	}
 
-	/* 预知内容按「关键字：数值」逐条成行 */
-	.plan-kv {
-		display: block;
-		line-height: 1.6;
-	}
-
-	.plan-kv b {
+	.plan-metric-label {
 		font-weight: 600;
 	}
 
-	/* 数值指标：数值下方一条横条，长度按同指标三档最大值归一 */
+	.plan-metric-row.is-up .plan-metric-label { color: #1b5e20; }
+	.plan-metric-row.is-mid .plan-metric-label { color: #1a4b9b; }
+	.plan-metric-row.is-down .plan-metric-label { color: #b3261e; }
+
+	.plan-metric-value {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.plan-metric-text {
+		grid-column: 2 / 4;
+		overflow-wrap: anywhere;
+		color: #9ca3af;
+	}
+
+	/* 横条长度按同指标三档最大值归一 */
 	.plan-bar {
 		display: block;
-		height: 5px;
-		margin-top: 2px;
+		height: 6px;
 		border-radius: 3px;
-		background: rgba(0, 0, 0, 0.08);
+		background: rgba(0, 0, 0, 0.07);
 	}
 
 	.plan-bar-fill {
 		display: block;
 		height: 100%;
 		border-radius: 3px;
-		background: currentColor;
+		background: #111827;
 		opacity: 0.35;
 	}
 
-	/* 当年（一年）阶段：标签与内容统一同底色，不做深浅对比 */
-	.plan-item.is-now .plan-key {
-		font-weight: 700;
-	}
-
-	/* 情景配色与 plan 页预知层一致：上绿 / 中蓝 / 下红（标签与内容同底色，正文保持默认黑字） */
-	.plan-item.is-now.is-up .plan-key { background: #e8f5e9; color: #1b5e20; }
-	.plan-item.is-now.is-up .plan-val { background: #e8f5e9; color: var(--text); }
-
-	.plan-item.is-now.is-mid .plan-key { background: #e8f0fe; color: #1a4b9b; }
-	.plan-item.is-now.is-mid .plan-val { background: #e8f0fe; color: var(--text); }
-
-	.plan-item.is-now.is-down .plan-key { background: #fdecea; color: #b3261e; }
-	.plan-item.is-now.is-down .plan-val { background: #fdecea; color: var(--text); }
-
-	/* 三年及以后：正文用中性灰，整组退到背景 */
-	.plan-item:not(.is-now) .plan-val {
+	.plan-empty {
+		margin: 0;
+		font-size: 12px;
 		color: #9ca3af;
 	}
 

@@ -33,21 +33,21 @@ export const foresightColumns: ForesightColumn[] = [
 			{ key: '体重', value: '60 kg', num: 60 },
 			{ key: '兼职', value: '800 元/月', num: 800 },
 			{ key: '工作职位行业', value: '运维，换到更合适的岗位，收入提高' },
-			{ key: '习惯', value: '锻炼、写作稳定' },
+			{ key: '日常', value: '锻炼、写作稳定' },
 		],
 		mid: [
 			{ key: '存款', value: '8000 元', num: 8000 },
 			{ key: '体重', value: '65 kg', num: 65 },
 			{ key: '兼职', value: '600 元/月', num: 600 },
 			{ key: '工作职位行业', value: '运维，现岗 + 兼职照常' },
-			{ key: '收支', value: '每月转正' },
+			{ key: '日常', value: '每月收支转正' },
 		],
 		down: [
 			{ key: '存款', value: '6000 元', num: 6000 },
 			{ key: '体重', value: '68 kg', num: 68 },
 			{ key: '兼职', value: '400 元/月', num: 400 },
 			{ key: '工作职位行业', value: '待定，凭运维经验 + 网络管理员证找下一份' },
-			{ key: '作息', value: '先保睡眠' },
+			{ key: '日常', value: '先保睡眠' },
 		],
 	},
 	{ horizon: '三年', year: 2029, up: [], mid: [], down: [] },
@@ -80,4 +80,29 @@ export function barPercent(item: ForesightItem): number {
 	if (typeof item.num !== 'number') return 0;
 	const max = foresightIndexMax[item.key] || item.num;
 	return Math.round((item.num / max) * 100);
+}
+
+// 一个指标在一组情景里的三个值（缺失的情景 item 为 undefined）
+export type ForesightMetric = {
+	key: string;
+	rows: { row: ForesightRow; item?: ForesightItem }[];
+};
+
+// 把某阶段的上/中/下条目按指标聚合，行顺序固定为上、中、下
+export function groupByMetric(col: ForesightColumn): ForesightMetric[] {
+	const order: string[] = [];
+	const buckets = new Map<string, Map<ForesightRow['key'], ForesightItem>>();
+	for (const row of foresightRows) {
+		for (const item of col[row.key]) {
+			if (!buckets.has(item.key)) {
+				buckets.set(item.key, new Map());
+				order.push(item.key);
+			}
+			buckets.get(item.key)!.set(row.key, item);
+		}
+	}
+	return order.map((key) => ({
+		key,
+		rows: foresightRows.map((row) => ({ row, item: buckets.get(key)!.get(row.key) })),
+	}));
 }

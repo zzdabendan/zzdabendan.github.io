@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { foresightColumns, foresightRows, barPercent } from '../data/foresight';
+import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
 
 // ===== 战术层：一日作息（折叠附录）=====
 const priorityNames = ['首要安排', '次要安排', '其他安排'];
@@ -145,38 +145,36 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 			<h2 class="layer-title">零、预知层 · 未来的上中下</h2>
 			<p class="layer-note">三个时间阶段 × 三种情况：上是最好的，中是按当前节奏最可能发生的，下是要提前防的。同一行横向对比，才知道今天该把力用在哪。</p>
 
-			<div class="foresight-scroll">
-				<table class="foresight-table">
-					<thead>
-						<tr>
-							<th class="foresight-corner">情景 \ 阶段</th>
-							{foresightColumns.map((c) => (
-								<th class="foresight-colhead">{c.horizon}<span class="foresight-year">（{c.year}）</span></th>
-							))}
-						</tr>
-					</thead>
-					<tbody>
-						{foresightRows.map((row) => (
-							<tr class={`foresight-row ${row.key}`}>
-								<th class="foresight-rowhead">{row.label}</th>
-								{foresightColumns.map((c) => (
-									<td>
-										{c[row.key].length
-											? c[row.key].map((item) => (
-												<span class="foresight-kv">
-													<b>{item.key}：</b>{item.value}
-													{typeof item.num === 'number' && (
-														<span class="foresight-bar"><span class="foresight-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
-													)}
-												</span>
-											))
-											: `待填写：${row.hint}`}
-									</td>
-								))}
-							</tr>
-						))}
-					</tbody>
-				</table>
+			<div class="foresight-groups">
+				{foresightColumns.map((c) => (
+					<div class="foresight-stage">
+						<h3 class="foresight-stage-head">{c.horizon}<span class="foresight-year">（{c.year}）</span></h3>
+						{c.up.length || c.mid.length || c.down.length ? (
+							groupByMetric(c).map((metric) => (
+								<div class="foresight-metric">
+									<div class="foresight-metric-name">{metric.key}</div>
+									{metric.rows.map(({ row, item }) => (
+										<div class={`foresight-metric-row is-${row.key}`}>
+											<span class="foresight-metric-label">{row.label}</span>
+											{item && typeof item.num === 'number' && (
+												<>
+													<span class="foresight-bar"><span class="foresight-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
+													<span class="foresight-metric-value">{item.value}</span>
+												</>
+											)}
+											{item && typeof item.num !== 'number' && (
+												<span class="foresight-metric-text">{item.value}</span>
+											)}
+											{!item && <span class="foresight-metric-text">待填写</span>}
+										</div>
+									))}
+								</div>
+							))
+						) : (
+							<p class="foresight-empty">待填写：这一阶段的目标还没定</p>
+						)}
+					</div>
+				))}
 			</div>
 		</section>
 
@@ -331,37 +329,36 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		margin: 0 0 16px;
 	}
 
-	/* 预知层：三列 × 三行表格 */
-	.foresight-scroll {
-		overflow-x: auto;
+	/* 预知层：按指标分组，每个指标下面上 / 中 / 下三条满宽横条 */
+	.foresight-groups {
+		display: grid;
+		gap: 20px;
 	}
 
-	.foresight-table {
-		width: 100%;
-		border-collapse: collapse;
-		table-layout: fixed;
-		font-size: 13px;
-		line-height: 1.8;
+	.foresight-stage {
+		border: 1px solid #e5e5e5;
+		border-radius: 8px;
+		padding: 12px 14px 14px;
 	}
 
-	.foresight-table th,
-	.foresight-table td {
-		border: 1px solid #d1d5db;
-		padding: 10px 12px;
-		vertical-align: top;
-	}
-
-	.foresight-corner,
-	.foresight-colhead {
-		background: #e5e5e5;
-		color: #111111;
+	.foresight-stage-head {
+		margin: 0 0 10px;
+		padding-bottom: 6px;
+		border-bottom: 1px solid #eeeeee;
+		font-size: 14px;
 		font-weight: 700;
-		text-align: center;
+		color: #111111;
 	}
 
-	.foresight-corner {
-		width: 96px;
-		white-space: nowrap;
+	.foresight-metric + .foresight-metric {
+		margin-top: 12px;
+	}
+
+	.foresight-metric-name {
+		margin-bottom: 2px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #374151;
 	}
 
 	.foresight-year {
@@ -371,47 +368,55 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		margin-left: 2px;
 	}
 
-	.foresight-rowhead {
-		font-weight: 700;
-		text-align: center;
-		white-space: nowrap;
+	.foresight-metric-row {
+		display: grid;
+		grid-template-columns: 22px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		line-height: 2;
+		color: #333333;
 	}
 
-	/* 行按情景着色：上绿 / 中蓝 / 下红；标签与内容统一同底色同文字色，不做深浅对比 */
-	.foresight-row.up .foresight-rowhead,
-	.foresight-row.up td { background: #e8f5e9; color: #1b5e20; }
-
-	.foresight-row.mid .foresight-rowhead,
-	.foresight-row.mid td { background: #e8f0fe; color: #1a4b9b; }
-
-	.foresight-row.down .foresight-rowhead,
-	.foresight-row.down td { background: #fdecea; color: #b3261e; }
-
-	/* 预知内容按「关键字：数值」逐条成行 */
-	.foresight-kv {
-		display: block;
-		line-height: 1.6;
-	}
-
-	.foresight-kv b {
+	.foresight-metric-label {
 		font-weight: 600;
 	}
 
-	/* 数值指标：数值下方一条横条，长度按同指标三档最大值归一 */
+	.foresight-metric-row.is-up .foresight-metric-label { color: #1b5e20; }
+	.foresight-metric-row.is-mid .foresight-metric-label { color: #1a4b9b; }
+	.foresight-metric-row.is-down .foresight-metric-label { color: #b3261e; }
+
+	.foresight-metric-value {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.foresight-metric-text {
+		grid-column: 2 / 4;
+		overflow-wrap: anywhere;
+		color: #6b7280;
+	}
+
+	/* 横条长度按同指标三档最大值归一 */
 	.foresight-bar {
 		display: block;
-		height: 6px;
-		margin-top: 3px;
-		border-radius: 3px;
-		background: rgba(0, 0, 0, 0.08);
+		height: 8px;
+		border-radius: 4px;
+		background: rgba(0, 0, 0, 0.07);
 	}
 
 	.foresight-bar-fill {
 		display: block;
 		height: 100%;
-		border-radius: 3px;
-		background: currentColor;
+		border-radius: 4px;
+		background: #111827;
 		opacity: 0.35;
+	}
+
+	.foresight-empty {
+		margin: 0;
+		font-size: 13px;
+		color: #9ca3af;
 	}
 
 	/* 战略层：三张并排卡片 */
@@ -640,17 +645,8 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 			grid-template-columns: 1fr;
 		}
 
-		.foresight-table {
-			font-size: 12px;
-		}
-
-		.foresight-corner {
-			width: 72px;
-		}
-
-		.foresight-table th,
-		.foresight-table td {
-			padding: 8px;
+		.foresight-metric-row {
+			grid-template-columns: 18px minmax(0, 1fr) auto;
 		}
 
 		.row {
