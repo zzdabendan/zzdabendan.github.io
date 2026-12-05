@@ -368,14 +368,23 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		margin-left: 2px;
 	}
 
+	/* 三条共用固定列宽（标签 / 条 / 数值），保证同指标内横条起点终点完全对齐 */
 	.foresight-metric-row {
 		display: grid;
-		grid-template-columns: 22px minmax(0, 1fr) auto;
+		grid-template-columns: 22px minmax(0, 1fr) 64px;
 		align-items: center;
 		gap: 8px;
+		padding: 2px 6px;
+		margin: 0 -6px;
 		font-size: 13px;
 		line-height: 2;
 		color: #333333;
+	}
+
+	/* 中档是按当前节奏最可能发生的基准，给一层极淡底色，便于看出上下的偏离 */
+	.foresight-metric-row.is-mid {
+		background: rgba(0, 0, 0, 0.035);
+		border-radius: 4px;
 	}
 
 	.foresight-metric-label {
@@ -389,6 +398,7 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 	.foresight-metric-value {
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+		text-align: right;
 	}
 
 	.foresight-metric-text {
@@ -646,7 +656,7 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		}
 
 		.foresight-metric-row {
-			grid-template-columns: 18px minmax(0, 1fr) auto;
+			grid-template-columns: 18px minmax(0, 1fr) 56px;
 		}
 
 		.row {

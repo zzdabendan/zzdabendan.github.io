@@ -1136,15 +1136,23 @@ const splitItem = (raw) => {
 		color: #374151;
 	}
 
-	/* 每条：情景标签 + 满宽横条 + 数值；文字项则让文字铺满右侧两列 */
+	/* 每条：情景标签 + 满宽横条 + 数值；三条共用固定列宽，保证横条对齐可比 */
 	.plan-metric-row {
 		display: grid;
-		grid-template-columns: 18px minmax(0, 1fr) auto;
+		grid-template-columns: 18px minmax(0, 1fr) 56px;
 		align-items: center;
 		gap: 6px;
+		padding: 2px 5px;
+		margin: 0 -5px;
 		font-size: 12px;
 		line-height: 1.9;
 		color: #333333;
+	}
+
+	/* 中档是按当前节奏最可能发生的基准，给一层极淡底色，便于看出上下的偏离 */
+	.plan-metric-row.is-mid {
+		background: rgba(0, 0, 0, 0.035);
+		border-radius: 4px;
 	}
 
 	.plan-metric-label {
@@ -1158,6 +1166,7 @@ const splitItem = (raw) => {
 	.plan-metric-value {
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+		text-align: right;
 	}
 
 	.plan-metric-text {
