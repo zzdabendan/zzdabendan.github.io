@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
-import { foresightColumns, foresightRows } from '../data/foresight';
+import { foresightColumns, foresightRows, barPercent } from '../data/foresight';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts } from '../data/skills';
 
@@ -598,7 +598,12 @@ const splitItem = (raw) => {
 										<span class="plan-val">
 											{col[row.key].length
 												? col[row.key].map((item) => (
-													<span class="plan-kv"><b>{item.key}：</b>{item.value}</span>
+													<span class="plan-kv">
+														<b>{item.key}：</b>{item.value}
+														{typeof item.num === 'number' && (
+															<span class="plan-bar"><span class="plan-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
+														)}
+													</span>
 												))
 												: `待填写：${row.hint}`}
 										</span>
@@ -1157,6 +1162,23 @@ const splitItem = (raw) => {
 
 	.plan-kv b {
 		font-weight: 600;
+	}
+
+	/* 数值指标：数值下方一条横条，长度按同指标三档最大值归一 */
+	.plan-bar {
+		display: block;
+		height: 5px;
+		margin-top: 2px;
+		border-radius: 3px;
+		background: rgba(0, 0, 0, 0.08);
+	}
+
+	.plan-bar-fill {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: currentColor;
+		opacity: 0.35;
 	}
 
 	/* 当年（一年）阶段：标签与内容统一同底色，不做深浅对比 */

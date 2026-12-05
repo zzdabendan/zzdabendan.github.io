@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { foresightColumns, foresightRows } from '../data/foresight';
+import { foresightColumns, foresightRows, barPercent } from '../data/foresight';
 
 // ===== 战术层：一日作息（折叠附录）=====
 const priorityNames = ['首要安排', '次要安排', '其他安排'];
@@ -163,7 +163,12 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 									<td>
 										{c[row.key].length
 											? c[row.key].map((item) => (
-												<span class="foresight-kv"><b>{item.key}：</b>{item.value}</span>
+												<span class="foresight-kv">
+													<b>{item.key}：</b>{item.value}
+													{typeof item.num === 'number' && (
+														<span class="foresight-bar"><span class="foresight-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
+													)}
+												</span>
 											))
 											: `待填写：${row.hint}`}
 									</td>
@@ -390,6 +395,23 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 
 	.foresight-kv b {
 		font-weight: 600;
+	}
+
+	/* 数值指标：数值下方一条横条，长度按同指标三档最大值归一 */
+	.foresight-bar {
+		display: block;
+		height: 6px;
+		margin-top: 3px;
+		border-radius: 3px;
+		background: rgba(0, 0, 0, 0.08);
+	}
+
+	.foresight-bar-fill {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: currentColor;
+		opacity: 0.35;
 	}
 
 	/* 战略层：三张并排卡片 */

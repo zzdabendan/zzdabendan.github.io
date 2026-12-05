@@ -1,11 +1,13 @@
 // 预知层数据：三列（一年 / 三年 / 十年）× 三行（上 / 中 / 下）
 // 上 = 最好情况；中 = 按当前节奏最可能发生；下 = 最坏情况
 // 每个情景区用「关键字：数值」的条目描述，同一指标横向可对比
+// 带 num 的条目会额外渲染横条，条长按该指标三档中的最大值归一化
 // about 页右栏与 plan 页预知层共用这份数据，填一次两边同步
 
 export type ForesightItem = {
 	key: string;
 	value: string;
+	num?: number;
 };
 
 export type ForesightColumn = {
@@ -27,20 +29,23 @@ export const foresightColumns: ForesightColumn[] = [
 		horizon: '一年',
 		year: 2027,
 		up: [
-			{ key: '存款', value: '超过 1 万元' },
-			{ key: '体重', value: '60 kg' },
+			{ key: '存款', value: '10000 元', num: 10000 },
+			{ key: '体重', value: '60 kg', num: 60 },
+			{ key: '兼职', value: '800 元/月', num: 800 },
 			{ key: '工作职位行业', value: '运维，换到更合适的岗位，收入提高' },
 			{ key: '习惯', value: '锻炼、写作稳定' },
 		],
 		mid: [
-			{ key: '存款', value: '1 万元（年底）' },
-			{ key: '体重', value: '60 kg' },
+			{ key: '存款', value: '8000 元', num: 8000 },
+			{ key: '体重', value: '65 kg', num: 65 },
+			{ key: '兼职', value: '600 元/月', num: 600 },
 			{ key: '工作职位行业', value: '运维，现岗 + 兼职照常' },
 			{ key: '收支', value: '每月转正' },
 		],
 		down: [
-			{ key: '存款', value: '3 个月固定支出的储备' },
-			{ key: '体重', value: '58 kg' },
+			{ key: '存款', value: '6000 元', num: 6000 },
+			{ key: '体重', value: '68 kg', num: 68 },
+			{ key: '兼职', value: '400 元/月', num: 400 },
 			{ key: '工作职位行业', value: '待定，凭运维经验 + 网络管理员证找下一份' },
 			{ key: '作息', value: '先保睡眠' },
 		],
@@ -54,3 +59,25 @@ export const foresightRows: ForesightRow[] = [
 	{ key: 'mid', label: '中', hint: '按当前节奏最可能发生什么？' },
 	{ key: 'down', label: '下', hint: '最坏的情况是什么，怎么提前防？' },
 ];
+
+// 同一指标在一年三档中的最大值，用于横条宽度归一化
+export const foresightIndexMax: Record<string, number> = (() => {
+	const max: Record<string, number> = {};
+	for (const col of foresightColumns) {
+		for (const row of foresightRows) {
+			for (const item of col[row.key]) {
+				if (typeof item.num === 'number') {
+					max[item.key] = Math.max(max[item.key] ?? 0, item.num);
+				}
+			}
+		}
+	}
+	return max;
+})();
+
+// 计算某条横条的宽度百分比（相对同指标最大值）
+export function barPercent(item: ForesightItem): number {
+	if (typeof item.num !== 'number') return 0;
+	const max = foresightIndexMax[item.key] || item.num;
+	return Math.round((item.num / max) * 100);
+}
