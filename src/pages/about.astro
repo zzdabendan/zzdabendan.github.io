@@ -930,7 +930,8 @@ const splitItem = (raw) => {
 
 	.cols {
 		display: grid;
-		grid-template-columns: 320px minmax(0, 1fr) 300px;
+		/* 左：谋划 + 感悟；中：资产 / 技能 / 活动范围；右：自我介绍 + 经历 */
+		grid-template-columns: 300px minmax(0, 1fr) 320px;
 		column-gap: 40px;
 		align-items: start;
 	}
@@ -970,7 +971,7 @@ const splitItem = (raw) => {
 		margin-top: 0;
 	}
 
-	/* 中栏在中间：自我介绍 + 我的经历 */
+	/* 中栏：资产 / 技能 / 活动范围 */
 	.col-main {
 		grid-column: 2;
 		grid-row: 2;
@@ -980,7 +981,7 @@ const splitItem = (raw) => {
 	}
 
 	.col-side {
-		grid-column: 1;
+		grid-column: 3;
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
@@ -991,9 +992,9 @@ const splitItem = (raw) => {
 		overflow: hidden;
 	}
 
-	/* 右栏：感悟与谋划上下排列 */
+	/* 左栏：感悟与谋划上下排列 */
 	.col-note {
-		grid-column: 3;
+		grid-column: 1;
 		grid-row: 2;
 		display: grid;
 		gap: 24px;
@@ -1227,7 +1228,7 @@ const splitItem = (raw) => {
 	/* 平板也保持三栏：左地图经历 / 中介绍资产 / 右感悟谋划（右栏收窄，把空间让给中栏） */
 	@media (max-width: 1320px) {
 		.cols {
-			grid-template-columns: 320px minmax(0, 1fr) 240px;
+			grid-template-columns: 240px minmax(0, 1fr) 320px;
 		}
 	}
 
@@ -1864,7 +1865,7 @@ const splitItem = (raw) => {
 		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
 		position: relative;
 		z-index: 0;
-		/* 与左栏直播间同高：左栏固定 320px 宽，播放器 16:9 → 180px；左栏宽度若改，这里同步改 */
+		/* 与右栏直播间同宽（320px），16:9 → 180px；栏宽若改，这里同步改 */
 		height: 180px;
 		display: flex;
 		align-items: center;
