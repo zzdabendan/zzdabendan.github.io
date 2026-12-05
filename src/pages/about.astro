@@ -695,6 +695,7 @@ const splitItem = (raw) => {
 				<!-- 我的技能：独立栏目，两列表格数据与知识库首页共用 -->
 				<section class="card" id="skills">
 					<h2>我的技能</h2>
+					<div class="skill-tables-row">
 					{skillGroups.map((group) => (
 						<div class="skill-table-wrap" data-group={group.category}>
 							<table class="skill-table">
@@ -730,6 +731,7 @@ const splitItem = (raw) => {
 							</table>
 						</div>
 					))}
+					</div>
 				</section>
 
 				<section class="card side-map" id="map">
@@ -1226,9 +1228,20 @@ const splitItem = (raw) => {
 		border-bottom: 2px solid #555555;
 	}
 
-	/* 我的技能：按个人/社会分两张表，圆角放在外层容器上（collapse 表格自身不吃 border-radius） */
+	/* 我的技能：两组表格左右并排，超出中栏宽度时横向滚动 */
+	.skill-tables-row {
+		display: flex;
+		gap: 10px;
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding-bottom: 6px;
+	}
+
+	/* 圆角放在外层容器上（collapse 表格自身不吃 border-radius） */
 	.skill-table-wrap {
 		margin-top: 4px;
+		/* 内容少时两组平分宽度，内容多时不压缩、触发横向滚动 */
+		flex: 1 0 auto;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
 		overflow: hidden;
@@ -1243,13 +1256,12 @@ const splitItem = (raw) => {
 		background: #fbf8f3;
 	}
 
-	.skill-table-wrap + .skill-table-wrap {
-		margin-top: 10px;
-	}
+	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
+	/* 表格列宽由内容决定，避免并排后被平均压缩 */
 	.skill-table {
 		width: 100%;
-		table-layout: fixed;
+		table-layout: auto;
 		border-collapse: collapse;
 		font-size: 13px;
 		line-height: 1.5;
