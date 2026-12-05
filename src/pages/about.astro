@@ -17,9 +17,9 @@ const aboutSections = [
 	{ id: 'contact', label: '联系方式' },
 	{ id: 'assets', label: '我的资产' },
 	{ id: 'skills', label: '我的技能' },
+	{ id: 'map', label: '活动范围' },
 	{ id: 'plan', label: '我的谋划' },
 	{ id: 'reflections', label: '我的感悟' },
-	{ id: 'map', label: '活动范围' },
 ];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
@@ -620,24 +620,9 @@ const splitItem = (raw) => {
 						)}
 					</ul>
 				</section>
-
-				<section class="card side-map" id="map">
-					<h2>活动范围</h2>
-					<ul class="event-list">
-						{liveEvents.map((e) => (
-							<li>
-								<span class="event-key">{e.type}</span>
-								<span class="event-val">{e.text}</span>
-							</li>
-						))}
-					</ul>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
-						<button class="map-open" type="button">正在准备地图…</button>
-					</div>
-				</section>
 			</aside>
 
-			<!-- 宽栏：我的资产 + 我的技能 -->
+			<!-- 宽栏：我的资产 + 我的技能 + 活动范围 -->
 			<aside class="col-main">
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
@@ -745,6 +730,21 @@ const splitItem = (raw) => {
 							</table>
 						</div>
 					))}
+				</section>
+
+				<section class="card side-map" id="map">
+					<h2>活动范围</h2>
+					<ul class="event-list">
+						{liveEvents.map((e) => (
+							<li>
+								<span class="event-key">{e.type}</span>
+								<span class="event-val">{e.text}</span>
+							</li>
+						))}
+					</ul>
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
+						<button class="map-open" type="button">正在准备地图…</button>
+					</div>
 				</section>
 			</aside>
 
@@ -975,10 +975,7 @@ const splitItem = (raw) => {
 		margin-bottom: 0;
 	}
 
-	/* 右栏用 grid gap 控制间距，地图卡片也去掉默认下外边距 */
-	.col-note .side-map {
-		margin-bottom: 0;
-	}
+	/* 中栏卡片之间靠卡片自身下边距分隔，不再需要额外规则 */
 
 	/* 右栏卡片之间由 grid gap 统一控制间距 */
 
@@ -1159,9 +1156,10 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 宽栏顺序：我的资产 → 我的技能 */
+	/* 宽栏顺序：我的资产 → 我的技能 → 活动范围 */
 	.card.assets { order: 1; }
 	.card#skills { order: 2; }
+	.card.side-map { order: 3; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1185,7 +1183,7 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 谋划 → 感悟 → 活动范围 */
+		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 活动范围 → 谋划 → 感悟 */
 		.cols {
 			grid-template-columns: 1fr;
 		}
@@ -1203,19 +1201,19 @@ const splitItem = (raw) => {
 			margin-top: 0;
 		}
 		#skills { order: 4; }
-		#plan {
+		#map {
 			order: 5;
 			margin-top: 0;
-			margin-bottom: 40px;
 		}
-		#reflections {
+		#plan {
 			order: 6;
 			margin-top: 0;
 			margin-bottom: 40px;
 		}
-		#map {
+		#reflections {
 			order: 7;
 			margin-top: 0;
+			margin-bottom: 40px;
 		}
 	}
 
