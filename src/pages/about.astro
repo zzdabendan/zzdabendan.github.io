@@ -595,7 +595,13 @@ const splitItem = (raw) => {
 								{foresightRows.map((row) => (
 									<li class:list={['plan-item', `is-${row.key}`, { 'is-now': index === 0 }]}>
 										<span class="plan-key">{row.label}</span>
-										<span class="plan-val">{col[row.key] || `待填写：${row.hint}`}</span>
+										<span class="plan-val">
+											{col[row.key].length
+												? col[row.key].map((item) => (
+													<span class="plan-kv"><b>{item.key}：</b>{item.value}</span>
+												))
+												: `待填写：${row.hint}`}
+										</span>
 									</li>
 								))}
 							</ul>
@@ -1141,6 +1147,16 @@ const splitItem = (raw) => {
 	.plan-val {
 		padding: 4px 8px;
 		overflow-wrap: anywhere;
+	}
+
+	/* 预知内容按「关键字：数值」逐条成行 */
+	.plan-kv {
+		display: block;
+		line-height: 1.6;
+	}
+
+	.plan-kv b {
+		font-weight: 600;
 	}
 
 	/* 当年（一年）阶段：白字深底，与预知层行首一致 */

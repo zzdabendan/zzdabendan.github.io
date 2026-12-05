@@ -160,7 +160,13 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 							<tr class={`foresight-row ${row.key}`}>
 								<th class="foresight-rowhead">{row.label}</th>
 								{foresightColumns.map((c) => (
-									<td>{c[row.key] || `待填写：${row.hint}`}</td>
+									<td>
+										{c[row.key].length
+											? c[row.key].map((item) => (
+												<span class="foresight-kv"><b>{item.key}：</b>{item.value}</span>
+											))
+											: `待填写：${row.hint}`}
+									</td>
 								))}
 							</tr>
 						))}
@@ -376,6 +382,16 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 
 	.foresight-row.down .foresight-rowhead { background: #c62828; }
 	.foresight-row.down td { background: #fdecea; color: #b3261e; }
+
+	/* 预知内容按「关键字：数值」逐条成行 */
+	.foresight-kv {
+		display: block;
+		line-height: 1.6;
+	}
+
+	.foresight-kv b {
+		font-weight: 600;
+	}
 
 	/* 战略层：三张并排卡片 */
 	.strategy-grid {
