@@ -368,19 +368,18 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 
 	.foresight-rowhead {
 		font-weight: 700;
-		color: #ffffff;
 		text-align: center;
 		white-space: nowrap;
 	}
 
-	/* 行按情景着色：上绿 / 中蓝 / 下红 */
-	.foresight-row.up .foresight-rowhead { background: #2e7d32; }
+	/* 行按情景着色：上绿 / 中蓝 / 下红；标签与内容统一同底色同文字色，不做深浅对比 */
+	.foresight-row.up .foresight-rowhead,
 	.foresight-row.up td { background: #e8f5e9; color: #1b5e20; }
 
-	.foresight-row.mid .foresight-rowhead { background: #1a4b9b; }
+	.foresight-row.mid .foresight-rowhead,
 	.foresight-row.mid td { background: #e8f0fe; color: #1a4b9b; }
 
-	.foresight-row.down .foresight-rowhead { background: #c62828; }
+	.foresight-row.down .foresight-rowhead,
 	.foresight-row.down td { background: #fdecea; color: #b3261e; }
 
 	/* 预知内容按「关键字：数值」逐条成行 */
