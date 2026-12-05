@@ -419,9 +419,14 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		display: block;
 		height: 100%;
 		border-radius: 4px;
-		background: #111827;
-		opacity: 0.35;
+		background: #9ca3af;
+		opacity: 0.85;
 	}
+
+	/* 条色跟随情景：上绿 / 中蓝 / 下红，与行首标签一致 */
+	.foresight-metric-row.is-up .foresight-bar-fill { background: #2e7d32; }
+	.foresight-metric-row.is-mid .foresight-bar-fill { background: #1a4b9b; }
+	.foresight-metric-row.is-down .foresight-bar-fill { background: #c62828; }
 
 	.foresight-empty {
 		margin: 0;

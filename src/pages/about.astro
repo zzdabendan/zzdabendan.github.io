@@ -1189,9 +1189,14 @@ const splitItem = (raw) => {
 		display: block;
 		height: 100%;
 		border-radius: 3px;
-		background: #111827;
-		opacity: 0.35;
+		background: #9ca3af;
+		opacity: 0.85;
 	}
+
+	/* 条色跟随情景：上绿 / 中蓝 / 下红，与行首标签一致 */
+	.plan-metric-row.is-up .plan-bar-fill { background: #2e7d32; }
+	.plan-metric-row.is-mid .plan-bar-fill { background: #1a4b9b; }
+	.plan-metric-row.is-down .plan-bar-fill { background: #c62828; }
 
 	.plan-empty {
 		margin: 0;
