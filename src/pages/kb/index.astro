@@ -5,7 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts, skillCosts } from '../../data/skills';
+import { placeholderParts, skillParts, skillCosts, skillProficiency } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -93,6 +93,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															<span class="part-item">{part}</span>
 														))}
 													</div>
+													<div class="kb-level">熟练度：{skillProficiency[article.data.title] ?? '待评'}</div>
 												</li>
 											);
 										})}
@@ -183,10 +184,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 技能列表：每项技能一列（等宽），名称 + 公式 + 花费自包含，无边框，靠底色区分组 */
 	.kb-table {
-		/* 三行多列矩阵：第一行技能名、第二行花费、第三行公式；列随技能数量增加 */
+		/* 四行多列矩阵：技能名、花费、公式、熟练度；列随技能数量增加 */
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(3, auto);
+		grid-template-rows: repeat(4, auto);
 		grid-auto-columns: max-content;
 		column-gap: 8px;
 		list-style: none;
@@ -200,7 +201,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		color: #1f2933;
 	}
 
-	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内三行仍与整行轨道对齐 */
+	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内四行仍与整行轨道对齐 */
 	.kb-table .kb-skill {
 		display: grid;
 		grid-template-rows: subgrid;
@@ -236,9 +237,18 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 公式区：淡蓝底（同物资卡配色），与标题、花费形成三色分区 */
 	.kb-table .kb-parts {
+		margin: 0 0 6px;
 		background: #e8f0fe;
 		border-radius: 4px;
 		padding: 3px;
+	}
+
+	/* 熟练度：第四行，未评定时显示待评 */
+	.kb-table .kb-level {
+		background: #f5f5f5;
+		border-radius: 4px;
+		padding: 3px;
+		text-align: center;
 	}
 
 	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */

@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
-import { placeholderParts, skillParts, skillCosts } from '../data/skills';
+import { placeholderParts, skillParts, skillCosts, skillProficiency } from '../data/skills';
 
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
@@ -685,6 +685,7 @@ const splitItem = (raw) => {
 													<span class="part-item">{part}</span>
 												))}
 											</div>
+											<div class="skill-level">熟练度：{skillProficiency[tag.label] ?? '待评'}</div>
 										</li>
 									);
 								})}
@@ -1136,11 +1137,11 @@ const splitItem = (raw) => {
 	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
-	/* 技能列表：三行多列矩阵——第一行技能名、第二行花费、第三行公式；列随技能数量增加 */
+	/* 技能列表：四行多列矩阵——技能名、花费、公式、熟练度；列随技能数量增加 */
 	.skill-list {
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(3, auto);
+		grid-template-rows: repeat(4, auto);
 		grid-auto-columns: max-content;
 		column-gap: 8px;
 		list-style: none;
@@ -1153,7 +1154,7 @@ const splitItem = (raw) => {
 		color: #1f2933;
 	}
 
-	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内三行仍与整行轨道对齐 */
+	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内四行仍与整行轨道对齐 */
 	.skill-item {
 		display: grid;
 		grid-template-rows: subgrid;
@@ -1189,9 +1190,18 @@ const splitItem = (raw) => {
 
 	/* 公式区：淡蓝底（同物资卡配色），与标题、花费形成三色分区 */
 	.skill-list .skill-parts {
+		margin: 0 0 6px;
 		background: #e8f0fe;
 		border-radius: 4px;
 		padding: 3px;
+	}
+
+	/* 熟练度：第四行，未评定时显示待评 */
+	.skill-list .skill-level {
+		background: #f5f5f5;
+		border-radius: 4px;
+		padding: 3px;
+		text-align: center;
 	}
 
 	.skill-list .skill-parts.is-empty {
