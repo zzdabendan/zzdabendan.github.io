@@ -32,6 +32,7 @@ export const skillLevels: Record<string, string> = {
 	思考能力: '新手',
 	声音能力: '新手',
 	能量管理: '新手',
+	沟通表达: '新手',
 };
 
 // 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算；无起止区间时汇总明细中的天数
@@ -80,6 +81,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; durat
 	声音能力: { period: '2021', items: ['7 天'] },
 	学习成长: { period: '2007-2026' }, // 小学一年级入学至今
 	能量管理: { period: '2025-2026' },
+	沟通表达: { period: '2021-2026' },
 	亲密联系: { period: '2019-2026' }, // 上大学离开家至今
 	思考能力: { period: '2019-2026' },
 	小学初中: { period: '2007-2015' },
