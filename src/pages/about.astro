@@ -6,7 +6,7 @@ import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, getSkillDuration } from '../data/skills';
 
-// 右栏「我的感悟」直接取最新一篇，无需手动同步
+// 中栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
@@ -510,7 +510,7 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
-			<!-- 窄栏：自我介绍 + 我的经历 -->
+			<!-- 左栏：自我介绍 + 我的经历 -->
 			<div class="col-side">
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
@@ -562,7 +562,7 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 左栏：我的感悟 + 我的谋划 -->
+			<!-- 中栏：我的感悟 + 我的谋划 -->
 			<aside class="col-note">
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
@@ -588,7 +588,7 @@ const splitItem = (raw) => {
 				</section>
 			</aside>
 
-			<!-- 宽栏：我的资产 + 我的技能 + 活动范围 -->
+			<!-- 右栏：我的资产 + 我的技能 + 活动范围 -->
 			<aside class="col-main">
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
@@ -916,9 +916,9 @@ const splitItem = (raw) => {
 	:global(main.container.container) {
 		--content-width: none;
 		max-width: none;
-	/* 左右留白：宽屏约小半个侧边栏（120px），窄窗口按 6vw 收缩，避免挤压三栏 */
-		padding-left: clamp(40px, 6vw, 120px);
-		padding-right: clamp(40px, 6vw, 120px);
+		/* 左右留白减半：宽屏最大 60px，窄窗口按 3vw 收缩 */
+		padding-left: clamp(20px, 3vw, 60px);
+		padding-right: clamp(20px, 3vw, 60px);
 	}
 	@media (max-width: 900px) {
 		:global(main.container.container) {
@@ -942,8 +942,8 @@ const splitItem = (raw) => {
 
 	.cols {
 		display: grid;
-		/* 左：谋划 + 感悟；中：资产 / 技能 / 活动范围；右：自我介绍 + 经历 */
-		grid-template-columns: 300px minmax(0, 1fr) 320px;
+		/* 左：自我介绍 + 经历；中：感悟 + 谋划；右：资产 / 技能 / 活动范围 */
+		grid-template-columns: 320px 300px minmax(0, 1fr);
 		column-gap: 24px;
 		align-items: start;
 	}
@@ -957,14 +957,14 @@ const splitItem = (raw) => {
 		scroll-behavior: smooth;
 	}
 
-	/* 资产卡是中栏第一个卡片，顶部不留额外间距 */
+	/* 资产卡是右栏第一个卡片，顶部不留额外间距 */
 	.col-main .card.assets {
 		margin-top: 0;
 	}
 
-	/* 中栏：资产 / 技能 / 活动范围 */
+	/* 右栏：资产 / 技能 / 活动范围 */
 	.col-main {
-		grid-column: 2;
+		grid-column: 3;
 		grid-row: 2;
 		/* 内容依次纵向排列；不加白底与内边距，与右栏感悟谋划保持一致 */
 		display: flex;
@@ -972,7 +972,7 @@ const splitItem = (raw) => {
 	}
 
 	.col-side {
-		grid-column: 3;
+		grid-column: 1;
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
@@ -980,9 +980,9 @@ const splitItem = (raw) => {
 		padding: 0;
 	}
 
-	/* 左栏：感悟与谋划上下排列，间距与其他卡片一致 */
+	/* 中栏：感悟与谋划上下排列，间距与其他卡片一致 */
 	.col-note {
-		grid-column: 1;
+		grid-column: 2;
 		grid-row: 2;
 		display: grid;
 		gap: 20px;
@@ -995,7 +995,7 @@ const splitItem = (raw) => {
 
 	/* 中栏卡片之间靠卡片自身下边距分隔，不再需要额外规则 */
 
-	/* 右栏卡片之间由 grid gap 统一控制间距 */
+	/* 中栏卡片之间由 grid gap 统一控制间距 */
 
 	.note-meta {
 		margin: 0 0 10px;
@@ -1104,10 +1104,10 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 平板也保持三栏：左地图经历 / 中介绍资产 / 右感悟谋划（右栏收窄，把空间让给中栏） */
+	/* 平板也保持三栏：左自我介绍经历 / 中感悟谋划 / 右资产技能（中栏收窄，把空间让给右栏） */
 	@media (max-width: 1320px) {
 		.cols {
-			grid-template-columns: 240px minmax(0, 1fr) 320px;
+			grid-template-columns: 320px 240px minmax(0, 1fr);
 		}
 	}
 
