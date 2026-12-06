@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
-import { placeholderParts, skillParts, skillCosts } from '../data/skills';
+import { placeholderParts, skillParts, skillCosts, getSkillDuration } from '../data/skills';
 
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
@@ -659,15 +659,20 @@ const splitItem = (raw) => {
 				</section>
 
 				<!-- 我的技能：独立栏目，列表语义 + 网格视觉，数据与知识库首页共用 -->
-				<section class="card" id="skills">
+				<section class="card" id="skills" data-skill-region>
 					<h2>我的技能</h2>
-					<div class="skill-tables-row">
+					<div class="skill-scroll-controls" data-skill-controls role="group" aria-label="滚动技能列表">
+						<button class="skill-scroll-btn" type="button" data-skill-direction="-1" aria-label="向左滚动">←</button>
+						<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
+					</div>
+					<div class="skill-tables-row" data-skill-scroller>
 					{skillGroups.map((group) => (
 						<div class="skill-table-wrap" data-group={group.category}>
 							<ul class="skill-list">
 								{group.items.map((tag) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
+									const duration = cost ? getSkillDuration(cost.period) : null;
 									return (
 										<li class="skill-item">
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
@@ -675,6 +680,7 @@ const splitItem = (raw) => {
 											{cost ? (
 												<div class="skill-cost">
 													<span class="part-item">{cost.period}</span>
+													{duration && <span class="part-item">累计 {duration}</span>}
 													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
 													{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 												</div>
@@ -859,6 +865,40 @@ const splitItem = (raw) => {
 		} else {
 			load();
 		}
+	});
+</script>
+
+<script is:inline>
+	// 技能区左右按钮：按可视宽度的 80% 滚动，并根据边界自动禁用
+	document.querySelectorAll('[data-skill-region]').forEach((region) => {
+		const scroller = region.querySelector('[data-skill-scroller]');
+		const controls = region.querySelector('[data-skill-controls]');
+		const buttons = [...region.querySelectorAll('[data-skill-direction]')];
+		if (!scroller || !controls || buttons.length === 0) return;
+
+		const update = () => {
+			const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+			controls.hidden = maxLeft <= 1;
+			buttons.forEach((button) => {
+				const direction = Number(button.dataset.skillDirection);
+				button.disabled = direction < 0 ? scroller.scrollLeft <= 1 : scroller.scrollLeft >= maxLeft - 1;
+			});
+		};
+
+		buttons.forEach((button) => {
+			button.addEventListener('click', () => {
+				const direction = Number(button.dataset.skillDirection);
+				scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'smooth' });
+			});
+		});
+		scroller.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update, { passive: true });
+		if ('ResizeObserver' in window) {
+			const observer = new ResizeObserver(update);
+			observer.observe(scroller);
+			[...scroller.children].forEach((child) => observer.observe(child));
+		}
+		update();
 	});
 </script>
 
@@ -1107,6 +1147,26 @@ const splitItem = (raw) => {
 	.cols .card {
 		min-width: 0;
 	}
+
+	/* 技能滚动按钮：位于标题右侧，无溢出时隐藏 */
+	.card#skills { position: relative; }
+	#skills > .skill-scroll-controls { position: absolute; top: 16px; right: 16px; }
+	.skill-scroll-controls { display: flex; gap: 4px; }
+	.skill-scroll-controls[hidden] { display: none; }
+	.skill-scroll-btn {
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 1px solid #d1d5db;
+		border-radius: 4px;
+		background: #fff;
+		color: #1f2933;
+		font-size: 14px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.skill-scroll-btn:hover:not(:disabled) { background: #f3f4f6; }
+	.skill-scroll-btn:disabled { opacity: 0.35; cursor: default; }
 
 	/* 我的技能：两组表格左右并排，超出中栏宽度时横向滚动 */
 	.skill-tables-row {

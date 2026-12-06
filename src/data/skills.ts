@@ -25,6 +25,17 @@ export const skillParts: Record<string, string[]> = {
 
 export const placeholderParts = ['待填', '待填', '待填'];
 
+// 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算
+export const getSkillDuration = (period: string): string | null => {
+	const match = period.match(/^(\d{4})(\d{2})?-(\d{4})(\d{2})?$/);
+	if (!match) return null;
+	const [, startYear, startMonth, endYear, endMonth] = match;
+	const months = (Number(endYear) - Number(startYear)) * 12 + Number(endMonth ?? 1) - Number(startMonth ?? 1);
+	if (months < 12) return `${months} 个月`;
+	const years = months / 12;
+	return `${Number.isInteger(years) ? years : years.toFixed(1)} 年`;
+};
+
 // 技能花费：期间 + 金额（元），数字取自对应知识库文章的花费记录
 // 学校经历暂只记录就读年份，金额待补；年份与关于页时间线一致
 // items 为可选明细，逐行显示在总额下方
@@ -36,7 +47,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; items
 	},
 	家务管理: {
 		period: '2019-2026',
-		items: ['个人生活费', '饮食费', '其他'], // 费用类别，金额待补
+		items: ['个人生活费', '饮食费', '房租费', '水电费', '其他'], // 费用类别，金额待补
 	},
 	驾驶: { period: '202512-202607', amount: 4133 },
 	网站建设: { period: '2023-2026', amount: 198 }, // 99 元/年 × 2 年

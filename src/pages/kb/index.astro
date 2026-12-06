@@ -5,7 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts, skillCosts } from '../../data/skills';
+import { placeholderParts, skillParts, skillCosts, getSkillDuration } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -67,13 +67,18 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 			<ArticleBody>
 				{
 					groups.map((group) => (
-						<section data-group={group.category}>
+						<section data-group={group.category} data-skill-region>
 							<h2 id={group.category}>{group.category}</h2>
-							<div class="kb-links">
+							<div class="skill-scroll-controls" data-skill-controls role="group" aria-label={`滚动${group.category}技能列表`}>
+								<button class="skill-scroll-btn" type="button" data-skill-direction="-1" aria-label="向左滚动">←</button>
+								<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
+							</div>
+							<div class="kb-links" data-skill-scroller>
 									<ul class="kb-table">
 										{group.items.map((article) => {
 											const parts = skillParts[article.data.title];
 											const cost = skillCosts[article.data.title];
+										const duration = cost ? getSkillDuration(cost.period) : null;
 											return (
 												<li class="kb-skill kb-col" data-tags={JSON.stringify(article.data.tags ?? [])}>
 													<a href={`/kb/${article.id}/`} class="kb-link">
@@ -83,6 +88,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													{cost ? (
 														<div class="kb-cost">
 															<span class="part-item">{cost.period}</span>
+														{duration && <span class="part-item">累计 {duration}</span>}
 															{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
 															{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 														</div>
@@ -137,6 +143,39 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 			});
 		});
 	</script>
+<script is:inline>
+	// 技能区左右按钮：每组独立滚动，并根据边界自动禁用
+	document.querySelectorAll('[data-skill-region]').forEach((region) => {
+		const scroller = region.querySelector('[data-skill-scroller]');
+		const controls = region.querySelector('[data-skill-controls]');
+		const buttons = [...region.querySelectorAll('[data-skill-direction]')];
+		if (!scroller || !controls || buttons.length === 0) return;
+
+		const update = () => {
+			const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+			controls.hidden = maxLeft <= 1;
+			buttons.forEach((button) => {
+				const direction = Number(button.dataset.skillDirection);
+				button.disabled = direction < 0 ? scroller.scrollLeft <= 1 : scroller.scrollLeft >= maxLeft - 1;
+			});
+		};
+
+		buttons.forEach((button) => {
+			button.addEventListener('click', () => {
+				const direction = Number(button.dataset.skillDirection);
+				scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'smooth' });
+			});
+		});
+		scroller.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update, { passive: true });
+		if ('ResizeObserver' in window) {
+			const observer = new ResizeObserver(update);
+			observer.observe(scroller);
+			[...scroller.children].forEach((child) => observer.observe(child));
+		}
+		update();
+	});
+</script>
 </BaseLayout>
 
 <style is:global>
@@ -182,6 +221,27 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
+	/* 技能滚动按钮：各分组独立控制，无溢出时隐藏 */
+	.kb-content section[data-group] { position: relative; }
+	.kb-content section[data-group] > .skill-scroll-controls { position: absolute; top: 28px; right: 0; }
+	.skill-scroll-controls { display: flex; gap: 4px; }
+	.skill-scroll-controls[hidden] { display: none; }
+	.skill-scroll-btn {
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 1px solid #d1d5db;
+		border-radius: 4px;
+		background: #fff;
+		color: #1f2933;
+		font-size: 14px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.skill-scroll-btn:hover:not(:disabled) { background: #f3f4f6; }
+	.skill-scroll-btn:disabled { opacity: 0.35; cursor: default; }
+	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+
 	/* 技能列表：每项技能一列（等宽），名称 + 公式 + 花费自包含，无边框，靠底色区分组 */
 	.kb-table {
 		/* 四行多列矩阵：技能名、熟练度、花费、公式；列随技能数量增加 */
@@ -193,8 +253,8 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		column-gap: 8px;
 		list-style: none;
 		padding: 0;
-		width: calc(100% + 20px);
-		margin: 8px -10px 24px;
+		width: 100%;
+		margin: 8px 0 24px;
 		font-size: 13px;
 		line-height: 1.6;
 		/* 柔和灰阶：浅灰底、正文深灰 */
