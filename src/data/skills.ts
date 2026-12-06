@@ -25,9 +25,6 @@ export const skillParts: Record<string, string[]> = {
 
 export const placeholderParts = ['待填', '待填', '待填'];
 
-// 技能熟练度：德雷福斯五级模型（新手、高级新手、胜任、精通、专家），未评定显示「待评」
-export const skillProficiency: Record<string, string> = {};
-
 // 技能花费：期间 + 金额（元），数字取自对应知识库文章的花费记录
 // 学校经历暂只记录就读年份，金额待补；年份与关于页时间线一致
 // items 为可选明细，逐行显示在总额下方

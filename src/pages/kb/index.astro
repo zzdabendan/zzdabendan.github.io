@@ -5,7 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts, skillCosts, skillProficiency } from '../../data/skills';
+import { placeholderParts, skillParts, skillCosts } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -79,6 +79,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													<a href={`/kb/${article.id}/`} class="kb-link">
 														{article.data.title}
 													</a>
+													<div class="kb-level">{cost?.amount !== undefined ? '精通' : '胜任'}</div>
 													{cost ? (
 														<div class="kb-cost">
 															<span class="part-item">{cost.period}</span>
@@ -93,7 +94,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															<span class="part-item">{part}</span>
 														))}
 													</div>
-													<div class="kb-level">熟练度：{skillProficiency[article.data.title] ?? '待评'}</div>
 												</li>
 											);
 										})}
@@ -184,10 +184,11 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 技能列表：每项技能一列（等宽），名称 + 公式 + 花费自包含，无边框，靠底色区分组 */
 	.kb-table {
-		/* 四行多列矩阵：技能名、花费、公式、熟练度；列随技能数量增加 */
+		/* 四行多列矩阵：技能名、熟练度、花费、公式；列随技能数量增加 */
 		display: grid;
 		grid-auto-flow: column;
 		grid-template-rows: repeat(4, auto);
+		align-content: start;
 		grid-auto-columns: max-content;
 		column-gap: 8px;
 		list-style: none;
@@ -223,10 +224,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		visibility: hidden;
 	}
 
-	/* 技能名：16px 加粗居中；淡绿底（同物资卡配色） */
+	/* 技能名：14px 加粗居中；淡绿底（同物资卡配色） */
 	.kb-table .kb-link {
 		display: block;
-		font-size: 16px;
+		font-size: 14px;
 		font-weight: 600;
 		padding: 2px 3px;
 		margin-bottom: 4px;
@@ -237,15 +238,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 公式区：淡蓝底（同物资卡配色），与标题、花费形成三色分区 */
 	.kb-table .kb-parts {
-		margin: 0 0 6px;
 		background: #e8f0fe;
 		border-radius: 4px;
 		padding: 3px;
 	}
 
-	/* 熟练度：第四行，未评定时显示待评 */
+	/* 熟练度：第二行，有金额花费显示精通，其余胜任 */
 	.kb-table .kb-level {
-		background: #f5f5f5;
+		margin: 0 0 6px;
+		background: #ffebee;
 		border-radius: 4px;
 		padding: 3px;
 		text-align: center;
