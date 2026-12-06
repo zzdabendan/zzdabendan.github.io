@@ -1786,35 +1786,34 @@ const splitItem = (raw) => {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px dashed #d1d5db;
-		border-radius: 3px;
-		background: #fafafa;
+		border: 2px solid #9ca3af;
+		border-radius: 6px;
+		background: #e5e7eb;
+		box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
 	}
 
 	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0；高度沿用占位高度 */
 	.map-facade.is-open {
 		display: block;
 		padding: 0;
-		border: none;
-		background: none;
+		overflow: hidden;
 	}
 
 	.map-open {
 		font: inherit;
 		font-size: 15px;
-		padding: 8px 12px;
-		color: #444444;
-		background: none;
-		border: none;
+		font-weight: 600;
+		padding: 8px 14px;
+		color: #1f2933;
+		background: #ffffff;
+		border: 1px solid #6b7280;
+		border-radius: 4px;
 		cursor: pointer;
-		text-decoration: underline;
-		text-decoration-color: #d1d5db;
-		text-underline-offset: 3px;
 	}
 
 	.map-open:hover {
-		color: #111111;
-		text-decoration-color: #555555;
+		color: #ffffff;
+		background: #4b5563;
 	}
 
 	.map-note {
