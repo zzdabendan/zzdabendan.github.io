@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
+import ForesightTable from '../components/ForesightTable.astro';
 
 // ===== 战术层：一日作息（折叠附录）=====
 const priorityNames = ['首要安排', '次要安排', '其他安排'];
@@ -145,37 +145,7 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 			<h2 class="layer-title">零、预知层 · 未来的上中下</h2>
 			<p class="layer-note">三个时间阶段 × 三种情况：上是最好的，中是按当前节奏最可能发生的，下是要提前防的。同一行横向对比，才知道今天该把力用在哪。</p>
 
-			<div class="foresight-groups">
-				{foresightColumns.map((c) => (
-					<div class="foresight-stage">
-						<h3 class="foresight-stage-head">{c.horizon}<span class="foresight-year">（{c.year}）</span></h3>
-						{c.up.length || c.mid.length || c.down.length ? (
-							groupByMetric(c).map((metric) => (
-								<div class="foresight-metric">
-									<div class="foresight-metric-name">{metric.key}</div>
-									{metric.rows.map(({ row, item }) => (
-										<div class={`foresight-metric-row is-${row.key}`}>
-											<span class="foresight-metric-label">{row.label}</span>
-											{item && typeof item.num === 'number' && (
-												<>
-													<span class="foresight-bar"><span class="foresight-bar-fill" style={`width:${barPercent(item)}%`}></span></span>
-													<span class="foresight-metric-value">{item.value}</span>
-												</>
-											)}
-											{item && typeof item.num !== 'number' && (
-												<span class="foresight-metric-text">{item.value}</span>
-											)}
-											{!item && <span class="foresight-metric-text">待填写</span>}
-										</div>
-									))}
-								</div>
-							))
-						) : (
-							<p class="foresight-empty">待填写：这一阶段的目标还没定</p>
-						)}
-					</div>
-				))}
-			</div>
+			<ForesightTable />
 		</section>
 
 		<!-- 一、战略层 -->
@@ -327,111 +297,6 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 		line-height: 1.8;
 		color: #6b7280;
 		margin: 0 0 16px;
-	}
-
-	/* 预知层：按指标分组，每个指标下面上 / 中 / 下三条满宽横条 */
-	.foresight-groups {
-		display: grid;
-		gap: 20px;
-	}
-
-	.foresight-stage {
-		border: 1px solid #e5e5e5;
-		border-radius: 8px;
-		padding: 12px 14px 14px;
-	}
-
-	.foresight-stage-head {
-		margin: 0 0 10px;
-		padding-bottom: 6px;
-		border-bottom: 1px solid #eeeeee;
-		font-size: 14px;
-		font-weight: 700;
-		color: #111111;
-	}
-
-	.foresight-metric + .foresight-metric {
-		margin-top: 12px;
-	}
-
-	.foresight-metric-name {
-		margin-bottom: 2px;
-		font-size: 13px;
-		font-weight: 600;
-		color: #374151;
-	}
-
-	.foresight-year {
-		font-weight: 400;
-		color: #6b7280;
-		font-size: 12px;
-		margin-left: 2px;
-	}
-
-	/* 三条共用固定列宽（标签 / 条 / 数值），保证同指标内横条起点终点完全对齐 */
-	.foresight-metric-row {
-		display: grid;
-		grid-template-columns: 22px minmax(0, 1fr) 64px;
-		align-items: center;
-		gap: 8px;
-		padding: 2px 6px;
-		margin: 0 -6px;
-		font-size: 13px;
-		line-height: 2;
-		color: #333333;
-	}
-
-	/* 中档是按当前节奏最可能发生的基准，给一层极淡底色，便于看出上下的偏离 */
-	.foresight-metric-row.is-mid {
-		background: rgba(0, 0, 0, 0.035);
-		border-radius: 4px;
-	}
-
-	.foresight-metric-label {
-		font-weight: 600;
-	}
-
-	.foresight-metric-row.is-up .foresight-metric-label { color: #1b5e20; }
-	.foresight-metric-row.is-mid .foresight-metric-label { color: #1a4b9b; }
-	.foresight-metric-row.is-down .foresight-metric-label { color: #b3261e; }
-
-	.foresight-metric-value {
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		text-align: right;
-	}
-
-	.foresight-metric-text {
-		grid-column: 2 / 4;
-		overflow-wrap: anywhere;
-		color: #6b7280;
-	}
-
-	/* 横条长度按同指标三档最大值归一 */
-	.foresight-bar {
-		display: block;
-		height: 8px;
-		border-radius: 4px;
-		background: rgba(0, 0, 0, 0.07);
-	}
-
-	.foresight-bar-fill {
-		display: block;
-		height: 100%;
-		border-radius: 4px;
-		background: #9ca3af;
-		opacity: 0.55;
-	}
-
-	/* 条色跟随情景：上绿 / 中蓝 / 下红，与行首标签一致 */
-	.foresight-metric-row.is-up .foresight-bar-fill { background: #2e7d32; }
-	.foresight-metric-row.is-mid .foresight-bar-fill { background: #1a4b9b; }
-	.foresight-metric-row.is-down .foresight-bar-fill { background: #c62828; }
-
-	.foresight-empty {
-		margin: 0;
-		font-size: 13px;
-		color: #9ca3af;
 	}
 
 	/* 战略层：三张并排卡片 */
@@ -658,10 +523,6 @@ const demoVideos = ['热身动作', '俯卧撑标准动作', '深蹲标准动作
 	@media (max-width: 600px) {
 		.video-grid {
 			grid-template-columns: 1fr;
-		}
-
-		.foresight-metric-row {
-			grid-template-columns: 18px minmax(0, 1fr) 56px;
 		}
 
 		.row {

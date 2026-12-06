@@ -1,0 +1,160 @@
+---
+import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
+---
+
+<div class="foresight-groups">
+	{foresightColumns.map((c) => (
+		<div class="foresight-stage">
+			<h3 class="foresight-stage-head">{c.horizon}<span class="foresight-year">（{c.year}）</span></h3>
+			{c.up.length || c.mid.length || c.down.length ? (
+				<table class="foresight-table">
+					<thead>
+						<tr>
+							<th scope="col" class="col-name">指标</th>
+							<th scope="col">上</th>
+							<th scope="col">中</th>
+							<th scope="col">下</th>
+						</tr>
+					</thead>
+					<tbody>
+						{groupByMetric(c).map((metric) => (
+							<tr>
+								<th scope="row">{metric.key}</th>
+								{metric.rows.map(({ row, item }) => (
+									<td class={`is-${row.key}`}>
+										{item && typeof item.num === 'number' ? (
+											<div class="vcell">
+												<span class="vvalue">{item.value}</span>
+												<span class="vbar"><span class="vbar-fill" style={`height:${barPercent(item)}%`}></span></span>
+											</div>
+										) : (
+											<span class="vtext">{item ? item.value : '待填写'}</span>
+										)}
+									</td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				</table>
+			) : (
+				<p class="foresight-empty">待填写：这一阶段的目标还没定</p>
+			)}
+		</div>
+	))}
+</div>
+
+<style>
+	.foresight-groups {
+		display: grid;
+		gap: 20px;
+	}
+
+	.foresight-stage {
+		border: 1px solid #e5e5e5;
+		border-radius: 8px;
+		padding: 10px 12px 14px;
+	}
+
+	.foresight-stage-head {
+		margin: 0 0 10px;
+		padding-bottom: 6px;
+		border-bottom: 1px solid #eeeeee;
+		font-size: 14px;
+		font-weight: 700;
+		color: #111111;
+	}
+
+	.foresight-year {
+		font-weight: 400;
+		color: #6b7280;
+		font-size: 12px;
+		margin-left: 2px;
+	}
+
+	/* 表格：行=指标，列=上/中/下；数值格子内是竖直柱，柱高按同指标最大值归一 */
+	.foresight-table {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		font-size: 12px;
+	}
+
+	.foresight-table th,
+	.foresight-table td {
+		border: 1px solid #e8e8e8;
+		padding: 3px 4px;
+	}
+
+	.foresight-table thead th {
+		background: #fafafa;
+		color: #374151;
+		font-weight: 600;
+		text-align: center;
+		padding: 4px 2px;
+	}
+
+	.foresight-table .col-name {
+		width: 27%;
+		text-align: left;
+		padding-left: 6px;
+	}
+
+	.foresight-table tbody th {
+		text-align: left;
+		font-weight: 600;
+		color: #374151;
+		padding-left: 6px;
+		overflow-wrap: anywhere;
+	}
+
+	/* 数值格子：数值在上，柱子从底部长上来 */
+	.vcell {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 2px;
+		height: 78px;
+	}
+
+	.vvalue {
+		font-size: 10px;
+		line-height: 1.2;
+		color: #4b5563;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.vbar {
+		display: flex;
+		align-items: flex-end;
+		width: 20px;
+		height: 56px;
+		background: rgba(0, 0, 0, 0.05);
+		border-radius: 2px;
+	}
+
+	.vbar-fill {
+		display: block;
+		width: 100%;
+		border-radius: 2px 2px 0 0;
+		background: #9ca3af;
+		opacity: 0.6;
+	}
+
+	/* 柱色跟随情景：上绿 / 中蓝 / 下红 */
+	td.is-up .vbar-fill { background: #2e7d32; }
+	td.is-mid .vbar-fill { background: #1a4b9b; }
+	td.is-down .vbar-fill { background: #c62828; }
+
+	.vtext {
+		color: #6b7280;
+		overflow-wrap: anywhere;
+	}
+
+	.foresight-empty {
+		margin: 0;
+		font-size: 13px;
+		color: #9ca3af;
+	}
+</style>
