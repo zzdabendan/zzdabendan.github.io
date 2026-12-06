@@ -517,7 +517,7 @@ const splitItem = (raw) => {
 };
 ---
 
-<BaseLayout title="关于 - 邹兆廷" description="自我介绍、财务状况、物品清单与我的经历">
+<BaseLayout title="关于 - 邹兆廷" description="自我介绍、财务状况、物品清单与我的经历" paper={false}>
 	<article class="about">
 		<h1>关于</h1>
 
@@ -916,8 +916,13 @@ const splitItem = (raw) => {
 </script>
 
 <style>
+	/* 每张卡片是灰底上的白色圆角块，不再依赖整页白纸 */
 	.card {
 		margin-bottom: 40px;
+		background: #ffffff;
+		border: 1px solid #e8e8e8;
+		border-radius: 8px;
+		padding: 24px;
 	}
 
 	/* 合并页内容宽度：中栏容纳横向排列的资产卡片 */
@@ -983,11 +988,8 @@ const splitItem = (raw) => {
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
-		background: #fafafa;
-		/* 不额外留白，让自我介绍与另外两栏顶部对齐 */
+		/* 不再自己做底色：卡片自身是白色圆角块 */
 		padding: 0;
-		border-radius: 8px;
-		overflow: hidden;
 	}
 
 	/* 左栏：感悟与谋划上下排列 */
@@ -1231,9 +1233,13 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 活动范围 → 谋划 → 感悟 */
+		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 活动范围 → 感悟 → 谋划 */
 		.cols {
 			grid-template-columns: 1fr;
+		}
+
+		.card {
+			padding: 18px 16px;
 		}
 
 		.col-main,
