@@ -878,10 +878,20 @@ const splitItem = (raw) => {
 		padding: 16px;
 	}
 
-	/* 合并页内容宽度：中栏容纳横向排列的资产卡片 */
-	:global(main.container) {
-		--content-width: 1900px;
-		max-width: 1900px;
+	/* 关于页正文占满可用宽度，不设固定上限；左右留白约小半个侧边栏（侧边栏 300px） */
+	/* 双类选择器压过 BaseLayout 的 .container[data-astro-cid]；--content-width 同步覆盖，避免回退到默认 720px */
+	:global(main.container.container) {
+		--content-width: none;
+		max-width: none;
+	/* 左右留白：宽屏约小半个侧边栏（120px），窄窗口按 6vw 收缩，避免挤压三栏 */
+		padding-left: clamp(40px, 6vw, 120px);
+		padding-right: clamp(40px, 6vw, 120px);
+	}
+	@media (max-width: 900px) {
+		:global(main.container.container) {
+			padding-left: 16px;
+			padding-right: 16px;
+		}
 	}
 
 	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
