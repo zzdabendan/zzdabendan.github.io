@@ -1,77 +1,104 @@
 ---
-import { foresightColumns, groupByMetric } from '../data/foresight';
+import { foresightColumns, foresightRows } from '../data/foresight';
+
+// 三个阶段合并成一张表：指标为行，阶段为横向大列；一年只有「最终目标」，三年/十年再分上中下
+const metricKeys: string[] = [];
+for (const col of foresightColumns) {
+	for (const row of foresightRows) {
+		for (const item of col[row.key]) {
+			if (!metricKeys.includes(item.key)) metricKeys.push(item.key);
+		}
+	}
+}
+
+const cellValue = (col: (typeof foresightColumns)[number], key: string, rowKey: 'up' | 'mid' | 'down') =>
+	col[rowKey].find((item) => item.key === key)?.value ?? '—';
 ---
 
-<div class="foresight-groups">
-	{foresightColumns.map((c) => (
-		<div class="foresight-stage">
-			<h3 class="foresight-stage-head">{c.horizon}<span class="foresight-year">（{c.year}）</span></h3>
-			{c.single && c.up.length ? (
-				<table class="foresight-table is-single">
-					<thead>
-						<tr>
-							<th scope="col" class="col-name">指标</th>
-							<th scope="col">{c.single}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{c.up.map((item) => (
-							<tr>
-								<th scope="row">{item.key}</th>
-								<td><span class="vtext">{item.value}</span></td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			) : c.up.length || c.mid.length || c.down.length ? (
-				<table class="foresight-table">
-					<thead>
-						<tr>
-							<th scope="col" class="col-name">指标</th>
-							<th scope="col">上</th>
-							<th scope="col">中</th>
-							<th scope="col">下</th>
-						</tr>
-					</thead>
-					<tbody>
-						{groupByMetric(c).map((metric) => (
-							<tr>
-								<th scope="row">{metric.key}</th>
-								{metric.rows.map(({ item }) => (
-									<td>
-										<span class="vtext">{item ? item.value : '待填写'}</span>
-									</td>
-								))}
-							</tr>
-						))}
-					</tbody>
-				</table>
-			) : (
-				<p class="foresight-empty">待填写：这一阶段的目标还没定</p>
-			)}
-		</div>
-	))}
+<div class="foresight-scroll">
+	<table class="foresight-table">
+		<thead>
+			<tr>
+				<th scope="col" class="col-name" rowspan="2">指标</th>
+				{foresightColumns.map((c) => (
+					<th scope="colgroup" colspan={c.single ? 1 : foresightRows.length} class="col-stage">
+						{c.horizon}<span class="foresight-year">（{c.year}）</span>
+					</th>
+				))}
+			</tr>
+			<tr>
+				{foresightColumns.map((c) =>
+					c.single ? (
+						<th scope="col" class="col-sub">{c.single}</th>
+					) : (
+						foresightRows.map((row) => (
+							<th scope="col" class="col-sub">{row.label}</th>
+						))
+					)
+				)}
+			</tr>
+		</thead>
+		<tbody>
+			{metricKeys.map((key) => (
+				<tr>
+					<th scope="row">{key}</th>
+					{foresightColumns.map((c) =>
+						c.single ? (
+							<td><span class="vtext">{cellValue(c, key, 'up')}</span></td>
+						) : (
+							foresightRows.map((row) => (
+								<td><span class="vtext">{cellValue(c, key, row.key)}</span></td>
+							))
+						)
+					)}
+				</tr>
+			))}
+		</tbody>
+	</table>
 </div>
 
 <style>
-	.foresight-groups {
-		display: grid;
-		gap: 20px;
+	/* 表宽由内容决定，窄栏时横向滚动，避免八列被压成一条线 */
+	.foresight-scroll {
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding-bottom: 4px;
 	}
 
-	.foresight-stage {
-		border: 1px solid #e5e5e5;
-		border-radius: 8px;
-		padding: 10px 12px 14px;
+	.foresight-table {
+		border-collapse: collapse;
+		font-size: 12px;
 	}
 
-	.foresight-stage-head {
-		margin: 0 0 10px;
-		padding-bottom: 6px;
-		border-bottom: 1px solid #eeeeee;
-		font-size: 14px;
+	.foresight-table th,
+	.foresight-table td {
+		border: 1px solid #e8e8e8;
+		padding: 4px 6px;
+		vertical-align: top;
+	}
+
+	.foresight-table .col-name {
+		text-align: left;
+		font-weight: 600;
+		color: #374151;
+		background: #fafafa;
+		white-space: nowrap;
+	}
+
+	.foresight-table .col-stage {
+		text-align: center;
 		font-weight: 700;
 		color: #111111;
+		background: #fafafa;
+		padding: 5px 6px;
+	}
+
+	.foresight-table .col-sub {
+		text-align: center;
+		font-weight: 600;
+		color: #6b7280;
+		background: #fafafa;
+		padding: 3px 6px;
 	}
 
 	.foresight-year {
@@ -81,57 +108,16 @@ import { foresightColumns, groupByMetric } from '../data/foresight';
 		margin-left: 2px;
 	}
 
-	/* 表格：行=指标，列=上/中/下；数值格子内是竖直柱，柱高按同指标最大值归一 */
-	.foresight-table {
-		width: 100%;
-		border-collapse: collapse;
-		table-layout: fixed;
-		font-size: 12px;
-	}
-
-	.foresight-table th,
-	.foresight-table td {
-		border: 1px solid #e8e8e8;
-		padding: 3px 4px;
-	}
-
-	.foresight-table thead th {
-		background: #fafafa;
-		color: #374151;
-		font-weight: 600;
-		text-align: center;
-		padding: 4px 2px;
-	}
-
-	.foresight-table .col-name {
-		width: 27%;
-		text-align: left;
-		padding-left: 6px;
-	}
-
 	.foresight-table tbody th {
 		text-align: left;
 		font-weight: 600;
 		color: #374151;
-		padding-left: 6px;
-		overflow-wrap: anywhere;
+		white-space: nowrap;
 	}
 
-	/* 单列过渡表：一年阶段只有「最终目标」一列，指标占宽一半 */
-	.foresight-table.is-single .col-name {
-		width: 50%;
-	}
-
-	/* 纯文字表格：不再画柱状图，格子里只显示数值文字 */
+	/* 纯文字表格：格子里只显示文字，不再画柱状图 */
 	.vtext {
 		color: #374151;
 		line-height: 1.45;
-		overflow-wrap: anywhere;
-	}
-
-	.foresight-empty {
-		margin: 0;
-		font-size: 13px;
-		color: #9ca3af;
 	}
 </style>

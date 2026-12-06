@@ -36,13 +36,22 @@ export const foresightColumns: ForesightColumn[] = [
 			{ key: '存款', value: '10000 元', num: 10000 },
 			{ key: '体重', value: '60 kg', num: 60 },
 			{ key: '兼职', value: '800 元/月', num: 800 },
+			{ key: '职业', value: '保持当前职位，同时维持兼职' },
+			{ key: '日常', value: '稳住睡眠' },
+		],
+		mid: [],
+		down: [],
+	},
+	{
+		horizon: '三年',
+		year: 2029,
+		up: [
 			{ key: '职业', value: '运维，换到更合适的岗位，收入提高' },
 			{ key: '日常', value: '锻炼、写作稳定' },
 		],
 		mid: [],
 		down: [],
 	},
-	{ horizon: '三年', year: 2029, up: [], mid: [], down: [] },
 	{ horizon: '十年', year: 2036, up: [], mid: [], down: [] },
 ];
 
@@ -51,28 +60,3 @@ export const foresightRows: ForesightRow[] = [
 	{ key: 'mid', label: '中', hint: '按当前节奏最可能发生什么？' },
 	{ key: 'down', label: '下', hint: '最坏的情况是什么，怎么提前防？' },
 ];
-
-// 一个指标在一组情景里的三个值（缺失的情景 item 为 undefined）
-export type ForesightMetric = {
-	key: string;
-	rows: { row: ForesightRow; item?: ForesightItem }[];
-};
-
-// 把某阶段的上/中/下条目按指标聚合，行顺序固定为上、中、下
-export function groupByMetric(col: ForesightColumn): ForesightMetric[] {
-	const order: string[] = [];
-	const buckets = new Map<string, Map<ForesightRow['key'], ForesightItem>>();
-	for (const row of foresightRows) {
-		for (const item of col[row.key]) {
-			if (!buckets.has(item.key)) {
-				buckets.set(item.key, new Map());
-				order.push(item.key);
-			}
-			buckets.get(item.key)!.set(row.key, item);
-		}
-	}
-	return order.map((key) => ({
-		key,
-		rows: foresightRows.map((row) => ({ row, item: buckets.get(key)!.get(row.key) })),
-	}));
-}
