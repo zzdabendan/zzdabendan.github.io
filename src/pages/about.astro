@@ -1083,7 +1083,10 @@ const splitItem = (raw) => {
 	/* 宽栏顺序：我的资产 → 我的技能 → 活动范围 */
 	.card.assets { order: 1; }
 	.card#skills { order: 2; }
-	.card.side-map { order: 3; }
+	.card.side-map {
+		order: 3;
+		background: linear-gradient(180deg, #ffffff 0%, #d1d5db 55%, #111111 100%);
+	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1827,6 +1830,7 @@ const splitItem = (raw) => {
 		margin: 0 0 12px;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
+		background: rgb(255 255 255 / 0.88);
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
