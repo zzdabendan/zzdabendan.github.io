@@ -1,12 +1,29 @@
 ---
-import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
+import { foresightColumns, groupByMetric } from '../data/foresight';
 ---
 
 <div class="foresight-groups">
 	{foresightColumns.map((c) => (
 		<div class="foresight-stage">
 			<h3 class="foresight-stage-head">{c.horizon}<span class="foresight-year">（{c.year}）</span></h3>
-			{c.up.length || c.mid.length || c.down.length ? (
+			{c.single && c.up.length ? (
+				<table class="foresight-table is-single">
+					<thead>
+						<tr>
+							<th scope="col" class="col-name">指标</th>
+							<th scope="col">{c.single}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{c.up.map((item) => (
+							<tr>
+								<th scope="row">{item.key}</th>
+								<td><span class="vtext">{item.value}</span></td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			) : c.up.length || c.mid.length || c.down.length ? (
 				<table class="foresight-table">
 					<thead>
 						<tr>
@@ -20,16 +37,9 @@ import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
 						{groupByMetric(c).map((metric) => (
 							<tr>
 								<th scope="row">{metric.key}</th>
-								{metric.rows.map(({ row, item }) => (
-									<td class={`is-${row.key}`}>
-										{item && typeof item.num === 'number' ? (
-											<div class="vcell">
-												<span class="vvalue">{item.value}</span>
-												<span class="vbar"><span class="vbar-fill" style={`height:${barPercent(item)}%`}></span></span>
-											</div>
-										) : (
-											<span class="vtext">{item ? item.value : '待填写'}</span>
-										)}
+								{metric.rows.map(({ item }) => (
+									<td>
+										<span class="vtext">{item ? item.value : '待填写'}</span>
 									</td>
 								))}
 							</tr>
@@ -107,48 +117,15 @@ import { foresightColumns, barPercent, groupByMetric } from '../data/foresight';
 		overflow-wrap: anywhere;
 	}
 
-	/* 数值格子：数值在上，柱子从底部长上来 */
-	.vcell {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 2px;
-		height: 78px;
+	/* 单列过渡表：一年阶段只有「最终目标」一列，指标占宽一半 */
+	.foresight-table.is-single .col-name {
+		width: 50%;
 	}
 
-	.vvalue {
-		font-size: 10px;
-		line-height: 1.2;
-		color: #4b5563;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.vbar {
-		display: flex;
-		align-items: flex-end;
-		width: 20px;
-		height: 56px;
-		background: rgba(0, 0, 0, 0.05);
-		border-radius: 2px;
-	}
-
-	.vbar-fill {
-		display: block;
-		width: 100%;
-		border-radius: 2px 2px 0 0;
-		background: #9ca3af;
-		opacity: 0.6;
-	}
-
-	/* 柱色跟随情景：上绿 / 中蓝 / 下红 */
-	td.is-up .vbar-fill { background: #2e7d32; }
-	td.is-mid .vbar-fill { background: #1a4b9b; }
-	td.is-down .vbar-fill { background: #c62828; }
-
+	/* 纯文字表格：不再画柱状图，格子里只显示数值文字 */
 	.vtext {
-		color: #6b7280;
+		color: #374151;
+		line-height: 1.45;
 		overflow-wrap: anywhere;
 	}
 
