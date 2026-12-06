@@ -188,7 +188,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		grid-auto-flow: column;
 		grid-template-rows: repeat(3, auto);
 		grid-auto-columns: max-content;
-		column-gap: 16px;
+		column-gap: 8px;
 		list-style: none;
 		padding: 0;
 		width: calc(100% + 20px);
@@ -200,28 +200,45 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		color: #1f2933;
 	}
 
-	/* 条目不参与布局，三个子块分别落入网格的三行；grid 行高自动统一，公式起点天然对齐 */
+	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内三行仍与整行轨道对齐 */
 	.kb-table .kb-skill {
-		display: contents;
+		display: grid;
+		grid-template-rows: subgrid;
+		grid-row: 1 / -1;
+		background: #fff;
+		border: 1px solid #eceff1;
+		border-radius: 8px;
+		padding: 3px;
 	}
 
-	/* 花费区：第二行，高度由 grid 行决定；无花费的技能用透明占位保持列结构 */
+	/* 花费区：淡黄底（同物资卡配色），期间、金额、明细逐行正文显示 */
 	.kb-table .kb-cost {
 		margin: 0 0 6px;
-		padding: 4px 6px;
+		padding: 3px;
+		background: #fff4e0;
+		border-radius: 4px;
 	}
 	.kb-table .kb-cost.is-placeholder {
 		visibility: hidden;
 	}
 
-	/* 技能名：16px 加粗，层级最高；文字居中 */
+	/* 技能名：16px 加粗居中；淡绿底（同物资卡配色） */
 	.kb-table .kb-link {
 		display: block;
 		font-size: 16px;
 		font-weight: 600;
-		padding: 2px 6px;
+		padding: 2px 3px;
 		margin-bottom: 4px;
 		text-align: center;
+		background: #e8f5e9;
+		border-radius: 4px;
+	}
+
+	/* 公式区：淡蓝底（同物资卡配色），与标题、花费形成三色分区 */
+	.kb-table .kb-parts {
+		background: #e8f0fe;
+		border-radius: 4px;
+		padding: 3px;
 	}
 
 	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */
@@ -238,7 +255,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 公式项：白底黑字，每项之间留小间距；文字居中 */
 	.kb-table .kb-parts .part-item {
-		padding: 2px 6px;
+		padding: 1px 3px;
 		margin-bottom: 2px;
 		text-align: center;
 	}

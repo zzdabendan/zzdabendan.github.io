@@ -31,7 +31,8 @@ export const placeholderParts = ['待填', '待填', '待填'];
 export const skillCosts: Record<string, { period: string; amount?: number; items?: string[] }> = {
 	休闲娱乐: {
 		period: '2009-2026', // 小学三年级（2009）至今
-		items: ['上网费', '会员费', '门票费', '订阅费', '其他'], // 费用类别，金额待补
+		amount: 12000, // 四项合计，「其他」未计
+		items: ['上网费 3000', '会员费 2000', '门票费 3000', '订阅费 4000', '其他'],
 	},
 	家务管理: {
 		period: '2019-2026',
