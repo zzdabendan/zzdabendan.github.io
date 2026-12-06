@@ -1068,7 +1068,7 @@ const splitItem = (raw) => {
 	}
 
 	@media (max-width: 900px) {
-		/* 手机端单栏堆叠：自我介绍 → 经历 → 资产 → 技能 → 活动范围 → 感悟 → 谋划 */
+		/* 手机端单栏堆叠：不写 order，按文档自然顺序排列 */
 		.cols {
 			grid-template-columns: 1fr;
 		}
@@ -1083,25 +1083,8 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		#intro { order: 1; }
-		#timeline { order: 2; }
-		#assets {
-			order: 3;
-			margin-top: 0;
-		}
-		#skills { order: 4; }
-		#map {
-			order: 5;
-			margin-top: 0;
-		}
-		#reflections {
-			order: 6;
-			margin-top: 0;
-			margin-bottom: 40px;
-		}
-		#plan {
-			order: 7;
-			margin-top: 0;
+		/* 单栏后卡片间距全靠自身下边距，感悟与谋划原本靠 grid gap，需要补回 */
+		.card.note {
 			margin-bottom: 40px;
 		}
 	}
