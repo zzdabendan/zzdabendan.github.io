@@ -1789,10 +1789,10 @@ const splitItem = (raw) => {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 2px solid #9ca3af;
+		border: 2px solid #111111;
 		border-radius: 6px;
-		background: #e5e7eb;
-		box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+		background: #050505;
+		box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
 	}
 
 	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0；高度沿用占位高度 */
@@ -1802,21 +1802,26 @@ const splitItem = (raw) => {
 		overflow: hidden;
 	}
 
+	/* 只压暗地图底图，地点标记与缩放控件保持原色 */
+	.map-facade .leaflet-tile-pane {
+		filter: grayscale(1) brightness(0.18);
+	}
+
 	.map-open {
 		font: inherit;
 		font-size: 15px;
 		font-weight: 600;
 		padding: 8px 14px;
-		color: #1f2933;
-		background: #ffffff;
-		border: 1px solid #6b7280;
+		color: #ffffff;
+		background: #111111;
+		border: 1px solid #4b5563;
 		border-radius: 4px;
 		cursor: pointer;
 	}
 
 	.map-open:hover {
 		color: #ffffff;
-		background: #4b5563;
+		background: #1f2933;
 	}
 
 	.map-note {
