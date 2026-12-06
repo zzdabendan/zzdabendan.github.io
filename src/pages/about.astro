@@ -18,8 +18,8 @@ const aboutSections = [
 	{ id: 'assets', label: '我的资产' },
 	{ id: 'skills', label: '我的技能' },
 	{ id: 'map', label: '活动范围' },
-	{ id: 'plan', label: '我的谋划' },
 	{ id: 'reflections', label: '我的感悟' },
+	{ id: 'plan', label: '我的谋划' },
 ];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
@@ -494,14 +494,12 @@ const categories = [
 			{
 				name: '白箱',
 				sup: '390',
-				size: '63×45.6×41',
 				tone: 'tone-white-box',
 				items: ['短袖上衣（0）', '长袖外套（0）', '裤子（0）', '被子（240）', '食物（0）', '厨具（0）', '书籍（0）'],
 			},
 			{
 				name: '黑箱',
 				sup: '326',
-				size: '58.4×42×33',
 				tone: 'tone-black-box',
 				items: ['健身工具（0）', '旧鞋子（0）', '清洁工具（0）', '工具（0）'],
 			},
@@ -584,8 +582,26 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 第三栏：我的谋划 + 我的感悟 + 活动范围 -->
+			<!-- 左栏：我的感悟 + 我的谋划 -->
 			<aside class="col-note">
+				<section class="card note" id="reflections">
+					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
+					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
+					<ul class="note-records">
+						{latestReflection.records.map((r) => (
+							<li>
+								<span class="note-rec-key">{r.category}</span>
+								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+							</li>
+						))}
+						{latestReflection.insight && (
+							<li class="note-insight">
+								<span class="note-rec-val">{latestReflection.insight}</span>
+							</li>
+						)}
+					</ul>
+				</section>
+
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<div class="plan-groups">
@@ -622,24 +638,6 @@ const splitItem = (raw) => {
 							</div>
 						))}
 					</div>
-				</section>
-
-				<section class="card note" id="reflections">
-					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
-					<ul class="note-records">
-						{latestReflection.records.map((r) => (
-							<li>
-								<span class="note-rec-key">{r.category}</span>
-								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-							</li>
-						))}
-						{latestReflection.insight && (
-							<li class="note-insight">
-								<span class="note-rec-val">{latestReflection.insight}</span>
-							</li>
-						)}
-					</ul>
 				</section>
 			</aside>
 
@@ -689,7 +687,7 @@ const splitItem = (raw) => {
 								.map((zone) => (
 									<details class={`zone ${zone.tone || ''}`} open>
 										<summary class="zone-title">
-											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}{zone.size && <span class="zone-sup"> · {zone.size}</span>}
+											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
 											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
 										</summary>
 										{zoneStates(zone).map((state) => (
@@ -1255,12 +1253,12 @@ const splitItem = (raw) => {
 			order: 5;
 			margin-top: 0;
 		}
-		#plan {
+		#reflections {
 			order: 6;
 			margin-top: 0;
 			margin-bottom: 40px;
 		}
-		#reflections {
+		#plan {
 			order: 7;
 			margin-top: 0;
 			margin-bottom: 40px;
