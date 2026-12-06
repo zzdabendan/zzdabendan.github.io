@@ -25,6 +25,11 @@ export const skillParts: Record<string, string[]> = {
 
 export const placeholderParts = ['待填', '待填', '待填'];
 
+// 熟练度：默认有金额为「精通」、无金额为「胜任」；个别技能在此单独指定
+export const skillLevels: Record<string, string> = {
+	亲密联系: '高级新手',
+};
+
 // 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算；无起止区间时汇总明细中的天数
 export const getSkillDuration = (period: string, items?: string[]): string | null => {
 	const match = period.match(/^(\d{4})(\d{2})?-(\d{4})(\d{2})?$/);

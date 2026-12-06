@@ -5,7 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts, skillCosts, getSkillDuration } from '../../data/skills';
+import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -84,7 +84,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													<a href={`/kb/${article.id}/`} class="kb-link">
 														{article.data.title}
 													</a>
-													<div class="kb-level">{cost?.amount !== undefined ? '精通' : '胜任'}</div>
+													<div class="kb-level">{skillLevels[article.data.title] ?? (cost?.amount !== undefined ? '精通' : '胜任')}</div>
 													{cost ? (
 														<div class="kb-cost">
 															<span class="part-item">{cost.period}</span>

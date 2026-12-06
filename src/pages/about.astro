@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
-import { placeholderParts, skillParts, skillCosts, getSkillDuration } from '../data/skills';
+import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
 
 // 中栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
@@ -676,7 +676,7 @@ const splitItem = (raw) => {
 									return (
 										<li class="skill-item">
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
-											<div class="skill-level">{cost?.amount !== undefined ? '精通' : '胜任'}</div>
+											<div class="skill-level">{skillLevels[tag.label] ?? (cost?.amount !== undefined ? '精通' : '胜任')}</div>
 											{cost ? (
 												<div class="skill-cost">
 													<span class="part-item">{cost.period}</span>
