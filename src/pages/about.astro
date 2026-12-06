@@ -658,59 +658,44 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
-				<!-- 我的技能：独立栏目，两列表格数据与知识库首页共用 -->
+				<!-- 我的技能：独立栏目，列表语义 + 网格视觉，数据与知识库首页共用 -->
 				<section class="card" id="skills">
 					<h2>我的技能</h2>
 					<div class="skill-tables-row">
 					{skillGroups.map((group) => (
 						<div class="skill-table-wrap" data-group={group.category}>
-							<table class="skill-table">
-								<thead>
-									<tr>
-										{group.items.map((tag) => (
-											<th scope="col" class="skill-name">
-												<a class="skill-tag skill-tag-link" href={tag.href}>{tag.label}</a>
-											</th>
-										))}
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										{group.items.map((tag) => {
-											const parts = skillParts[tag.label];
-											return (
-												<td class:list={['skill-parts', { 'is-empty': !parts }]}>
-													{(parts ?? placeholderParts).map((part) => {
-													const m = part.match(/^(.*?)（(.*)）$/);
-													return (
-														<span class="part-item">
-															{m ? m[1] : part}
-															{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
-														</span>
-													);
-												})}
-												</td>
-											);
-										})}
-									</tr>
-									<tr>
-										{group.items.map((tag) => {
-											const cost = skillCosts[tag.label];
-											return (
-												<td class="skill-cost">
-													{cost && (
-														<span class="part-item">
-															花费
-															<span class="part-sub">{cost.period}</span>
-															{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
-														</span>
-													)}
-												</td>
-											);
-										})}
-									</tr>
-								</tbody>
-							</table>
+							<ul class="skill-list">
+								{group.items.map((tag) => {
+									const parts = skillParts[tag.label];
+									const cost = skillCosts[tag.label];
+									return (
+										<li class="skill-item">
+											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
+											<div class:list={['skill-parts', { 'is-empty': !parts }]}>
+												{(parts ?? placeholderParts).map((part) => {
+												const m = part.match(/^(.*?)（(.*)）$/);
+												return (
+													<span class="part-item">
+														{m ? m[1] : part}
+														{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
+													</span>
+												);
+											})}
+											</div>
+											{cost && (
+												<div class="skill-cost">
+													<span class="part-item">
+														花费
+														<span class="part-sub">{cost.period}</span>
+														{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
+														{cost.items?.map((item) => <span class="part-sub">{item}</span>)}
+													</span>
+												</div>
+											)}
+										</li>
+									);
+								})}
+							</ul>
 						</div>
 					))}
 					</div>
@@ -1150,53 +1135,82 @@ const splitItem = (raw) => {
 
 	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
-	/* 表格列宽由内容决定，避免并排后被平均压缩 */
-	.skill-table {
+	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
+	.skill-list {
+		display: flex;
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		width: 100%;
-		table-layout: auto;
-		border-collapse: collapse;
 		font-size: 13px;
 		line-height: 1.5;
 		color: var(--text);
 	}
 
-	/* 转置后：第一行是技能名（表头），第二行是公式；每列之间一条淡竖线 */
-	.skill-table th,
-	.skill-table td {
+	/* 每项技能自包含：名称 + 公式 + 花费；列之间一条淡竖线 */
+	.skill-item {
 		padding: 4px 8px;
-		text-align: left;
-		vertical-align: top;
+		min-width: 0;
 		border-right: 1px solid #eef0f2;
 	}
 
-	/* 表头行是技能名，下方一条横线与公式分隔 */
-	.skill-table thead th {
-		font-weight: 500;
-		border-bottom: 1px solid #dcdfe3;
-	}
-
-	/* 最后一列不需要右边竖线，否则与表格外框重叠 */
-	.skill-table tr > *:last-child {
+	/* 最后一列不需要右边竖线，否则与外框重叠 */
+	.skill-item:last-child {
 		border-right: 0;
 	}
 
-	.skill-table .skill-name {
+	/* 技能名独占一行，下方一条横线与公式分隔 */
+	.skill-list .skill-name {
+		display: block;
 		font-weight: 500;
+		padding-bottom: 4px;
+		margin-bottom: 4px;
+		border-bottom: 1px solid #dcdfe3;
 	}
 
-	.skill-table .skill-parts.is-empty {
+	.skill-list .skill-parts.is-empty {
 		color: #9ca3af;
 	}
 
 	/* 构成项每项独占一行，不再用顿号连接；花费行同样逐项独占一行 */
-	.skill-table .skill-parts .part-item,
-	.skill-table .skill-cost .part-item {
+	.skill-list .skill-parts .part-item,
+	.skill-list .skill-cost .part-item {
 		display: block;
 	}
 
+	/* 公式按顺序自动编号：每项技能内重置计数器，编号绝对定位，括号副行与主词左对齐 */
+	.skill-list .skill-parts {
+		counter-reset: part;
+	}
+
+	.skill-list .skill-parts .part-item {
+		counter-increment: part;
+		position: relative;
+		padding-left: 18px;
+	}
+
+	.skill-list .skill-parts .part-item::before {
+		content: counter(part);
+		position: absolute;
+		left: 0;
+		top: 2px;
+		font-size: 11px;
+		color: #9ca3af;
+	}
+
+	/* 未填写的占位「待填」不编号 */
+	.skill-list .skill-parts.is-empty .part-item {
+		counter-increment: none;
+		padding-left: 0;
+	}
+
+	.skill-list .skill-parts.is-empty .part-item::before {
+		content: none;
+	}
+
 	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */
-	.skill-table .skill-parts .part-sub,
-	.skill-table .skill-cost .part-sub {
+	.skill-list .skill-parts .part-sub,
+	.skill-list .skill-cost .part-sub {
 		display: block;
 		font-size: 11px;
 		color: #9ca3af;
@@ -1210,7 +1224,6 @@ const splitItem = (raw) => {
 	.skill-tag:hover {
 		text-decoration: underline;
 	}
-
 	/* 文档式介绍段落 */
 	.intro-text {
 		font-size: 15px;
