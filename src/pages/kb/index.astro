@@ -5,7 +5,7 @@ import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts } from '../../data/skills';
+import { placeholderParts, skillParts, skillCosts } from '../../data/skills';
 
 // 知识库首页：与文章详情页一致的三栏布局
 // 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
@@ -100,6 +100,25 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 																</span>
 															);
 														})}
+														</td>
+													);
+												})}
+											</tr>
+											<tr>
+												{group.items.map((article) => {
+													const cost = skillCosts[article.data.title];
+													return (
+														<td
+															class="kb-cost kb-col"
+															data-tags={JSON.stringify(article.data.tags ?? [])}
+														>
+															{cost && (
+																<span class="part-item">
+																	花费
+																	<span class="part-sub">{cost.period}</span>
+																	{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
+																</span>
+															)}
 														</td>
 													);
 												})}
@@ -223,13 +242,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		color: #9ca3af;
 	}
 
-	/* 构成项每项独占一行，不再用顿号连接 */
-	.kb-table .kb-parts .part-item {
+	/* 构成项每项独占一行，不再用顿号连接；花费行同样逐项独占一行 */
+	.kb-table .kb-parts .part-item,
+	.kb-table .kb-cost .part-item {
 		display: block;
 	}
 
-	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐 */
-	.kb-table .kb-parts .part-sub {
+	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */
+	.kb-table .kb-parts .part-sub,
+	.kb-table .kb-cost .part-sub {
 		display: block;
 		font-size: 11px;
 		color: #9ca3af;

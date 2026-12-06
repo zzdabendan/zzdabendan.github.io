@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
-import { placeholderParts, skillParts } from '../data/skills';
+import { placeholderParts, skillParts, skillCosts } from '../data/skills';
 
 // 右栏「我的感悟」直接取最新一篇，无需手动同步
 const latestReflection = reflections[0];
@@ -693,6 +693,22 @@ const splitItem = (raw) => {
 											);
 										})}
 									</tr>
+									<tr>
+										{group.items.map((tag) => {
+											const cost = skillCosts[tag.label];
+											return (
+												<td class="skill-cost">
+													{cost && (
+														<span class="part-item">
+															花费
+															<span class="part-sub">{cost.period}</span>
+															{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
+														</span>
+													)}
+												</td>
+											);
+										})}
+									</tr>
 								</tbody>
 							</table>
 						</div>
@@ -870,7 +886,7 @@ const splitItem = (raw) => {
 <style>
 	/* 每张卡片是灰底上的白色圆角块，不再依赖整页白纸 */
 	.card {
-		margin-bottom: 40px;
+		margin-bottom: 20px;
 		background: #ffffff;
 		border: 1px solid #e8e8e8;
 		border-radius: 8px;
@@ -900,7 +916,7 @@ const splitItem = (raw) => {
 		display: grid;
 		/* 左：谋划 + 感悟；中：资产 / 技能 / 活动范围；右：自我介绍 + 经历 */
 		grid-template-columns: 300px minmax(0, 1fr) 320px;
-		column-gap: 40px;
+		column-gap: 24px;
 		align-items: start;
 	}
 
@@ -936,12 +952,12 @@ const splitItem = (raw) => {
 		padding: 0;
 	}
 
-	/* 左栏：感悟与谋划上下排列 */
+	/* 左栏：感悟与谋划上下排列，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 1;
 		grid-row: 2;
 		display: grid;
-		gap: 24px;
+		gap: 20px;
 		align-content: start;
 	}
 
@@ -1085,7 +1101,7 @@ const splitItem = (raw) => {
 
 		/* 单栏后卡片间距全靠自身下边距，感悟与谋划原本靠 grid gap，需要补回 */
 		.card.note {
-			margin-bottom: 40px;
+			margin-bottom: 20px;
 		}
 	}
 
@@ -1172,13 +1188,15 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 构成项每项独占一行，不再用顿号连接 */
-	.skill-table .skill-parts .part-item {
+	/* 构成项每项独占一行，不再用顿号连接；花费行同样逐项独占一行 */
+	.skill-table .skill-parts .part-item,
+	.skill-table .skill-cost .part-item {
 		display: block;
 	}
 
-	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐 */
-	.skill-table .skill-parts .part-sub {
+	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */
+	.skill-table .skill-parts .part-sub,
+	.skill-table .skill-cost .part-sub {
 		display: block;
 		font-size: 11px;
 		color: #9ca3af;

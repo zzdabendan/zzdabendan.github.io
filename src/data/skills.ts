@@ -24,3 +24,12 @@ export const skillParts: Record<string, string[]> = {
 };
 
 export const placeholderParts = ['待填', '待填', '待填'];
+
+// 技能花费：期间 + 金额（元），数字取自对应知识库文章的花费记录
+// 学校经历暂只记录就读年份，金额待补；年份与关于页时间线一致
+export const skillCosts: Record<string, { period: string; amount?: number }> = {
+	驾驶: { period: '202512-202607', amount: 4133 },
+	小学初中知识: { period: '2007-2015' },
+	高中知识: { period: '2016-2019' },
+	大学知识: { period: '2019-2021' },
+};
