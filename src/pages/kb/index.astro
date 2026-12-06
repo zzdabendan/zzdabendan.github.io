@@ -3,31 +3,23 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
-import Toc from '../../components/Toc.astro';
 import SearchBox from '../../components/SearchBox.astro';
 import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../../data/skills';
 
-// 知识库首页：与文章详情页一致的三栏布局
-// 左栏文章列表 / 中栏本页目录 / 右栏导读与分组导航
+// 知识库首页：左栏文章列表 / 右栏技能列表
 const all = await getCollection('kb');
-const groups = ['个人', '社会'].map((category) => ({
+
+// 技能列表：不再按「个人 / 社会」分组，统一按 order 排序
+const skillItems = [...all].sort((a, b) => a.data.order - b.data.order);
+
+// 左栏文章列表：仍按分类分组（导航用途，与文章详情页保持一致）
+const sidebarGroups = ['个人', '社会'].map((category) => ({
 	category,
 	items: all
 		.filter((a) => a.data.category === category)
-		.sort((a, b) => a.data.order - b.data.order),
+		.sort((a, b) => a.data.order - b.data.order)
+		.map((a) => ({ id: a.id, title: a.data.title })),
 }));
-
-// 左栏组件数据：只取 id 与标题
-const sidebarGroups = groups.map((g) => ({
-	category: g.category,
-	items: g.items.map((a) => ({
-		id: a.id,
-		title: a.data.title,
-	})),
-}));
-
-// 右栏目录
-const toc = groups.map((g) => ({ id: g.category, text: g.category }));
 
 // 收集全部标签（去重）
 const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
@@ -38,15 +30,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		<!-- 左栏：文章列表 -->
 		<ArticleList groups={sidebarGroups} />
 
-		<!-- 中栏：本页目录 -->
-		<Toc items={toc.map((t) => ({ href: `#${t.id}`, text: t.text }))} />
-
-		<!-- 右栏：导读 + 分组导航 -->
+		<!-- 右栏：导读 + 技能列表 -->
 			<main class="kb-content">
 				<h1 class="article-h1">知识库</h1>
-				<p class="kb-stats">
-					共 {all.length} 篇 · 个人 {groups[0].items.length} · 社会 {groups[1].items.length}
-				</p>
+				<p class="kb-stats">共 {all.length} 篇</p>
 
 				<SearchBox />
 
@@ -65,17 +52,14 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 				}
 
 			<ArticleBody>
-				{
-					groups.map((group) => (
-						<section data-group={group.category} data-skill-region>
-							<h2 id={group.category}>{group.category}</h2>
-							<div class="skill-scroll-controls" data-skill-controls role="group" aria-label={`滚动${group.category}技能列表`}>
+				<section data-skill-region>
+					<div class="skill-scroll-controls" data-skill-controls role="group" aria-label="滚动技能列表">
 								<button class="skill-scroll-btn" type="button" data-skill-direction="-1" aria-label="向左滚动">←</button>
 								<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
 							</div>
 							<div class="kb-links" data-skill-scroller>
 									<ul class="kb-table">
-										{group.items.map((article) => {
+										{skillItems.map((article) => {
 											const parts = skillParts[article.data.title];
 											const cost = skillCosts[article.data.title];
 										const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
@@ -104,11 +88,9 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 										})}
 									</ul>
 								</div>
-						</section>
-					))
-				}
+				</section>
 
-				</ArticleBody>
+			</ArticleBody>
 		</main>
 	</div>
 
@@ -117,7 +99,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		document.addEventListener('DOMContentLoaded', () => {
 			const btns = document.querySelectorAll('.tag-btn');
 			const cols = document.querySelectorAll('.kb-col');
-			const sections = document.querySelectorAll('section[data-group]');
 
 			btns.forEach((btn) => {
 				btn.addEventListener('click', () => {
@@ -125,25 +106,17 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 					btns.forEach((b) => b.classList.remove('active'));
 					btn.classList.add('active');
 
-					// 列表后每个技能是一个 li 条目：整条目按 data-tags 显隐
+					// 每个技能是一个 li 条目：整条目按 data-tags 显隐
 					cols.forEach((col) => {
 						const tags = JSON.parse(col.dataset.tags || '[]');
 						col.style.display = !tag || tags.includes(tag) ? '' : 'none';
-					});
-
-					// 隐藏空分组：看表头行还有没有可见技能
-					sections.forEach((sec) => {
-						const visible = [...sec.querySelectorAll('.kb-skill')].filter(
-							(el) => el.style.display !== 'none'
-						);
-						sec.style.display = visible.length ? '' : 'none';
 					});
 				});
 			});
 		});
 	</script>
 <script is:inline>
-	// 技能区左右按钮：每组独立滚动，并根据边界自动禁用
+	// 技能区左右按钮：按可视宽度的 80% 滚动，并根据边界自动禁用
 	document.querySelectorAll('[data-skill-region]').forEach((region) => {
 		const scroller = region.querySelector('[data-skill-scroller]');
 		const controls = region.querySelector('[data-skill-controls]');
@@ -178,7 +151,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 </BaseLayout>
 
 <style is:global>
-	/* 三栏容器：文章列表 220 + 目录 200 + 右栏正文，与子页面文字行宽一致 */
+	/* 两栏容器：文章列表 180 + 右栏正文，目录已随分组一并移除 */
 	/* 取消容器上下留白：侧栏 sticky 从导航下沿直接开始，滚动到顶部不再位移 */
 	/* 双 class 提高优先级，覆盖 BaseLayout 中带作用域的 .container[data-astro-cid-*] 的 padding */
 	.container.container { --content-width: 1600px; padding: 16px 20px 40px; }
@@ -191,7 +164,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 <style>
 	.kb-layout {
 		display: grid;
-		grid-template-columns: 180px 200px 1fr;
+		grid-template-columns: 180px 1fr;
 		gap: 16px;
 		margin: 0 auto;
 		min-height: calc(100vh - 180px); /* 撑满一屏：100vh - 导航约 71px - 页脚约 109px */
@@ -220,9 +193,9 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	/* 技能滚动按钮：各分组独立控制，无溢出时隐藏 */
-	.kb-content section[data-group] { position: relative; }
-	.kb-content section[data-group] > .skill-scroll-controls { position: absolute; top: 28px; right: 0; }
+	/* 技能滚动按钮：无溢出时隐藏 */
+	.kb-content section[data-skill-region] { position: relative; }
+	.kb-content section[data-skill-region] > .skill-scroll-controls { position: absolute; top: 0; right: 0; }
 	.skill-scroll-controls { display: flex; gap: 4px; }
 	.skill-scroll-controls[hidden] { display: none; }
 	.skill-scroll-btn {

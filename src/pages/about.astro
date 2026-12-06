@@ -69,15 +69,11 @@ const socialLinks = [
 const contactList = [...contacts, ...socialLinks].flatMap((c) =>
 	c.items.map((item) => ({ label: c.label, item }))
 );
-// 技能标签：直接取知识库目录，按「个人 → 社会」分组、组内按 order 排序
+// 技能标签：直接取知识库目录，不再按「个人 / 社会」分组，统一按 order 排序
 const kbEntries = await getCollection('kb');
-const skillGroups = ['个人', '社会'].map((category) => ({
-	category,
-	items: kbEntries
-		.filter((entry) => entry.data.category === category)
-		.sort((a, b) => a.data.order - b.data.order)
-		.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` })),
-}));
+const skillItems = kbEntries
+	.sort((a, b) => a.data.order - b.data.order)
+	.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }));
 
 // 技能公式数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
@@ -666,10 +662,9 @@ const splitItem = (raw) => {
 						<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
 					</div>
 					<div class="skill-tables-row" data-skill-scroller>
-					{skillGroups.map((group) => (
-						<div class="skill-table-wrap" data-group={group.category}>
-							<ul class="skill-list">
-								{group.items.map((tag) => {
+					<div class="skill-table-wrap">
+						<ul class="skill-list">
+							{skillItems.map((tag) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
 									const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
@@ -696,7 +691,6 @@ const splitItem = (raw) => {
 								})}
 							</ul>
 						</div>
-					))}
 					</div>
 				</section>
 

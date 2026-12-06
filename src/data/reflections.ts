@@ -17,6 +17,18 @@ export interface Reflection {
 
 export const reflections: Reflection[] = [
 	{
+		date: '2026/12/06',
+		day: '周日',
+		city: '南昌',
+		weather: '晴',
+		records: [],
+		insight: `睡到了8点多，迟到了半小时啊，好惨。
+睡了好久，好睡。
+晚上去超市买了面包酸奶，好吃。
+听了会儿音乐，好听。
+实在不知道做啥了，放新闻联播。`,
+	},
+	{
 		date: '2026/11/30',
 		day: '周一',
 		city: '南昌',
