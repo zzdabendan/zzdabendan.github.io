@@ -80,10 +80,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 														{article.data.title}
 													</a>
 													<div class:list={['kb-parts', { 'is-empty': !parts }]}>
-														{(parts ?? placeholderParts).map((part) => {
+														{(parts ?? placeholderParts).map((part, i, list) => {
 														const m = part.match(/^(.*?)（(.*)）$/);
 														return (
-															<span class="part-item">
+															<span class="part-item" style={`--p:${list.length > 1 ? i / (list.length - 1) : 0}`}>
 																{m ? m[1] : part}
 																{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
 															</span>
@@ -204,51 +204,50 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		flex: 1 1 0;
 		min-width: 0;
 		padding: 6px 10px;
+		/* 列布局：公式区撑开，花费块推到底部，同组技能的花费位置统一 */
+		display: flex;
+		flex-direction: column;
 	}
 
-	/* 技能名正常字重 */
+	.kb-table .kb-parts {
+		flex: 1;
+	}
+
+	/* 花费块：灰底卡片，与标题、公式形成三层对比；贴底对齐 */
+	.kb-table .kb-cost {
+		margin-top: auto;
+		padding: 4px 6px;
+		background: #f5f5f5;
+		border: 1px solid #e5e7eb;
+		border-radius: 4px;
+	}
+
+	/* 技能名：淡色底块与公式区分 */
 	.kb-table .kb-link {
+		display: block;
 		font-weight: 500;
+		padding: 2px 6px;
+		margin-bottom: 4px;
+		background: #eceff3;
+		border-radius: 4px;
 	}
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
 	}
 
-	/* 构成项每项独占一行，不再用顿号连接；花费行同样逐项独占一行 */
+	/* 构成项每项独占一行；花费行同样逐项独占一行 */
 	.kb-table .kb-parts .part-item,
 	.kb-table .kb-cost .part-item {
 		display: block;
 	}
 
-	/* 公式按顺序自动编号：每列重置计数器，编号绝对定位，括号副行与主词左对齐 */
-	.kb-table .kb-parts {
-		counter-reset: part;
-	}
-
+	/* 公式项按顺序渐进色阶：--p 为 0~1 的顺序比例，越靠后颜色越深 */
 	.kb-table .kb-parts .part-item {
-		counter-increment: part;
-		position: relative;
-		padding-left: 18px;
-	}
-
-	.kb-table .kb-parts .part-item::before {
-		content: counter(part);
-		position: absolute;
-		left: 0;
-		top: 2px;
-		font-size: 11px;
-		color: #9ca3af;
-	}
-
-	/* 未填写的占位「待填」不编号 */
-	.kb-table .kb-parts.is-empty .part-item {
-		counter-increment: none;
-		padding-left: 0;
-	}
-
-	.kb-table .kb-parts.is-empty .part-item::before {
-		content: none;
+		padding: 2px 6px;
+		margin-bottom: 2px;
+		border-radius: 3px;
+		background: hsl(215 45% calc(96% - var(--p, 0) * 16%));
 	}
 
 	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */

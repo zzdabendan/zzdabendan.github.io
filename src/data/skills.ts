@@ -39,4 +39,15 @@ export const skillCosts: Record<string, { period: string; amount?: number; items
 	小学初中知识: { period: '2007-2015' },
 	高中知识: { period: '2016-2019' },
 	大学知识: { period: '2019-2021' },
+	// 工作类技能先记期间，金额待补
+	视频剪辑: { period: '202107-202109' },
+	物流分拣: { period: '202111', items: ['3 天'] },
+	手机装配: { period: '202112', items: ['15 天'] },
+	驾校技术: { period: '202203-202205' },
+	客服技术: { period: '2022-2026' },
+	兼职外卖: { period: '2026' },
+	写作: {
+		period: '2019-2026',
+		items: ['阶段一：认识自己', '阶段二：认识世界', '阶段三：收敛能量', '阶段四：储蓄资产'],
+	},
 };
