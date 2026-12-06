@@ -1233,7 +1233,7 @@ const splitItem = (raw) => {
 		visibility: hidden;
 	}
 
-	/* 技能名独占一行：14px 加粗居中；淡绿底（同物资卡配色） */
+	/* 技能名独占一行：14px 加粗居中，不再带底色 */
 	.skill-list .skill-name {
 		display: block;
 		font-size: 14px;
@@ -1241,7 +1241,6 @@ const splitItem = (raw) => {
 		padding: 2px 3px;
 		margin-bottom: 4px;
 		text-align: center;
-		background: #e8f5e9;
 		border-radius: 4px;
 	}
 
@@ -1252,10 +1251,10 @@ const splitItem = (raw) => {
 		padding: 3px;
 	}
 
-	/* 熟练度：第二行，有金额花费显示精通，其余胜任 */
+	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
 	.skill-list .skill-level {
 		margin: 0 0 6px;
-		background: #ffebee;
+		background: #e8f5e9;
 		border-radius: 4px;
 		padding: 3px;
 		text-align: center;

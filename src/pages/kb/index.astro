@@ -283,7 +283,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		visibility: hidden;
 	}
 
-	/* 技能名：14px 加粗居中；淡绿底（同物资卡配色） */
+	/* 技能名：14px 加粗居中，不再带底色 */
 	.kb-table .kb-link {
 		display: block;
 		font-size: 14px;
@@ -291,7 +291,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		padding: 2px 3px;
 		margin-bottom: 4px;
 		text-align: center;
-		background: #e8f5e9;
 		border-radius: 4px;
 	}
 
@@ -302,10 +301,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		padding: 3px;
 	}
 
-	/* 熟练度：第二行，有金额花费显示精通，其余胜任 */
+	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
 	.kb-table .kb-level {
 		margin: 0 0 6px;
-		background: #ffebee;
+		background: #e8f5e9;
 		border-radius: 4px;
 		padding: 3px;
 		text-align: center;
