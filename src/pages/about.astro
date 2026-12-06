@@ -672,7 +672,7 @@ const splitItem = (raw) => {
 								{group.items.map((tag) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
-									const duration = cost ? getSkillDuration(cost.period, cost.items) : null;
+									const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 									return (
 										<li class="skill-item">
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
@@ -922,21 +922,6 @@ const splitItem = (raw) => {
 			padding-left: 16px;
 			padding-right: 16px;
 		}
-	}
-
-	/* 关于页页脚与页面底部的黑色渐变衔接 */
-	:global(.site-footer) {
-		color: #ffffff;
-		background: #000000;
-		border-top-color: #000000;
-	}
-
-	:global(.site-footer .beian a) {
-		color: #ffffff;
-	}
-
-	:global(.site-footer .beian a:hover) {
-		color: #d1d5db;
 	}
 
 	/* 标题只保留给读屏与搜索，视觉上不占一整行 */

@@ -48,7 +48,7 @@ export const getSkillDuration = (period: string, items?: string[]): string | nul
 // 技能花费：期间 + 金额（元），数字取自对应知识库文章的花费记录
 // 学校经历暂只记录就读年份，金额待补；年份与关于页时间线一致
 // items 为可选明细，逐行显示在总额下方
-export const skillCosts: Record<string, { period: string; amount?: number; items?: string[] }> = {
+export const skillCosts: Record<string, { period: string; amount?: number; duration?: string; items?: string[] }> = {
 	休闲娱乐: {
 		period: '2009-2026', // 小学三年级（2009）至今
 		amount: 12000, // 四项合计
@@ -65,6 +65,13 @@ export const skillCosts: Record<string, { period: string; amount?: number; items
 		amount: 18300,
 		items: ['高中 2800', '大学 3500', '工作 12000'], // 单位元，见上方总额
 	},
+	// 2020 年一门大学基础课程，只上一个学期，无法用起止年月推算跨度，直接给出时长
+	数据处理: { period: '2020', duration: '1 个学期' },
+	// 2021 年快毕业前在学校练习，只有天数没有起止年月
+	声音能力: { period: '2021', items: ['7 天'] },
+	学习成长: { period: '2007-2026' }, // 小学一年级入学至今
+	亲密联系: { period: '2019-2026' }, // 上大学离开家至今
+	思考能力: { period: '2019-2026' },
 	小学初中: { period: '2007-2015' },
 	高中知识: { period: '2016-2019' },
 	大学知识: { period: '2019-2022', amount: 15000 },

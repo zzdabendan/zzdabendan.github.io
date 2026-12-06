@@ -78,7 +78,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 										{group.items.map((article) => {
 											const parts = skillParts[article.data.title];
 											const cost = skillCosts[article.data.title];
-										const duration = cost ? getSkillDuration(cost.period, cost.items) : null;
+										const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 											return (
 												<li class="kb-skill kb-col" data-tags={JSON.stringify(article.data.tags ?? [])}>
 													<a href={`/kb/${article.id}/`} class="kb-link">
