@@ -672,7 +672,7 @@ const splitItem = (raw) => {
 								{group.items.map((tag) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
-									const duration = cost ? getSkillDuration(cost.period) : null;
+									const duration = cost ? getSkillDuration(cost.period, cost.items) : null;
 									return (
 										<li class="skill-item">
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
@@ -682,7 +682,6 @@ const splitItem = (raw) => {
 													<span class="part-item">{cost.period}</span>
 													{duration && <span class="part-item">累计 {duration}</span>}
 													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-													{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 												</div>
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />

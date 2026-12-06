@@ -25,15 +25,24 @@ export const skillParts: Record<string, string[]> = {
 
 export const placeholderParts = ['待填', '待填', '待填'];
 
-// 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算
-export const getSkillDuration = (period: string): string | null => {
+// 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算；无起止区间时汇总明细中的天数
+export const getSkillDuration = (period: string, items?: string[]): string | null => {
 	const match = period.match(/^(\d{4})(\d{2})?-(\d{4})(\d{2})?$/);
-	if (!match) return null;
-	const [, startYear, startMonth, endYear, endMonth] = match;
-	const months = (Number(endYear) - Number(startYear)) * 12 + Number(endMonth ?? 1) - Number(startMonth ?? 1);
-	if (months < 12) return `${months} 个月`;
-	const years = months / 12;
-	return `${Number.isInteger(years) ? years : years.toFixed(1)} 年`;
+	if (match) {
+		const [, startYear, startMonth, endYear, endMonth] = match;
+		const months = (Number(endYear) - Number(startYear)) * 12 + Number(endMonth ?? 1) - Number(startMonth ?? 1);
+		if (months < 12) return `${months} 个月`;
+		const years = months / 12;
+		return `${Number.isInteger(years) ? years : years.toFixed(1)} 年`;
+	}
+	if (items?.length) {
+		const totalDays = items.reduce((sum, item) => {
+			const dayMatch = item.match(/(\d+)\s*天/);
+			return dayMatch ? sum + Number(dayMatch[1]) : sum;
+		}, 0);
+		if (totalDays > 0) return `${totalDays} 天`;
+	}
+	return null;
 };
 
 // 技能花费：期间 + 金额（元），数字取自对应知识库文章的花费记录
@@ -65,7 +74,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; items
 	手机装配: { period: '202112', items: ['15 天'] },
 	驾校技术: { period: '202203-202205' },
 	客服技术: { period: '2022-2026' },
-	兼职外卖: { period: '2026', items: ['04 月：15 天', '11 月：10 天'] },
+	兼职外卖: { period: '2026', amount: 1800, items: ['04 月：15 天', '11 月：10 天'] },
 	写作能力: {
 		period: '2019-2026',
 		items: ['认识自己', '认识世界', '收敛能量', '储蓄资产'], // 原阶段一至四

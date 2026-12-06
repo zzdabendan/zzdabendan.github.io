@@ -78,7 +78,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 										{group.items.map((article) => {
 											const parts = skillParts[article.data.title];
 											const cost = skillCosts[article.data.title];
-										const duration = cost ? getSkillDuration(cost.period) : null;
+										const duration = cost ? getSkillDuration(cost.period, cost.items) : null;
 											return (
 												<li class="kb-skill kb-col" data-tags={JSON.stringify(article.data.tags ?? [])}>
 													<a href={`/kb/${article.id}/`} class="kb-link">
@@ -90,7 +90,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 															<span class="part-item">{cost.period}</span>
 														{duration && <span class="part-item">累计 {duration}</span>}
 															{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-															{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 														</div>
 													) : (
 														<div class="kb-cost is-placeholder" aria-hidden="true" />
