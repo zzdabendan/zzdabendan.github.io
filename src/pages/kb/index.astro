@@ -79,27 +79,20 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													<a href={`/kb/${article.id}/`} class="kb-link">
 														{article.data.title}
 													</a>
-													<div class:list={['kb-parts', { 'is-empty': !parts }]}>
-														{(parts ?? placeholderParts).map((part, i, list) => {
-														const m = part.match(/^(.*?)（(.*)）$/);
-														return (
-															<span class="part-item" style={`--p:${list.length > 1 ? i / (list.length - 1) : 0}`}>
-																{m ? m[1] : part}
-																{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
-															</span>
-														);
-													})}
-													</div>
-													{cost && (
+													{cost ? (
 														<div class="kb-cost">
-															<span class="part-item">
-																花费
-																<span class="part-sub">{cost.period}</span>
-																{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
-																{cost.items?.map((item) => <span class="part-sub">{item}</span>)}
-															</span>
+															<span class="part-item">{cost.period}</span>
+															{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
+															{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 														</div>
+													) : (
+														<div class="kb-cost is-placeholder" aria-hidden="true" />
 													)}
+													<div class:list={['kb-parts', { 'is-empty': !parts }]}>
+														{(parts ?? placeholderParts).map((part) => (
+															<span class="part-item">{part}</span>
+														))}
+													</div>
 												</li>
 											);
 										})}
@@ -190,47 +183,48 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 	/* 技能列表：每项技能一列（等宽），名称 + 公式 + 花费自包含，无边框，靠底色区分组 */
 	.kb-table {
-		display: flex;
+		/* 三行多列矩阵：第一行技能名、第二行花费、第三行公式；列随技能数量增加 */
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-rows: repeat(3, auto);
+		grid-auto-columns: max-content;
+		column-gap: 16px;
 		list-style: none;
 		padding: 0;
 		width: calc(100% + 20px);
-		/* 左右各外扩 10px，底色块有留白，文字仍与标题对齐 */
 		margin: 8px -10px 24px;
-		font-size: 15px;
-		line-height: 1.8;
+		font-size: 13px;
+		line-height: 1.6;
+		/* 柔和灰阶：浅灰底、正文深灰 */
+		background: #fafafa;
+		color: #1f2933;
 	}
 
+	/* 条目不参与布局，三个子块分别落入网格的三行；grid 行高自动统一，公式起点天然对齐 */
 	.kb-table .kb-skill {
-		flex: 1 1 0;
-		min-width: 0;
-		padding: 6px 10px;
-		/* 列布局：公式区撑开，花费块推到底部，同组技能的花费位置统一 */
-		display: flex;
-		flex-direction: column;
+		display: contents;
 	}
 
-	.kb-table .kb-parts {
-		flex: 1;
-	}
-
-	/* 花费块：灰底卡片，与标题、公式形成三层对比；贴底对齐 */
+	/* 花费区：第二行，高度由 grid 行决定；无花费的技能用透明占位保持列结构 */
 	.kb-table .kb-cost {
-		margin-top: auto;
+		margin: 0 0 6px;
 		padding: 4px 6px;
-		background: #f5f5f5;
-		border: 1px solid #e5e7eb;
-		border-radius: 4px;
+	}
+	.kb-table .kb-cost.is-placeholder {
+		visibility: hidden;
 	}
 
-	/* 技能名：淡色底块与公式区分 */
+	/* 技能名：16px 加粗，层级最高；文字居中 */
 	.kb-table .kb-link {
 		display: block;
-		font-weight: 500;
+		font-size: 16px;
+		font-weight: 600;
 		padding: 2px 6px;
 		margin-bottom: 4px;
-		background: #eceff3;
-		border-radius: 4px;
+		text-align: center;
 	}
+
+	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
@@ -242,34 +236,20 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		display: block;
 	}
 
-	/* 公式项按顺序渐进色阶：--p 为 0~1 的顺序比例，越靠后颜色越深 */
+	/* 公式项：白底黑字，每项之间留小间距；文字居中 */
 	.kb-table .kb-parts .part-item {
 		padding: 2px 6px;
 		margin-bottom: 2px;
-		border-radius: 3px;
-		background: hsl(215 45% calc(96% - var(--p, 0) * 16%));
+		text-align: center;
 	}
 
-	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */
-	.kb-table .kb-parts .part-sub,
-	.kb-table .kb-cost .part-sub {
-		display: block;
-		font-size: 11px;
-		color: #9ca3af;
-	}
+	/* 花费区不再使用小字副行 */
 
-	/* 分组底色：个人冷调、社会暖调，颜色都很淡，只起区分作用 */
-	section[data-group='个人'] .kb-table {
-		background: #f7fafc;
-	}
-
-	section[data-group='社会'] .kb-table {
-		background: #fbf8f3;
-	}
+	/* 分组底色已去除：白底黑字的简洁样式 */
 
 	/* 分组导航：纯文字链接，任何状态都不显示下划线 */
 	.kb-links .kb-link {
-		color: #2563eb;
+		color: #1f2933;
 		text-decoration: none;
 	}
 

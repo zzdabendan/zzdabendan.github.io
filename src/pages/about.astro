@@ -671,27 +671,20 @@ const splitItem = (raw) => {
 									return (
 										<li class="skill-item">
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
-											<div class:list={['skill-parts', { 'is-empty': !parts }]}>
-												{(parts ?? placeholderParts).map((part, i, list) => {
-												const m = part.match(/^(.*?)（(.*)）$/);
-												return (
-													<span class="part-item" style={`--p:${list.length > 1 ? i / (list.length - 1) : 0}`}>
-														{m ? m[1] : part}
-														{m && m[2].split('、').map((sub) => <span class="part-sub">{sub}</span>)}
-													</span>
-												);
-											})}
-											</div>
-											{cost && (
+											{cost ? (
 												<div class="skill-cost">
-													<span class="part-item">
-														花费
-														<span class="part-sub">{cost.period}</span>
-														{cost.amount !== undefined && <span class="part-sub">{cost.amount} 元</span>}
-														{cost.items?.map((item) => <span class="part-sub">{item}</span>)}
-													</span>
+													<span class="part-item">{cost.period}</span>
+													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
+													{cost.items?.map((item) => <span class="part-item">{item}</span>)}
 												</div>
+											) : (
+												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
+											<div class:list={['skill-parts', { 'is-empty': !parts }]}>
+												{(parts ?? placeholderParts).map((part) => (
+													<span class="part-item">{part}</span>
+												))}
+											</div>
 										</li>
 									);
 								})}
@@ -1134,97 +1127,77 @@ const splitItem = (raw) => {
 		overflow: hidden;
 	}
 
-	/* 两组底色与知识库首页一致：个人冷调、社会暖调 */
-	.skill-table-wrap[data-group='个人'] {
-		background: #f7fafc;
-	}
-
-	.skill-table-wrap[data-group='社会'] {
-		background: #fbf8f3;
+	/* 分组底色已去除：白底黑字的简洁样式 */
+	/* 柔和灰阶：技能区浅灰底，正文深灰、次级灰 */
+	.skill-table-wrap {
+		background: #fafafa;
 	}
 
 	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
+	/* 技能列表：三行多列矩阵——第一行技能名、第二行花费、第三行公式；列随技能数量增加 */
 	.skill-list {
-		display: flex;
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-rows: repeat(3, auto);
+		grid-auto-columns: max-content;
+		column-gap: 16px;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		width: 100%;
-		/* 两组容器并排时默认等高，列表撑满后两组的花费底部也对齐 */
 		height: 100%;
 		font-size: 13px;
 		line-height: 1.5;
-		color: var(--text);
+		color: #1f2933;
 	}
 
-	/* 每项技能自包含：名称 + 公式 + 花费；列之间一条淡竖线 */
+	/* 条目不参与布局，三个子块分别落入网格的三行；grid 行高自动统一，公式起点天然对齐 */
 	.skill-item {
-		display: flex;
-		flex-direction: column;
-		padding: 4px 8px;
-		min-width: 0;
-		border-right: 1px solid #eef0f2;
+		display: contents;
 	}
 
-	/* 公式区撑满剩余空间，花费块推到条目底部，同组技能的花费位置统一 */
-	.skill-list .skill-parts {
-		flex: 1;
-	}
-
-	/* 花费块：灰底卡片，与标题、公式形成三层对比；贴底对齐 */
+	/* 花费区：第二行，高度由 grid 行决定；无花费的技能用透明占位保持列结构 */
 	.skill-list .skill-cost {
-		margin-top: auto;
+		margin: 0 0 6px;
 		padding: 4px 6px;
-		background: #f5f5f5;
-		border: 1px solid #e5e7eb;
-		border-radius: 4px;
+	}
+	.skill-list .skill-cost.is-placeholder {
+		visibility: hidden;
 	}
 
-	/* 最后一列不需要右边竖线，否则与外框重叠 */
-	.skill-item:last-child {
-		border-right: 0;
-	}
-
-	/* 技能名独占一行：淡色底块与公式区分 */
+	/* 技能名独占一行：16px 加粗，层级最高；文字居中 */
 	.skill-list .skill-name {
 		display: block;
-		font-weight: 500;
+		font-size: 16px;
+		font-weight: 600;
 		padding: 2px 6px;
 		margin-bottom: 4px;
-		background: #eceff3;
-		border-radius: 4px;
+		text-align: center;
 	}
 
 	.skill-list .skill-parts.is-empty {
 		color: #9ca3af;
 	}
 
-	/* 构成项每项独占一行；花费行同样逐项独占一行 */
+	/* 构成项与花费行都逐项独占一行 */
 	.skill-list .skill-parts .part-item,
 	.skill-list .skill-cost .part-item {
 		display: block;
 	}
 
-	/* 公式项按顺序渐进色阶：--p 为 0~1 的顺序比例，越靠后颜色越深 */
+	/* 公式项：白底黑字，每项之间留小间距；文字居中 */
 	.skill-list .skill-parts .part-item {
 		padding: 2px 6px;
 		margin-bottom: 2px;
-		border-radius: 3px;
-		background: hsl(215 45% calc(96% - var(--p, 0) * 16%));
+		text-align: center;
 	}
 
-	/* 括号内的实例拆成次级行：小字浅色，主词行更短、列更整齐；花费的期间与金额同样式 */
-	.skill-list .skill-parts .part-sub,
-	.skill-list .skill-cost .part-sub {
-		display: block;
-		font-size: 11px;
-		color: #9ca3af;
-	}
+	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */
 
 	.skill-tag {
-		color: #2563eb;
+		color: #1f2933;
 		text-decoration: none;
 	}
 
