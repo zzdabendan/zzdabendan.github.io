@@ -28,6 +28,10 @@ export const placeholderParts = ['待填', '待填', '待填'];
 // 熟练度：默认有金额为「精通」、无金额为「胜任」；个别技能在此单独指定
 export const skillLevels: Record<string, string> = {
 	亲密联系: '高级新手',
+	数据处理: '新手',
+	思考能力: '新手',
+	声音能力: '新手',
+	能量管理: '新手',
 };
 
 // 时间段累计跨度：年份按结束减起始，精确到月时先累计月数再换算；无起止区间时汇总明细中的天数
@@ -75,6 +79,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; durat
 	// 2021 年快毕业前在学校练习，只有天数没有起止年月
 	声音能力: { period: '2021', items: ['7 天'] },
 	学习成长: { period: '2007-2026' }, // 小学一年级入学至今
+	能量管理: { period: '2025-2026' },
 	亲密联系: { period: '2019-2026' }, // 上大学离开家至今
 	思考能力: { period: '2019-2026' },
 	小学初中: { period: '2007-2015' },
