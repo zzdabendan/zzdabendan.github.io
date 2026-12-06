@@ -67,7 +67,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; items
 	},
 	小学初中: { period: '2007-2015' },
 	高中知识: { period: '2016-2019' },
-	大学知识: { period: '2019-2022' },
+	大学知识: { period: '2019-2022', amount: 15000 },
 	// 工作类技能先记期间，金额待补
 	视频剪辑: { period: '202107-202109' },
 	物流分拣: { period: '202111', items: ['3 天'] },
