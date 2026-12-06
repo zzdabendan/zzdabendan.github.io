@@ -911,6 +911,8 @@ const splitItem = (raw) => {
 	:global(main.container.container) {
 		--content-width: none;
 		max-width: none;
+		/* 页面上部保持白色，仅最后约 260px 渐变到黑色 */
+		background: linear-gradient(180deg, #ffffff 0%, #ffffff calc(100% - 260px), #000000 100%);
 		/* 左右留白减半：宽屏最大 60px，窄窗口按 3vw 收缩 */
 		padding-left: clamp(20px, 3vw, 60px);
 		padding-right: clamp(20px, 3vw, 60px);
@@ -1083,10 +1085,7 @@ const splitItem = (raw) => {
 	/* 宽栏顺序：我的资产 → 我的技能 → 活动范围 */
 	.card.assets { order: 1; }
 	.card#skills { order: 2; }
-	.card.side-map {
-		order: 3;
-		background: linear-gradient(180deg, #ffffff 0%, #d1d5db 55%, #111111 100%);
-	}
+	.card.side-map { order: 3; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1779,6 +1778,10 @@ const splitItem = (raw) => {
 		font-size: 15px;
 	}
 
+	.back-link a {
+		color: #ffffff;
+	}
+
 	/* 活动范围：默认占位，点击后加载 Leaflet */
 	.map-facade {
 		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
@@ -1835,7 +1838,6 @@ const splitItem = (raw) => {
 		margin: 0 0 12px;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
-		background: rgb(255 255 255 / 0.88);
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
