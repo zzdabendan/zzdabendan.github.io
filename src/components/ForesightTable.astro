@@ -39,16 +39,19 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 </div>
 
 <style>
-	/* 表宽由内容决定，窄栏时横向滚动，避免各列被压成一条线 */
+	/* 表格撑满容器全宽；窄屏时保留横向滚动兜底 */
 	.foresight-scroll {
 		overflow-x: auto;
 		overflow-y: hidden;
 		padding-bottom: 4px;
 	}
 
+	/* fixed 布局：除阶段列外，指标列等宽平分剩余宽度 */
 	.foresight-table {
 		border-collapse: collapse;
 		font-size: 12px;
+		width: 100%;
+		table-layout: fixed;
 	}
 
 	.foresight-table th,
@@ -58,7 +61,9 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		vertical-align: top;
 	}
 
+	/* 阶段列保持窄宽，其余指标列等宽 */
 	.foresight-table .col-name {
+		width: 44px;
 		text-align: left;
 		font-weight: 600;
 		color: #374151;
