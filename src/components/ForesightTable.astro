@@ -27,7 +27,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 			{foresightColumns.map((c) => (
 				<tr>
 					<th scope="row">
-						{c.horizon}<span class="foresight-year">（{c.year}）</span>
+						{c.horizon}<span class="foresight-year">{c.year}</span>
 					</th>
 					{metricKeys.map((key) => (
 						<td><span class="vtext">{cellValue(c, key)}</span></td>
@@ -73,11 +73,12 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		background: #fafafa;
 	}
 
+	/* 年份独占一行小字显示，阶段列只留「一年 / 三年 / 十年」宽度 */
 	.foresight-year {
+		display: block;
 		font-weight: 400;
 		color: #6b7280;
-		font-size: 12px;
-		margin-left: 2px;
+		font-size: 11px;
 	}
 
 	.foresight-table tbody th {
