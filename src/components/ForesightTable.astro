@@ -1,7 +1,7 @@
 ---
 import { foresightColumns } from '../data/foresight';
 
-// 三个阶段合并成一张表：指标为行，阶段为列；每格只有一个目标值，不分上中下
+// 三个阶段合并成一张表：阶段为行，指标为列；每格只有一个目标值，不分上中下
 const metricKeys: string[] = [];
 for (const col of foresightColumns) {
 	for (const item of col.items) {
@@ -17,19 +17,19 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	<table class="foresight-table">
 		<thead>
 			<tr>
-				<th scope="col" class="col-name">指标</th>
-				{foresightColumns.map((c) => (
-					<th scope="col" class="col-stage">
-						{c.horizon}<span class="foresight-year">（{c.year}）</span>
-					</th>
+				<th scope="col" class="col-name">阶段</th>
+				{metricKeys.map((key) => (
+					<th scope="col" class="col-stage">{key}</th>
 				))}
 			</tr>
 		</thead>
 		<tbody>
-			{metricKeys.map((key) => (
+			{foresightColumns.map((c) => (
 				<tr>
-					<th scope="row">{key}</th>
-					{foresightColumns.map((c) => (
+					<th scope="row">
+						{c.horizon}<span class="foresight-year">（{c.year}）</span>
+					</th>
+					{metricKeys.map((key) => (
 						<td><span class="vtext">{cellValue(c, key)}</span></td>
 					))}
 				</tr>
