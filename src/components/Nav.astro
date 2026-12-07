@@ -48,8 +48,8 @@ const isActive = (href: string) =>
 
 <style>
 	.nav {
-		background: var(--surface-header, #2b2b2b);
-		border-bottom: 1px solid #1f1f1f;
+		background: #ffffff;
+		border-bottom: 1px solid #e8e8e8;
 		position: sticky;
 		top: 0;
 		z-index: 100;
@@ -85,7 +85,7 @@ const isActive = (href: string) =>
 	.brand {
 		font-weight: 700;
 		font-size: 16px;
-		color: #f5f5f5;
+		color: #111111;
 		white-space: nowrap;
 	}
 
@@ -93,11 +93,11 @@ const isActive = (href: string) =>
 	.nav-time {
 		font-size: 16px;
 		font-weight: 700;
-		color: #f5f5f5;
+		color: #111111;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		padding-left: 14px;
-		border-left: 1px solid rgba(245, 245, 245, 0.22);
+		border-left: 1px solid rgba(17, 17, 17, 0.18);
 	}
 
 	/* 全宽能量条：12 段，每段代表两小时，横贯页头作为收尾基准线 */
@@ -114,7 +114,7 @@ const isActive = (href: string) =>
 	.energy-seg {
 		flex: 1;
 		height: 100%;
-		background: #4a4a4a; /* 轨道比深色页头亮一档，保证分段可见 */
+		background: #e5e5e5; /* 轨道比白色页头深一档，保证分段可见 */
 		overflow: hidden;
 	}
 
@@ -122,7 +122,7 @@ const isActive = (href: string) =>
 		display: block;
 		width: 0;
 		height: 100%;
-		background: #f5f5f5; /* 深色页头上用亮色填充，实际颜色由 JS 按能量渐变 */
+		background: #111111; /* 白页头上的兜底填充，实际颜色由 JS 按能量渐变 */
 		transition: width 0.6s ease, background-color 0.6s ease;
 	}
 
@@ -144,7 +144,7 @@ const isActive = (href: string) =>
 	}
 
 	.nav-link {
-		color: #d4d4d4;
+		color: #333333;
 		font-size: 16px;
 		font-weight: 700;
 		padding: 4px 10px;
@@ -154,14 +154,14 @@ const isActive = (href: string) =>
 	}
 
 	.nav-link:hover {
-		color: #ffffff;
-		background: rgba(255, 255, 255, 0.1);
+		color: #111111;
+		background: #f3f4f6;
 	}
 
-	/* 当前页：白色胶囊反色，在深色页头上最醒目 */
+	/* 当前页：深色胶囊反色，在白色页头上最醒目 */
 	.nav-link.active {
-		background: #ffffff;
-		color: #2b2b2b;
+		background: #111111;
+		color: #ffffff;
 	}
 
 	/* 窄桌面：压缩导航字号，保证第一行放得下姓名与导航 */
@@ -213,7 +213,7 @@ const isActive = (href: string) =>
 			margin-right: -8px;
 			font-size: 22px;
 			line-height: 1;
-			color: #d4d4d4;
+			color: #111111;
 			cursor: pointer;
 			user-select: none;
 		}

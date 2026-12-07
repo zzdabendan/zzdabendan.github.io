@@ -901,6 +901,7 @@ const splitItem = (raw) => {
 	.card#plan h2,
 	.card#video h2,
 	.card#timeline h2,
+	.card#reflections h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -994,10 +995,12 @@ const splitItem = (raw) => {
 
 	/* 中栏卡片之间由 grid gap 统一控制间距 */
 
+	/* 感悟标题隐藏后，日期这行承担标题作用：加大加粗、深色 */
 	.note-meta {
 		margin: 0 0 10px;
-		font-size: 13px;
-		color: #6b7280;
+		font-size: 15px;
+		font-weight: 600;
+		color: #111111;
 	}
 
 	/* 感悟栏里的今日记录：一张两列表，固定记录 + 感悟行，与感悟页同一套结构 */
@@ -1157,7 +1160,7 @@ const splitItem = (raw) => {
 		overflow-x: auto;
 		overflow-y: hidden;
 		/* 上下留出阴影扩散的空间，避免核心技能的浮起阴影被滚动容器裁掉 */
-		padding: 10px 8px 22px;
+		padding: 6px 8px 14px;
 	}
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
@@ -1194,17 +1197,19 @@ const splitItem = (raw) => {
 		padding-left: 2px;
 	}
 
-	/* 核心技能：单独保留白底 + 阴影，在扁平列里「浮」起来；其余列仍是透明竖线 */
+	/* 核心技能：单独保留白底 + 阴影，在扁平列里「浮」起来；左侧轮廓线做轻，避免过重 */
 	.skill-list .skill-item.is-core {
 		background: #ffffff;
-		border-left: 3px solid #1f2933;
+		border-left: 2px solid #4b5563;
 		border-radius: 6px;
 		padding: 4px 8px;
-		box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.10);
+		box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06);
 	}
 
+	/* 突出技能的名字加一层浅灰底，作为卡内的小标题条 */
 	.skill-list .skill-item.is-core .skill-name {
 		font-weight: 700;
+		background: #e0e0e0;
 	}
 
 	/* 花费区：期间、金额、明细逐行居中显示；不再填色，只用一条细线与上方分开 */
