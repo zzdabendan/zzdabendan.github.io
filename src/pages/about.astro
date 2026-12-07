@@ -905,8 +905,6 @@ const splitItem = (raw) => {
 	:global(main.container.container) {
 		--content-width: none;
 		max-width: none;
-		/* 页面上部保持白色，仅最后约 260px 渐变到黑色 */
-		background: linear-gradient(180deg, #ffffff 0%, #ffffff calc(100% - 260px), #000000 100%);
 		/* 左右留白减半：宽屏最大 60px，窄窗口按 3vw 收缩 */
 		padding-left: clamp(20px, 3vw, 60px);
 		padding-right: clamp(20px, 3vw, 60px);
@@ -1769,10 +1767,6 @@ const splitItem = (raw) => {
 		text-align: center;
 		margin-top: 32px;
 		font-size: 15px;
-	}
-
-	.back-link a {
-		color: #ffffff;
 	}
 
 	/* 活动范围：默认占位，点击后加载 Leaflet */
