@@ -9,8 +9,10 @@ import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration
 // 知识库首页：左栏文章列表 / 右栏技能列表
 const all = await getCollection('kb');
 
-// 技能列表：不再按「个人 / 社会」分组，统一按 order 排序
-const skillItems = [...all].sort((a, b) => a.data.order - b.data.order);
+// 技能列表：平铺展示，个人技能在前，学校与工作技能按原顺序放在最后
+const skillItems = [...all].sort(
+	(a, b) => Number(a.data.category === '社会') - Number(b.data.category === '社会') || a.data.order - b.data.order
+);
 
 // 左栏文章列表：仍按分类分组（导航用途，与文章详情页保持一致）
 const sidebarGroups = ['个人', '社会'].map((category) => ({

@@ -69,10 +69,10 @@ const socialLinks = [
 const contactList = [...contacts, ...socialLinks].flatMap((c) =>
 	c.items.map((item) => ({ label: c.label, item }))
 );
-// 技能标签：直接取知识库目录，不再按「个人 / 社会」分组，统一按 order 排序
+// 技能标签：平铺展示，个人技能在前，学校与工作技能按原顺序放在最后
 const kbEntries = await getCollection('kb');
 const skillItems = kbEntries
-	.sort((a, b) => a.data.order - b.data.order)
+	.sort((a, b) => Number(a.data.category === '社会') - Number(b.data.category === '社会') || a.data.order - b.data.order)
 	.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }));
 
 // 技能公式数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
