@@ -11,6 +11,9 @@ for (const col of foresightColumns) {
 
 const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	col.items.find((item) => item.key === key)?.value ?? '—';
+
+// 行按十年 → 三年 → 一年展示；指标列顺序仍由数据文件顺序决定，不受行反转影响
+const rows = [...foresightColumns].reverse();
 ---
 
 <div class="foresight-scroll">
@@ -24,7 +27,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 			</tr>
 		</thead>
 		<tbody>
-			{foresightColumns.map((c) => (
+			{rows.map((c) => (
 				<tr>
 					<th scope="row">
 						{c.horizon}<span class="foresight-year">{c.year}</span>
