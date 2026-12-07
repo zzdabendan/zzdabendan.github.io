@@ -62,7 +62,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 											const cost = skillCosts[article.data.title];
 										const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 											return (
-												<li class="kb-skill kb-col" data-tags={JSON.stringify(article.data.tags ?? [])}>
+												<li class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title) }]} data-tags={JSON.stringify(article.data.tags ?? [])}>
 													<a href={`/kb/${article.id}/`} class="kb-link">
 														{article.data.title}
 													</a>
@@ -190,6 +190,13 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border: 1px solid #eceff1;
 		border-radius: 8px;
 		padding: 3px;
+	}
+
+	/* 核心技能（步骤默认展开）：加深边框 + 左侧色条，与折叠卡区分 */
+	.kb-table .kb-skill.is-core {
+		border-color: #cfd4d9;
+		border-left: 3px solid #1f2933;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 	}
 
 	/* 花费区：淡黄底（同物资卡配色），期间、金额、明细逐行正文显示 */
