@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
+import BiliVideo from '../components/BiliVideo.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
@@ -557,13 +558,8 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 中栏：直播间 + 我的感悟 -->
+			<!-- 中栏：我的感悟 + 直播间 + 视频 -->
 			<aside class="col-note">
-				<!-- 直播间从自我介绍拆出，单独成卡，放在感悟上面 -->
-				<section class="card live-card" id="live">
-					<LiveBili roomId="21648980" title="我的直播间" />
-				</section>
-
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
@@ -580,6 +576,17 @@ const splitItem = (raw) => {
 							</li>
 						)}
 					</ul>
+				</section>
+
+				<!-- 直播间从自我介绍拆出，单独成卡 -->
+				<section class="card live-card" id="live">
+					<LiveBili roomId="21648980" title="我的直播间" />
+				</section>
+
+				<!-- 视频占位：放在感悟下面，可嵌入 B 站视频；替换 bvid 即可切换 -->
+				<section class="card video-card" id="video">
+					<h2>视频</h2>
+					<BiliVideo bvid="BV1KxtGzwEML" title="跑步" />
 				</section>
 
 			</aside>
@@ -687,7 +694,7 @@ const splitItem = (raw) => {
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
-											<details class:list={['skill-parts', { 'is-empty': !parts }]}>
+											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={tag.label === '思考能力'}>
 												<summary>步骤</summary>
 												{(parts ?? placeholderParts).map((part) => (
 													<span class="part-item">{part}</span>
@@ -907,10 +914,13 @@ const splitItem = (raw) => {
 		padding: 16px;
 	}
 
-	/* 右栏三卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距（特异性高于移动端的 .card 覆盖） */
+	/* 右栏四卡与中栏直播/视频卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距 */
 	.card.assets,
 	.card#skills,
-	.card.side-map {
+	.card#plan,
+	.card.side-map,
+	.card.live-card,
+	.card.video-card {
 		padding: 0;
 	}
 
@@ -931,10 +941,12 @@ const splitItem = (raw) => {
 	}
 
 	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
-	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）同样只保留给读屏与搜索 */
+	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）以及我的谋划同样只保留给读屏与搜索 */
 	.about h1,
 	.card.assets h2,
 	.card#skills h2,
+	.card#plan h2,
+	.card#video h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -1832,7 +1844,7 @@ const splitItem = (raw) => {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 2px solid #111111;
+		border: 0;
 		border-radius: 6px;
 		background: #050505;
 		box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);

@@ -1,0 +1,111 @@
+---
+// B 站视频嵌入组件：官方 H5 播放器
+// bvid 形如 BV1GJ411x7h7，可在 https://www.bilibili.com/video/{bvid} 页面地址中取得。
+// 未开播/不存在时由 B 站播放器自身提示。
+interface Props {
+	bvid: string;
+	title?: string;
+	// 为 false 时只保留标题与跳转链接，不加载播放器
+	embed?: boolean;
+}
+const { bvid, title = 'B站视频', embed = true } = Astro.props;
+const videoUrl = `https://www.bilibili.com/video/${bvid}`;
+const playerSrc = `https://player.bilibili.com/player.html?bvid=${bvid}&high_quality=1&autoplay=0&danmaku=0`;
+---
+
+<div class:list={['bili-video', { 'is-link-only': !embed }]}>
+	{embed && (
+		<div class="bili-stage">
+			<iframe
+				class="bili-frame"
+				src={playerSrc}
+				title={title}
+				loading="lazy"
+				scrolling="no"
+				frameborder="0"
+				allowfullscreen
+				referrerpolicy="no-referrer"
+				allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+			></iframe>
+		</div>
+	)}
+	<div class="bili-bar">
+		<span class="bili-meta">{title}</span>
+		<a class="bili-link" href={videoUrl} target="_blank" rel="noopener noreferrer">前往观看 →</a>
+	</div>
+</div>
+
+<style>
+	.bili-video {
+		border: 1px solid #e5e7eb;
+		border-radius: 6px;
+		overflow: hidden;
+		background: #111111;
+	}
+
+	/* 纯链接模式：不显示播放器，只保留一条信息栏 */
+	.bili-video.is-link-only {
+		background: #f5f5f5;
+	}
+
+	.bili-stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: #000000;
+	}
+
+	.bili-frame {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.bili-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 12px;
+		background: #f5f5f5;
+	}
+
+	.bili-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		color: #555555;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.bili-link {
+		flex-shrink: 0;
+		padding: 5px 12px;
+		font-size: 13px;
+		color: #ffffff;
+		background: #111111;
+		border-radius: 4px;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.bili-link:hover {
+		background: #333333;
+	}
+
+	@media (max-width: 600px) {
+		.bili-meta {
+			font-size: 12px;
+		}
+
+		.bili-link {
+			font-size: 12px;
+			padding: 4px 10px;
+		}
+	}
+</style>

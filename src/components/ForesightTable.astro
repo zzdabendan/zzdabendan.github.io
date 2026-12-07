@@ -64,9 +64,9 @@ const rows = [...foresightColumns].reverse();
 		vertical-align: top;
 	}
 
-	/* 阶段列保持窄宽，其余指标列等宽 */
+	/* 阶段列：阶段名 + 年份在同一行显示，如「十年2036」 */
 	.foresight-table .col-name {
-		width: 44px;
+		width: 76px;
 		text-align: left;
 		font-weight: 600;
 		color: #374151;
@@ -81,9 +81,10 @@ const rows = [...foresightColumns].reverse();
 		background: #fafafa;
 	}
 
-	/* 年份独占一行小字显示，阶段列只留「一年 / 三年 / 十年」宽度 */
+	/* 年份与阶段名同行显示，用弱色小字区分 */
 	.foresight-year {
-		display: block;
+		display: inline;
+		margin-left: 2px;
 		font-weight: 400;
 		color: #6b7280;
 		font-size: 11px;
