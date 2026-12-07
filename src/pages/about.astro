@@ -510,7 +510,6 @@ const splitItem = (raw) => {
 			<div class="col-side">
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
-					<LiveBili roomId="21648980" title="我的直播间" />
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员，负责客服技术维护与客户服务。毕业于江西信息应用职业技术学院计算机网络技术专业，学过组网技术、Linux 系统、无线技术、Windows 系统、综合布线等课程。</p>
 					<p class="intro-text" id="hobbies">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。工作之外维护这个个人主页和个人知识库，记录生活方法、学校功课与工作运维笔记，也在写博客文章和每日感悟。目前关注的学习方向是个人成长。长期目标是坚持锻炼健身，保持健康的身体。</p>
 					<p class="intro-text contact-icons" id="contact">联系方式：
@@ -558,8 +557,13 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 中栏：我的感悟 -->
+			<!-- 中栏：直播间 + 我的感悟 -->
 			<aside class="col-note">
+				<!-- 直播间从自我介绍拆出，单独成卡，放在感悟上面 -->
+				<section class="card live-card" id="live">
+					<LiveBili roomId="21648980" title="我的直播间" />
+				</section>
+
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
@@ -983,7 +987,7 @@ const splitItem = (raw) => {
 		padding: 0;
 	}
 
-	/* 中栏：我的感悟，间距与其他卡片一致 */
+	/* 中栏：直播间 + 我的感悟，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 2;
 		grid-row: 2;
@@ -992,8 +996,15 @@ const splitItem = (raw) => {
 		align-content: start;
 	}
 
-	.card.note {
+	/* 中栏卡片间距由 grid gap 统一控制，卡片自身不再留下边距 */
+	.col-note .card {
 		margin-bottom: 0;
+	}
+
+	/* 直播间独立成卡：去掉组件自带的下边距与最大宽度，由卡片接管间距 */
+	.live-card :global(.live-bili) {
+		margin-bottom: 0;
+		max-width: none;
 	}
 
 	/* 谋划卡移入右栏后：与其他卡片一样靠自身下边距分隔 */
@@ -1135,8 +1146,8 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		/* 单栏后卡片间距全靠自身下边距，感悟与谋划原本靠 grid gap，需要补回 */
-		.card.note {
+		/* 单栏后卡片间距全靠自身下边距，中栏卡片原本靠 grid gap，需要补回 */
+		.col-note .card {
 			margin-bottom: 20px;
 		}
 	}
