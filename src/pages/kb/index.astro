@@ -80,11 +80,12 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													) : (
 														<div class="kb-cost is-placeholder" aria-hidden="true" />
 													)}
-													<div class:list={['kb-parts', { 'is-empty': !parts }]}>
+													<details class:list={['kb-parts', { 'is-empty': !parts }]}>
+														<summary>步骤</summary>
 														{(parts ?? placeholderParts).map((part) => (
 															<span class="part-item">{part}</span>
 														))}
-													</div>
+													</details>
 												</li>
 											);
 										})}
@@ -216,9 +217,9 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 	.skill-scroll-btn:disabled { opacity: 0.35; cursor: default; }
 	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
 
-	/* 技能列表：每项技能一列（等宽），名称 + 公式 + 花费自包含，无边框，靠底色区分组 */
+	/* 技能列表：每项技能一列（等宽），名称 + 步骤 + 花费自包含，无边框，靠底色区分组 */
 	.kb-table {
-		/* 四行多列矩阵：技能名、熟练度、花费、公式；列随技能数量增加 */
+		/* 四行多列矩阵：技能名、熟练度、花费、步骤；列随技能数量增加 */
 		display: grid;
 		grid-auto-flow: column;
 		grid-template-rows: repeat(4, auto);
@@ -269,11 +270,35 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-radius: 4px;
 	}
 
-	/* 公式区：淡红底，与标题、熟练度、花费区分 */
+	/* 步骤区：淡红底，与标题、熟练度、花费区分；默认折叠，点「步骤」展开 */
 	.kb-table .kb-parts {
 		background: #ffebee;
 		border-radius: 4px;
 		padding: 3px;
+	}
+
+	.kb-table .kb-parts > summary {
+		list-style: none;
+		cursor: pointer;
+		text-align: center;
+		font-size: 12px;
+		font-weight: 600;
+		user-select: none;
+	}
+
+	.kb-table .kb-parts > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.kb-table .kb-parts > summary::after {
+		content: '▸';
+		margin-left: 4px;
+		font-size: 10px;
+		color: #9ca3af;
+	}
+
+	.kb-table .kb-parts[open] > summary::after {
+		content: '▾';
 	}
 
 	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
@@ -285,7 +310,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		text-align: center;
 	}
 
-	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */
+	/* 花费区：期间、金额、明细逐行显示，与步骤同为正文样式，无标题 */
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
@@ -297,7 +322,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		display: block;
 	}
 
-	/* 公式项：白底黑字，每项之间留小间距；文字居中 */
+	/* 步骤项：白底黑字，每项之间留小间距；文字居中 */
 	.kb-table .kb-parts .part-item {
 		padding: 1px 3px;
 		margin-bottom: 2px;

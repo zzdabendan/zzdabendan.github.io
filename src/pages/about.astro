@@ -75,7 +75,7 @@ const skillItems = kbEntries
 	.sort((a, b) => Number(a.data.category === '社会') - Number(b.data.category === '社会') || a.data.order - b.data.order)
 	.map((entry) => ({ label: entry.data.title, href: `/kb/${entry.id}/` }));
 
-// 技能公式数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
+// 技能步骤数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
@@ -558,7 +558,7 @@ const splitItem = (raw) => {
 				</section>
 			</div>
 
-			<!-- 中栏：我的感悟 + 我的谋划 -->
+			<!-- 中栏：我的感悟 -->
 			<aside class="col-note">
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
@@ -578,14 +578,16 @@ const splitItem = (raw) => {
 					</ul>
 				</section>
 
+			</aside>
+
+			<!-- 右栏：我的谋划 + 我的资产 + 我的技能 + 活动范围 -->
+			<aside class="col-main">
+				<!-- 谋划排在资金（我的资产）上面 -->
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ForesightTable />
 				</section>
-			</aside>
 
-			<!-- 右栏：我的资产 + 我的技能 + 活动范围 -->
-			<aside class="col-main">
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
 					<div class="cards-row">
@@ -681,11 +683,12 @@ const splitItem = (raw) => {
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
-											<div class:list={['skill-parts', { 'is-empty': !parts }]}>
+											<details class:list={['skill-parts', { 'is-empty': !parts }]}>
+												<summary>步骤</summary>
 												{(parts ?? placeholderParts).map((part) => (
 													<span class="part-item">{part}</span>
 												))}
-											</div>
+											</details>
 										</li>
 									);
 								})}
@@ -900,6 +903,13 @@ const splitItem = (raw) => {
 		padding: 16px;
 	}
 
+	/* 右栏三卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距（特异性高于移动端的 .card 覆盖） */
+	.card.assets,
+	.card#skills,
+	.card.side-map {
+		padding: 0;
+	}
+
 	/* 关于页正文占满可用宽度，不设固定上限；左右留白约小半个侧边栏（侧边栏 300px） */
 	/* 双类选择器压过 BaseLayout 的 .container[data-astro-cid]；--content-width 同步覆盖，避免回退到默认 720px */
 	:global(main.container.container) {
@@ -917,7 +927,11 @@ const splitItem = (raw) => {
 	}
 
 	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
-	.about h1 {
+	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）同样只保留给读屏与搜索 */
+	.about h1,
+	.card.assets h2,
+	.card#skills h2,
+	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -946,12 +960,12 @@ const splitItem = (raw) => {
 		scroll-behavior: smooth;
 	}
 
-	/* 资产卡是右栏第一个卡片，顶部不留额外间距 */
+	/* 右栏卡片顶部不留额外间距 */
 	.col-main .card.assets {
 		margin-top: 0;
 	}
 
-	/* 右栏：资产 / 技能 / 活动范围 */
+	/* 右栏：谋划 / 资产 / 技能 / 活动范围 */
 	.col-main {
 		grid-column: 3;
 		grid-row: 2;
@@ -969,7 +983,7 @@ const splitItem = (raw) => {
 		padding: 0;
 	}
 
-	/* 中栏：感悟与谋划上下排列，间距与其他卡片一致 */
+	/* 中栏：我的感悟，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 2;
 		grid-row: 2;
@@ -980,6 +994,11 @@ const splitItem = (raw) => {
 
 	.card.note {
 		margin-bottom: 0;
+	}
+
+	/* 谋划卡移入右栏后：与其他卡片一样靠自身下边距分隔 */
+	.col-main .card#plan {
+		margin-bottom: 20px;
 	}
 
 	/* 中栏卡片之间靠卡片自身下边距分隔，不再需要额外规则 */
@@ -1074,7 +1093,7 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 宽栏顺序：我的资产 → 我的技能 → 活动范围 */
+	/* 宽栏顺序：我的谋划（默认 order 0 排最前）→ 我的资产 → 我的技能 → 活动范围 */
 	.card.assets { order: 1; }
 	.card#skills { order: 2; }
 	.card.side-map { order: 3; }
@@ -1136,9 +1155,8 @@ const splitItem = (raw) => {
 		min-width: 0;
 	}
 
-	/* 技能滚动按钮：位于标题右侧，无溢出时隐藏 */
-	.card#skills { position: relative; }
-	#skills > .skill-scroll-controls { position: absolute; top: 16px; right: 16px; }
+	/* 技能滚动按钮：标题隐藏后改为正常流靠右放在表格上方，无溢出时隐藏 */
+	#skills > .skill-scroll-controls { justify-content: flex-end; }
 	.skill-scroll-controls { display: flex; gap: 4px; }
 	.skill-scroll-controls[hidden] { display: none; }
 	.skill-scroll-btn {
@@ -1185,7 +1203,7 @@ const splitItem = (raw) => {
 	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
-	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、公式；列随技能数量增加 */
+	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
 	.skill-list {
 		display: grid;
 		grid-auto-flow: column;
@@ -1236,11 +1254,35 @@ const splitItem = (raw) => {
 		border-radius: 4px;
 	}
 
-	/* 公式区：淡红底，与标题、熟练度、花费区分 */
+	/* 步骤区：淡红底，与标题、熟练度、花费区分；默认折叠，点「步骤」展开 */
 	.skill-list .skill-parts {
 		background: #ffebee;
 		border-radius: 4px;
 		padding: 3px;
+	}
+
+	.skill-list .skill-parts > summary {
+		list-style: none;
+		cursor: pointer;
+		text-align: center;
+		font-size: 12px;
+		font-weight: 600;
+		user-select: none;
+	}
+
+	.skill-list .skill-parts > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.skill-list .skill-parts > summary::after {
+		content: '▸';
+		margin-left: 4px;
+		font-size: 10px;
+		color: #9ca3af;
+	}
+
+	.skill-list .skill-parts[open] > summary::after {
+		content: '▾';
 	}
 
 	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
@@ -1262,7 +1304,7 @@ const splitItem = (raw) => {
 		display: block;
 	}
 
-	/* 公式项：白底黑字，每项之间留小间距；文字居中 */
+	/* 步骤项：白底黑字，每项之间留小间距；文字居中 */
 	.skill-list .skill-parts .part-item {
 		padding: 1px 3px;
 		margin-bottom: 2px;
@@ -1270,7 +1312,7 @@ const splitItem = (raw) => {
 		white-space: nowrap;
 	}
 
-	/* 花费区：期间、金额、明细逐行显示，与公式同为正文样式，无标题 */
+	/* 花费区：期间、金额、明细逐行显示，与步骤同为正文样式，无标题 */
 
 	.skill-tag {
 		color: #1f2933;
