@@ -532,6 +532,39 @@ const splitItem = (raw) => {
 					</p>
 				</section>
 
+				<!-- 直播间从自我介绍拆出，单独成卡 -->
+				<section class="card live-card" id="live">
+					<LiveBili roomId="21648980" title="我的直播间" />
+				</section>
+
+				<!-- 视频占位：可嵌入 B 站视频；替换 bvid 即可切换 -->
+				<section class="card video-card" id="video">
+					<h2>视频</h2>
+					<BiliVideo bvid="BV1KxtGzwEML" title="跑步" />
+				</section>
+			</div>
+
+			<!-- 中栏：我的感悟 + 我的经历 -->
+			<aside class="col-note">
+				<section class="card note" id="reflections">
+					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
+					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
+					<ul class="note-records">
+						{latestReflection.records.map((r) => (
+							<li>
+								<span class="note-rec-key">{r.category}</span>
+								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+							</li>
+						))}
+						{latestReflection.insight && (
+							<li class="note-insight">
+								<span class="note-rec-val">{latestReflection.insight}</span>
+							</li>
+						)}
+					</ul>
+				</section>
+
+				<!-- 我的经历：紧接感悟，判断之后即是实际做过的事 -->
 				<section class="card main-timeline" id="timeline">
 					<h2>我的经历</h2>
 					{
@@ -556,40 +589,8 @@ const splitItem = (raw) => {
 						)
 					}
 				</section>
-			</div>
 
-			<!-- 中栏：我的感悟 + 直播间 + 视频 -->
-			<aside class="col-note">
-				<section class="card note" id="reflections">
-					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
-					<ul class="note-records">
-						{latestReflection.records.map((r) => (
-							<li>
-								<span class="note-rec-key">{r.category}</span>
-								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-							</li>
-						))}
-						{latestReflection.insight && (
-							<li class="note-insight">
-								<span class="note-rec-val">{latestReflection.insight}</span>
-							</li>
-						)}
-					</ul>
-				</section>
-
-				<!-- 直播间从自我介绍拆出，单独成卡 -->
-				<section class="card live-card" id="live">
-					<LiveBili roomId="21648980" title="我的直播间" />
-				</section>
-
-				<!-- 视频占位：放在感悟下面，可嵌入 B 站视频；替换 bvid 即可切换 -->
-				<section class="card video-card" id="video">
-					<h2>视频</h2>
-					<BiliVideo bvid="BV1KxtGzwEML" title="跑步" />
-				</section>
-
-			</aside>
+				</aside>
 
 			<!-- 右栏：我的谋划 + 我的资产 + 我的技能 + 活动范围 -->
 			<aside class="col-main">
@@ -671,7 +672,6 @@ const splitItem = (raw) => {
 				<section class="card" id="skills" data-skill-region>
 					<h2>我的技能</h2>
 					<div class="skill-tables-row" data-skill-scroller>
-					<div class="skill-table-wrap">
 						<ul class="skill-list">
 							{skillItems.map((tag) => {
 									const parts = skillParts[tag.label];
@@ -700,7 +700,6 @@ const splitItem = (raw) => {
 									);
 								})}
 							</ul>
-						</div>
 					</div>
 				</section>
 
@@ -901,6 +900,7 @@ const splitItem = (raw) => {
 	.card#skills h2,
 	.card#plan h2,
 	.card#video h2,
+	.card#timeline h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -949,8 +949,20 @@ const splitItem = (raw) => {
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
-		/* 不再自己做底色：卡片自身是白色圆角块 */
-		padding: 0;
+		/* 浅灰托底面板：页面 #f4f4f4 → 面板 #e8e8e8 → 卡片深灰，三层由外到内递进 */
+		display: grid;
+		gap: 10px;
+		align-content: start;
+		background: #e8e8e8;
+		border-radius: 10px;
+		padding: 10px;
+	}
+
+	/* 面板内的三张卡片：间距交给面板 gap，底色与边框统一到深灰，缝隙露出托底色 */
+	.col-side .card {
+		margin-bottom: 0;
+		background: #2b2b2b;
+		border-color: #3a3a3a;
 	}
 
 	/* 中栏：直播间 + 我的感悟，间距与其他卡片一致 */
@@ -1107,9 +1119,14 @@ const splitItem = (raw) => {
 		}
 
 		.col-main,
-		.col-side,
 		.col-note {
 			display: contents;
+		}
+
+		/* 左栏保留深色面板包裹，改为普通块级参与单栏堆叠，并补齐与下一栏的间距 */
+		.col-side {
+			display: grid;
+			margin-bottom: 20px;
 		}
 
 		/* 单栏后卡片间距全靠自身下边距，中栏卡片原本靠 grid gap，需要补回 */
@@ -1132,35 +1149,16 @@ const splitItem = (raw) => {
 		min-width: 0;
 	}
 
-	/* 我的技能：两组表格左右并排，超出中栏宽度时横向滚动 */
+	/* 我的技能：单行技能列，宽度超出时横向滚动；滚动容器即技能内容的直接父级 */
 	.skill-tables-row {
 		display: flex;
 		gap: 10px;
 		min-width: 0;
 		overflow-x: auto;
 		overflow-y: hidden;
-		padding-bottom: 6px;
+		/* 上下留出阴影扩散的空间，避免核心技能的浮起阴影被滚动容器裁掉 */
+		padding: 10px 8px 22px;
 	}
-
-	/* 圆角放在外层容器上（collapse 表格自身不吃 border-radius） */
-	.skill-table-wrap {
-		margin-top: 4px;
-		/* 内容少时两组平分宽度，内容多时不压缩、触发横向滚动 */
-		flex: 1 0 auto;
-		border: 1px solid #e5e7eb;
-		border-radius: 6px;
-		overflow: hidden;
-	}
-
-	/* 分组底色已去除：白底黑字的简洁样式 */
-	/* 柔和灰阶：技能区浅灰底，正文深灰、次级灰 */
-	.skill-table-wrap {
-		background: #fafafa;
-		/* 为卡片底部阴影留出空间，避免被 overflow:hidden 裁掉 */
-		padding: 4px 6px 14px;
-	}
-
-	/* 并排后组间间距由 .skill-tables-row 的 gap 提供 */
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
 	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
@@ -1170,41 +1168,51 @@ const splitItem = (raw) => {
 		grid-template-rows: repeat(4, auto);
 		align-content: start;
 		grid-auto-columns: max-content;
-		column-gap: 7px;
+		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
+		column-gap: 0;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		width: 100%;
-		height: 100%;
+		/* 宽度由内容决定，超出时交给外层横向滚动 */
+		width: max-content;
 		font-size: 13px;
 		line-height: 1.5;
 		color: #1f2933;
 	}
 
-	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内四行仍与整行轨道对齐 */
+	/* 技能列：不再做卡片，只靠左侧一条竖线分隔；subgrid 让列内四行仍与整行轨道对齐 */
 	.skill-item {
 		display: grid;
 		grid-template-rows: subgrid;
 		grid-row: 1 / -1;
-		background: #fff;
-		border: 1px solid #eceff1;
-		border-radius: 8px;
-		padding: 3px;
+		padding: 2px 8px;
+		border-left: 1px solid #ededed;
 	}
 
-	/* 核心技能（步骤默认展开）：加深边框 + 左侧色条，与折叠卡区分 */
+	.skill-list .skill-item:first-child {
+		border-left: 0;
+		padding-left: 2px;
+	}
+
+	/* 核心技能：单独保留白底 + 阴影，在扁平列里「浮」起来；其余列仍是透明竖线 */
 	.skill-list .skill-item.is-core {
-		border-color: #cfd4d9;
+		background: #ffffff;
 		border-left: 3px solid #1f2933;
+		border-radius: 6px;
+		padding: 4px 8px;
 		box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.10);
 	}
 
-	/* 花费区：淡黄底（同物资卡配色），期间、金额、明细逐行正文显示 */
+	.skill-list .skill-item.is-core .skill-name {
+		font-weight: 700;
+	}
+
+	/* 花费区：期间、金额、明细逐行居中显示；不再填色，只用一条细线与上方分开 */
 	.skill-list .skill-cost {
-		margin: 0 0 6px;
-		padding: 3px;
-		background: #fff4e0;
-		border-radius: 4px;
+		margin: 0 0 4px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
+		text-align: center;
 	}
 	.skill-list .skill-cost.is-placeholder {
 		visibility: hidden;
@@ -1221,11 +1229,10 @@ const splitItem = (raw) => {
 		border-radius: 4px;
 	}
 
-	/* 步骤区：淡红底，与标题、熟练度、花费区分；默认折叠，点「步骤」展开 */
+	/* 步骤区：不再填色，只用一条细线与「步骤」二字做开关；默认折叠，点「步骤」展开 */
 	.skill-list .skill-parts {
-		background: #ffebee;
-		border-radius: 4px;
-		padding: 3px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
 	}
 
 	.skill-list .skill-parts > summary {
@@ -1233,16 +1240,17 @@ const splitItem = (raw) => {
 		text-align: center;
 		font-size: 12px;
 		font-weight: 600;
+		color: #4b5563;
 		user-select: none;
 	}
 
-	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
+	/* 熟练度：第二行，弱化成浅灰小字，只用细线与技能名分开 */
 	.skill-list .skill-level {
-		margin: 0 0 6px;
-		background: #e8f5e9;
-		border-radius: 4px;
-		padding: 3px;
+		margin: 0 0 4px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
 		text-align: center;
+		color: #6b7280;
 	}
 
 	.skill-list .skill-parts.is-empty {
@@ -1278,6 +1286,52 @@ const splitItem = (raw) => {
 		font-size: 15px;
 		line-height: 1.9;
 		margin-bottom: 12px;
+	}
+
+	/* 自我介绍与下方直播间、视频统一为深色模块 */
+	.card.intro {
+		background: #2b2b2b;
+		border-color: #3a3a3a;
+		color: #f5f5f5;
+	}
+
+	.card.intro h2 {
+		color: #f5f5f5;
+		border-bottom-color: #4a4a4a;
+	}
+
+	.card.intro .contact-icons,
+	.card.intro .contact-icon:not(:last-child)::after {
+		color: #f5f5f5;
+	}
+
+	.card.intro .contact-icon > a,
+	.card.intro .contact-icon > button {
+		color: #7cb8ff;
+	}
+
+	.card.intro .contact-icon > button.copied {
+		color: #34d399;
+	}
+
+	/* 深色卡上的弹层改为白底深字，避免与卡片融成一个色块 */
+	.card.intro .contact-popover {
+		background: #ffffff;
+		color: #111111;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+	}
+
+	.card.intro .contact-popover::after {
+		border-top-color: #ffffff;
+	}
+
+	.card.intro .contact-popover-label,
+	.card.intro .contact-popover-tip {
+		color: #6b7280;
+	}
+
+	.card.intro .contact-popover-note {
+		color: #4b5563;
 	}
 
 	/* 联系方式：普通正文文本 + 链接样式，悬停弹出账号 */
@@ -1609,11 +1663,11 @@ const splitItem = (raw) => {
 	}
 
 	/* 有内容的状态节按语义上色文字：收入/使用绿、花费/维护黄、欠款/清理红、存款/存放蓝
-	   空节不加 has-items；背景保留彩色语义，灰阶底色已去除 */
-	.has-items:nth-of-type(1) { background: #e8f5e9; }
-	.has-items:nth-of-type(2) { background: #fff4e0; }
-	.has-items:nth-of-type(3) { background: #fdecea; }
-	.has-items:nth-of-type(4) { background: #e8f0fe; }
+	   底色保留语义色相但整体调淡，避免抢过上方谋划的视觉重量 */
+	.has-items:nth-of-type(1) { background: #edf6ec; }
+	.has-items:nth-of-type(2) { background: #fdf5e6; }
+	.has-items:nth-of-type(3) { background: #fbeeec; }
+	.has-items:nth-of-type(4) { background: #eef3fb; }
 
 	.has-items:nth-of-type(1) > summary,
 	.has-items:nth-of-type(1) > summary > span:last-child { color: #1b5e20; }

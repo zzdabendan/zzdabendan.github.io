@@ -55,6 +55,8 @@ const rows = [...foresightColumns].reverse();
 		font-size: 12px;
 		width: 100%;
 		table-layout: fixed;
+		/* 谋划是方向：整表压一圈深色外框，成为右栏最重的一块 */
+		border: 2px solid #1f2933;
 	}
 
 	.foresight-table th,
@@ -69,16 +71,17 @@ const rows = [...foresightColumns].reverse();
 		width: 76px;
 		text-align: left;
 		font-weight: 600;
-		color: #374151;
-		background: #fafafa;
+		color: #f5f5f5;
+		background: #1f2933;
 		white-space: nowrap;
 	}
 
+	/* 表头压深：用深色表头给整张表定调，压住下方彩色模块 */
 	.foresight-table .col-stage {
 		text-align: center;
 		font-weight: 700;
-		color: #111111;
-		background: #fafafa;
+		color: #f5f5f5;
+		background: #1f2933;
 	}
 
 	/* 年份与阶段名同行显示，用弱色小字区分 */
@@ -98,9 +101,23 @@ const rows = [...foresightColumns].reverse();
 	}
 
 	/* 三行按时间远近做灰阶递进：十年最浅 → 三年渐深 → 一年最深 */
-	.foresight-table tbody tr:nth-child(1) > * { background: #fefefe; }
-	.foresight-table tbody tr:nth-child(2) > * { background: #f9f9f9; }
-	.foresight-table tbody tr:nth-child(3) > * { background: #ebebeb; border-color: #cfcfcf; }
+	.foresight-table tbody tr:nth-child(1) > * { background: #f7f7f7; }
+	.foresight-table tbody tr:nth-child(2) > * { background: #efefef; }
+	.foresight-table tbody tr:nth-child(3) > * { background: #e2e2e2; border-color: #c4c4c4; }
+
+	/* 阶段列左侧做成时间轴：从十年到一年，色条逐行加深，指向「现在」 */
+	.foresight-table tbody th {
+		border-left: 3px solid #d4d4d4;
+	}
+
+	.foresight-table tbody tr:nth-child(2) > th {
+		border-left-color: #9ca3af;
+	}
+
+	.foresight-table tbody tr:nth-child(3) > th {
+		border-left-color: #1f2933;
+		color: #111827;
+	}
 
 	.vtext {
 		color: #374151;
