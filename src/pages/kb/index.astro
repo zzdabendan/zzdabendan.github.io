@@ -222,27 +222,11 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 	}
 
 	.kb-table .kb-parts > summary {
-		list-style: none;
 		cursor: pointer;
 		text-align: center;
 		font-size: 12px;
 		font-weight: 600;
 		user-select: none;
-	}
-
-	.kb-table .kb-parts > summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.kb-table .kb-parts > summary::after {
-		content: '▸';
-		margin-left: 4px;
-		font-size: 10px;
-		color: #9ca3af;
-	}
-
-	.kb-table .kb-parts[open] > summary::after {
-		content: '▾';
 	}
 
 	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */

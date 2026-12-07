@@ -1220,27 +1220,11 @@ const splitItem = (raw) => {
 	}
 
 	.skill-list .skill-parts > summary {
-		list-style: none;
 		cursor: pointer;
 		text-align: center;
 		font-size: 12px;
 		font-weight: 600;
 		user-select: none;
-	}
-
-	.skill-list .skill-parts > summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.skill-list .skill-parts > summary::after {
-		content: '▸';
-		margin-left: 4px;
-		font-size: 10px;
-		color: #9ca3af;
-	}
-
-	.skill-list .skill-parts[open] > summary::after {
-		content: '▾';
 	}
 
 	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
