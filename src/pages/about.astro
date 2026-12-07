@@ -670,10 +670,6 @@ const splitItem = (raw) => {
 				<!-- 我的技能：独立栏目，列表语义 + 网格视觉，数据与知识库首页共用 -->
 				<section class="card" id="skills" data-skill-region>
 					<h2>我的技能</h2>
-					<div class="skill-scroll-controls" data-skill-controls role="group" aria-label="滚动技能列表">
-						<button class="skill-scroll-btn" type="button" data-skill-direction="-1" aria-label="向左滚动">←</button>
-						<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
-					</div>
 					<div class="skill-tables-row" data-skill-scroller>
 					<div class="skill-table-wrap">
 						<ul class="skill-list">
@@ -694,7 +690,7 @@ const splitItem = (raw) => {
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
-											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={tag.label === '思考能力'}>
+											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label)}>
 												<summary>步骤</summary>
 												{(parts ?? placeholderParts).map((part) => (
 													<span class="part-item">{part}</span>
@@ -724,9 +720,7 @@ const splitItem = (raw) => {
 							</tbody>
 						</table>
 					</div>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}>
-						<button class="map-open" type="button">正在准备地图…</button>
-					</div>
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
 				</section>
 			</aside>
 
@@ -775,14 +769,10 @@ const splitItem = (raw) => {
 
 	// 默认自动加载 Leaflet：进入视口时加载，手机端滚到地图附近才开始
 	document.querySelectorAll('.map-facade').forEach((box) => {
-		const trigger = box.querySelector('.map-open');
-		if (!trigger) return;
-
 		let started = false;
 		const load = () => {
 			if (started) return;
 			started = true;
-			trigger.textContent = '地图加载中…';
 
 			const css = document.createElement('link');
 			css.rel = 'stylesheet';
@@ -846,13 +836,11 @@ const splitItem = (raw) => {
 			};
 			script.onerror = () => {
 				started = false;
-				trigger.textContent = '地图加载失败，点击重试';
 			};
 			document.head.appendChild(script);
 		};
 
-		// 点击可手动触发；进入视口附近时自动加载
-		trigger.addEventListener('click', load);
+		// 进入视口附近时自动加载
 		if ('IntersectionObserver' in window) {
 			const io = new IntersectionObserver(
 				(entries) => {
@@ -867,40 +855,6 @@ const splitItem = (raw) => {
 		} else {
 			load();
 		}
-	});
-</script>
-
-<script is:inline>
-	// 技能区左右按钮：按可视宽度的 80% 滚动，并根据边界自动禁用
-	document.querySelectorAll('[data-skill-region]').forEach((region) => {
-		const scroller = region.querySelector('[data-skill-scroller]');
-		const controls = region.querySelector('[data-skill-controls]');
-		const buttons = [...region.querySelectorAll('[data-skill-direction]')];
-		if (!scroller || !controls || buttons.length === 0) return;
-
-		const update = () => {
-			const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-			controls.hidden = maxLeft <= 1;
-			buttons.forEach((button) => {
-				const direction = Number(button.dataset.skillDirection);
-				button.disabled = direction < 0 ? scroller.scrollLeft <= 1 : scroller.scrollLeft >= maxLeft - 1;
-			});
-		};
-
-		buttons.forEach((button) => {
-			button.addEventListener('click', () => {
-				const direction = Number(button.dataset.skillDirection);
-				scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'smooth' });
-			});
-		});
-		scroller.addEventListener('scroll', update, { passive: true });
-		window.addEventListener('resize', update, { passive: true });
-		if ('ResizeObserver' in window) {
-			const observer = new ResizeObserver(update);
-			observer.observe(scroller);
-			[...scroller.children].forEach((child) => observer.observe(child));
-		}
-		update();
 	});
 </script>
 
@@ -1177,25 +1131,6 @@ const splitItem = (raw) => {
 	.cols .card {
 		min-width: 0;
 	}
-
-	/* 技能滚动按钮：标题隐藏后改为正常流靠右放在表格上方，无溢出时隐藏 */
-	#skills > .skill-scroll-controls { justify-content: flex-end; }
-	.skill-scroll-controls { display: flex; gap: 4px; }
-	.skill-scroll-controls[hidden] { display: none; }
-	.skill-scroll-btn {
-		width: 24px;
-		height: 24px;
-		padding: 0;
-		border: 1px solid #d1d5db;
-		border-radius: 4px;
-		background: #fff;
-		color: #1f2933;
-		font-size: 14px;
-		line-height: 1;
-		cursor: pointer;
-	}
-	.skill-scroll-btn:hover:not(:disabled) { background: #f3f4f6; }
-	.skill-scroll-btn:disabled { opacity: 0.35; cursor: default; }
 
 	/* 我的技能：两组表格左右并排，超出中栏宽度时横向滚动 */
 	.skill-tables-row {
@@ -1853,23 +1788,6 @@ const splitItem = (raw) => {
 	/* 只压暗地图底图，地点标记与缩放控件保持原色 */
 	.map-facade .leaflet-tile-pane {
 		filter: grayscale(1) brightness(0.18);
-	}
-
-	.map-open {
-		font: inherit;
-		font-size: 15px;
-		font-weight: 600;
-		padding: 8px 14px;
-		color: #ffffff;
-		background: #111111;
-		border: 1px solid #4b5563;
-		border-radius: 4px;
-		cursor: pointer;
-	}
-
-	.map-open:hover {
-		color: #ffffff;
-		background: #1f2933;
 	}
 
 	.map-note {

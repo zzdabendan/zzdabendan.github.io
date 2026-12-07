@@ -55,10 +55,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 
 			<ArticleBody>
 				<section data-skill-region>
-					<div class="skill-scroll-controls" data-skill-controls role="group" aria-label="滚动技能列表">
-								<button class="skill-scroll-btn" type="button" data-skill-direction="-1" aria-label="向左滚动">←</button>
-								<button class="skill-scroll-btn" type="button" data-skill-direction="1" aria-label="向右滚动">→</button>
-							</div>
 							<div class="kb-links" data-skill-scroller>
 									<ul class="kb-table">
 										{skillItems.map((article) => {
@@ -80,7 +76,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													) : (
 														<div class="kb-cost is-placeholder" aria-hidden="true" />
 													)}
-													<details class:list={['kb-parts', { 'is-empty': !parts }]} open={article.data.title === '思考能力'}>
+													<details class:list={['kb-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title)}>
 														<summary>步骤</summary>
 														{(parts ?? placeholderParts).map((part) => (
 															<span class="part-item">{part}</span>
@@ -118,39 +114,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 			});
 		});
 	</script>
-<script is:inline>
-	// 技能区左右按钮：按可视宽度的 80% 滚动，并根据边界自动禁用
-	document.querySelectorAll('[data-skill-region]').forEach((region) => {
-		const scroller = region.querySelector('[data-skill-scroller]');
-		const controls = region.querySelector('[data-skill-controls]');
-		const buttons = [...region.querySelectorAll('[data-skill-direction]')];
-		if (!scroller || !controls || buttons.length === 0) return;
-
-		const update = () => {
-			const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-			controls.hidden = maxLeft <= 1;
-			buttons.forEach((button) => {
-				const direction = Number(button.dataset.skillDirection);
-				button.disabled = direction < 0 ? scroller.scrollLeft <= 1 : scroller.scrollLeft >= maxLeft - 1;
-			});
-		};
-
-		buttons.forEach((button) => {
-			button.addEventListener('click', () => {
-				const direction = Number(button.dataset.skillDirection);
-				scroller.scrollBy({ left: direction * scroller.clientWidth * 0.8, behavior: 'smooth' });
-			});
-		});
-		scroller.addEventListener('scroll', update, { passive: true });
-		window.addEventListener('resize', update, { passive: true });
-		if ('ResizeObserver' in window) {
-			const observer = new ResizeObserver(update);
-			observer.observe(scroller);
-			[...scroller.children].forEach((child) => observer.observe(child));
-		}
-		update();
-	});
-</script>
 </BaseLayout>
 
 <style is:global>
@@ -196,25 +159,6 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	/* 技能滚动按钮：无溢出时隐藏 */
-	.kb-content section[data-skill-region] { position: relative; }
-	.kb-content section[data-skill-region] > .skill-scroll-controls { position: absolute; top: 0; right: 0; }
-	.skill-scroll-controls { display: flex; gap: 4px; }
-	.skill-scroll-controls[hidden] { display: none; }
-	.skill-scroll-btn {
-		width: 24px;
-		height: 24px;
-		padding: 0;
-		border: 1px solid #d1d5db;
-		border-radius: 4px;
-		background: #fff;
-		color: #1f2933;
-		font-size: 14px;
-		line-height: 1;
-		cursor: pointer;
-	}
-	.skill-scroll-btn:hover:not(:disabled) { background: #f3f4f6; }
-	.skill-scroll-btn:disabled { opacity: 0.35; cursor: default; }
 	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
 
 	/* 技能列表：每项技能一列（等宽），名称 + 步骤 + 花费自包含，无边框，靠底色区分组 */
