@@ -1295,14 +1295,14 @@ const splitItem = (raw) => {
 
 	/* 自我介绍与下方直播间、视频统一为深色模块，但自我介绍更灰更浅，形成层次 */
 	.col-side .card.intro {
-		background: #f5f5f5;
-		border-color: #e8e8e8;
+		background: #e8e8e8;
+		border-color: #d4d4d4;
 		color: #1f2933;
 	}
 
 	.col-side .card.intro h2 {
 		color: #1f2933;
-		border-bottom-color: #d4d4d4;
+		border-bottom-color: #c4c4c4;
 	}
 
 	.col-side .card.intro .contact-icons,
@@ -1752,6 +1752,8 @@ const splitItem = (raw) => {
 		padding-bottom: 4px;
 		border-bottom: 1px solid #9ca3af;
 		cursor: pointer;
+		/* 隐藏原生折叠标志 */
+		list-style: none;
 	}
 
 	.year-block[open] > .year-title {
