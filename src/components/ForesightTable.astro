@@ -1,7 +1,7 @@
 ---
 import { foresightColumns } from '../data/foresight';
 
-// 三个阶段合并成一张表：阶段为行，指标为列；每格只有一个目标值，不分上中下
+// 以项目为单个列表：项目名作标题，各阶段目标值逐行列出，列表之间并排
 const metricKeys: string[] = [];
 for (const col of foresightColumns) {
 	for (const item of col.items) {
@@ -9,74 +9,94 @@ for (const col of foresightColumns) {
 	}
 }
 
-const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
-	col.items.find((item) => item.key === key)?.value ?? '—';
+// 阶段按十年 → 三年 → 一年排列，与之前保持一致
+const stages = [...foresightColumns].reverse();
 
-// 行按十年 → 三年 → 一年展示；指标列顺序仍由数据文件顺序决定，不受行反转影响
-const rows = [...foresightColumns].reverse();
+const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
+	col.items.find((item) => item.key === key)?.value ?? null;
 ---
 
 <div class="foresight-scroll">
-	<table class="foresight-table">
-		<thead>
-			<tr>
-				{metricKeys.map((key) => (
-					<th scope="col" class="col-stage">{key}</th>
-				))}
-			</tr>
-		</thead>
-		<tbody>
-			{rows.map((c) => (
-				<tr>
-					{metricKeys.map((key) => (
-						<td><span class="vtext">{cellValue(c, key)}</span></td>
-					))}
-				</tr>
-			))}
-		</tbody>
-	</table>
+	<ul class="foresight-projects">
+		{metricKeys.map((key) => (
+			<li class="foresight-project">
+				<h3 class="foresight-project-title">{key}</h3>
+				<ul class="foresight-project-items">
+					{stages.map((stage) => {
+						const value = cellValue(stage, key);
+						return value ? (
+							<li>
+								<span class="foresight-stage">{stage.horizon}</span>
+								<span class="foresight-value">{value}</span>
+							</li>
+						) : null;
+					})}
+				</ul>
+			</li>
+		))}
+	</ul>
 </div>
 
 <style>
-	/* 表格撑满容器全宽；窄屏时保留横向滚动兜底
-	   不加外框：只靠单元格细线分隔，避免边缘出现类似阴影的灰色描边 */
+	/* 项目并排，超出容器宽度时横向滚动 */
 	.foresight-scroll {
 		overflow-x: auto;
 		overflow-y: hidden;
-		border-radius: 8px;
 	}
 
-	/* fixed 布局：除阶段列外，指标列等宽平分剩余宽度 */
-	.foresight-table {
-		border-collapse: collapse;
+	.foresight-projects {
+		display: flex;
+		align-items: flex-start;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		/* 至少撑满容器，富余宽度由各列等比分配，保证等宽 */
+		width: max-content;
+		min-width: 100%;
 		font-size: 12px;
-		width: 100%;
-		table-layout: fixed;
-	}
-
-	.foresight-table th,
-	.foresight-table td {
-		border: 1px solid #e8e8e8;
-		padding: 5px 7px;
-		vertical-align: top;
-	}
-
-	/* 表头用浅灰底，与正文区分但不压重 */
-	.foresight-table .col-stage {
-		text-align: center;
-		font-weight: 700;
-		font-size: 14px;
-		color: #111111;
-		background: #f5f5f5;
-	}
-
-	/* 三行统一底色 */
-	.foresight-table tbody td {
-		background: #ffffff;
-	}
-
-	.vtext {
 		color: #374151;
-		line-height: 1.45;
+	}
+
+	/* 每个项目一列：等宽，过窄时保持 110px 并交给外层横向滚动 */
+	.foresight-project {
+		flex: 1 0 110px;
+		padding: 2px 10px;
+		border-left: 1px solid #ededed;
+	}
+
+	.foresight-project:first-child {
+		border-left: 0;
+		padding-left: 0;
+	}
+
+	.foresight-project-title {
+		margin: 0 0 6px;
+		font-size: 14px;
+		font-weight: 700;
+		color: #111111;
+		text-align: center;
+	}
+
+	.foresight-project-items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		text-align: center;
+	}
+
+	.foresight-project-items li {
+		padding: 3px 0;
+		line-height: 1.5;
+	}
+
+	.foresight-stage {
+		display: inline-block;
+		margin-right: 6px;
+		font-weight: 600;
+		color: #111111;
+	}
+
+	.foresight-value {
+		color: #374151;
 	}
 </style>
