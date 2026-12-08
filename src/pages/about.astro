@@ -1293,49 +1293,49 @@ const splitItem = (raw) => {
 		margin-bottom: 12px;
 	}
 
-	/* 自我介绍与下方直播间、视频统一为深色模块，但自我介绍稍浅，形成层次 */
-	.card.intro {
-		background: #3a3a3a;
-		border-color: #4a4a4a;
-		color: #f5f5f5;
+	/* 自我介绍与下方直播间、视频统一为深色模块，但自我介绍更灰更浅，形成层次 */
+	.col-side .card.intro {
+		background: #f5f5f5;
+		border-color: #e8e8e8;
+		color: #1f2933;
 	}
 
-	.card.intro h2 {
-		color: #f5f5f5;
-		border-bottom-color: #555555;
+	.col-side .card.intro h2 {
+		color: #1f2933;
+		border-bottom-color: #d4d4d4;
 	}
 
-	.card.intro .contact-icons,
-	.card.intro .contact-icon:not(:last-child)::after {
-		color: #f5f5f5;
+	.col-side .card.intro .contact-icons,
+	.col-side .card.intro .contact-icon:not(:last-child)::after {
+		color: #1f2933;
 	}
 
-	.card.intro .contact-icon > a,
-	.card.intro .contact-icon > button {
-		color: #7cb8ff;
+	.col-side .card.intro .contact-icon > a,
+	.col-side .card.intro .contact-icon > button {
+		color: #2563eb;
 	}
 
-	.card.intro .contact-icon > button.copied {
-		color: #34d399;
+	.col-side .card.intro .contact-icon > button.copied {
+		color: #15803d;
 	}
 
-	/* 深色卡上的弹层改为白底深字，避免与卡片融成一个色块 */
-	.card.intro .contact-popover {
+	/* 浅灰卡上的弹层改为白底深字 */
+	.col-side .card.intro .contact-popover {
 		background: #ffffff;
-		color: #111111;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+		color: #1f2933;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	}
 
-	.card.intro .contact-popover::after {
+	.col-side .card.intro .contact-popover::after {
 		border-top-color: #ffffff;
 	}
 
-	.card.intro .contact-popover-label,
-	.card.intro .contact-popover-tip {
+	.col-side .card.intro .contact-popover-label,
+	.col-side .card.intro .contact-popover-tip {
 		color: #6b7280;
 	}
 
-	.card.intro .contact-popover-note {
+	.col-side .card.intro .contact-popover-note {
 		color: #4b5563;
 	}
 
