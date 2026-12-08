@@ -7,8 +7,8 @@ import ForesightTable from '../components/ForesightTable.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
 
-// 中栏「我的感悟」直接取最新一篇，无需手动同步
-const latestReflection = reflections[0];
+// 中栏「我的感悟」取最新两篇，依次展示
+const latestReflections = reflections.slice(0, 2);
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
 
@@ -548,20 +548,24 @@ const splitItem = (raw) => {
 			<aside class="col-note">
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					<p class="note-meta">{latestReflection.date} · {latestReflection.day} · {latestReflection.city} · {latestReflection.weather}</p>
-					<ul class="note-records">
-						{latestReflection.records.map((r) => (
-							<li>
-								<span class="note-rec-key">{r.category}</span>
-								<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-							</li>
-						))}
-						{latestReflection.insight && (
-							<li class="note-insight">
-								<span class="note-rec-val">{latestReflection.insight}</span>
-							</li>
-						)}
-					</ul>
+					{latestReflections.map((ref, idx) => (
+						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+							<p class="note-meta">{ref.date} · {ref.day} · {ref.city} · {ref.weather}</p>
+							<ul class="note-records">
+								{ref.records.map((r) => (
+									<li>
+										<span class="note-rec-key">{r.category}</span>
+										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+									</li>
+								))}
+								{ref.insight && (
+									<li class="note-insight">
+										<span class="note-rec-val">{ref.insight}</span>
+									</li>
+								)}
+							</ul>
+						</div>
+					))}
 				</section>
 
 				<!-- 我的经历：紧接感悟，判断之后即是实际做过的事 -->
@@ -677,10 +681,20 @@ const splitItem = (raw) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
 									const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
+									const level = skillLevels[tag.label] ?? (cost?.amount !== undefined ? '精通' : '胜任');
+									// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
+									const barHeight =
+										level === '专家' ? '100%' :
+										level === '精通' ? '80%' :
+										level === '胜任' ? '60%' :
+										level === '高级新手' ? '40%' : '20%';
 									return (
-										<li class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label) }]}>
+										<li
+											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label) }]}
+											style={`--bar-height: ${barHeight}`}
+										>
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
-											<div class="skill-level">{skillLevels[tag.label] ?? (cost?.amount !== undefined ? '精通' : '胜任')}</div>
+											<div class="skill-level">{level}</div>
 											{cost ? (
 												<div class="skill-cost">
 													<span class="part-item">{cost.period}</span>
@@ -1004,6 +1018,13 @@ const splitItem = (raw) => {
 		color: #111111;
 	}
 
+	/* 两篇感悟之间加一条淡分割线 */
+	.note-entry + .note-entry {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid #e8e8e8;
+	}
+
 	/* 感悟栏里的今日记录：一张两列表，固定记录 + 感悟行，与感悟页同一套结构 */
 	.note-records {
 		list-style: none;
@@ -1049,6 +1070,7 @@ const splitItem = (raw) => {
 		padding: 5px 8px 5px 9px;
 		font-size: 13px;
 		line-height: 1.8;
+		white-space: pre-line;
 		display: -webkit-box;
 		-webkit-line-clamp: 6;
 		-webkit-box-orient: vertical;
@@ -1186,11 +1208,33 @@ const splitItem = (raw) => {
 
 	/* 技能列：不再做卡片，只靠左侧一条竖线分隔；subgrid 让列内四行仍与整行轨道对齐 */
 	.skill-item {
+		position: relative;
+		overflow: hidden;
 		display: grid;
 		grid-template-rows: subgrid;
 		grid-row: 1 / -1;
 		padding: 2px 8px;
 		border-left: 1px solid #ededed;
+	}
+
+	/* 熟练度「柱状图」：从底部升起的色块，高度由 --bar-height 控制 */
+	.skill-item::before {
+		content: '';
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		bottom: 2px;
+		height: var(--bar-height, 20%);
+		background: rgba(56, 189, 248, 0.22);
+		border-radius: 4px;
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	/* 内容浮在柱状图之上 */
+	.skill-item > * {
+		position: relative;
+		z-index: 1;
 	}
 
 	.skill-list .skill-item:first-child {
