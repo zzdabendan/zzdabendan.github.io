@@ -1254,7 +1254,11 @@ const splitItem = (raw) => {
 	/* 突出技能的名字加一层浅灰底，作为卡内的小标题条 */
 	.skill-list .skill-item.is-core .skill-name {
 		font-weight: 700;
-		background: #e0e0e0;
+	}
+
+	/* 核心技能的柱状图用更深的水蓝色 */
+	.skill-list .skill-item.is-core::before {
+		background: rgba(56, 189, 248, 0.42);
 	}
 
 	/* 花费区：期间、金额、明细逐行居中显示；不再填色，只用一条细线与上方分开 */
@@ -1635,6 +1639,7 @@ const splitItem = (raw) => {
 		/* 上下留白、左右为 0：状态带顶到卡片边缘，避免大套小的双层边距 */
 		padding: 4px 0;
 		background: #fff;
+		border: 1px solid #e5e7eb;
 		border-radius: 4px;
 		color: #374151;
 	}
