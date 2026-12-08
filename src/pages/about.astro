@@ -693,7 +693,7 @@ const splitItem = (raw) => {
 											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label) }]}
 											style={`--bar-height: ${barHeight}`}
 										>
-											<a class="skill-tag skill-tag-link skill-name" href={tag.href}>{tag.label}</a>
+											<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
 											<div class="skill-level">{level}</div>
 											{cost ? (
 												<div class="skill-cost">
@@ -741,7 +741,56 @@ const splitItem = (raw) => {
 		</div>
 	</article>
 
+	<!-- 技能文章浮窗：点击技能名时拉取知识库文章在此展示，不离开当前页 -->
+	<dialog class="skill-dialog" id="skill-dialog" aria-labelledby="skill-dialog-title">
+		<button type="button" class="skill-dialog-close" data-skill-dialog-close aria-label="关闭">×</button>
+		<h2 class="skill-dialog-title" id="skill-dialog-title"></h2>
+		<div class="skill-dialog-body" data-skill-dialog-body></div>
+	</dialog>
+
 	<p class="back-link"><a href="/">← 返回首页</a></p>
+
+<script>
+	// 技能文章浮窗：拦截技能链接点击，fetch 文章页并提取正文填入 <dialog>
+	// 无 JS 或拉取失败时退回正常跳转文章页
+	const dialog = document.getElementById('skill-dialog');
+	if (dialog instanceof HTMLDialogElement) {
+		const titleEl = dialog.querySelector('.skill-dialog-title');
+		const bodyEl = dialog.querySelector('[data-skill-dialog-body]');
+
+		dialog.querySelector('[data-skill-dialog-close]')?.addEventListener('click', () => dialog.close());
+
+		// 点击遮罩（弹窗矩形之外的区域）关闭；Esc 由原生 <dialog> 支持
+		dialog.addEventListener('click', (e) => {
+			const r = dialog.getBoundingClientRect();
+			const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+			if (!inside) dialog.close();
+		});
+
+		document.querySelectorAll('a[data-skill-link]').forEach((link) => {
+			link.addEventListener('click', async (e) => {
+				e.preventDefault();
+				const href = link.getAttribute('href');
+				if (!href) return;
+				if (titleEl) titleEl.textContent = link.textContent ?? '';
+				if (bodyEl) bodyEl.innerHTML = '<p>加载中…</p>';
+				dialog.showModal();
+				try {
+					const res = await fetch(href);
+					if (!res.ok) throw new Error(String(res.status));
+					const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+					const h1 = doc.querySelector('.article-h1');
+					const article = doc.querySelector('[data-pagefind-body]');
+					if (!article) throw new Error('no article');
+					if (titleEl && h1?.textContent) titleEl.textContent = h1.textContent;
+					if (bodyEl) bodyEl.innerHTML = article.innerHTML;
+				} catch {
+					window.location.href = href;
+				}
+			});
+		});
+	}
+</script>
 </BaseLayout>
 
 <script is:inline>
@@ -1954,5 +2003,86 @@ const splitItem = (raw) => {
 			aspect-ratio: 16 / 9;
 			max-height: 236px;
 		}
+	}
+
+	/* 技能文章浮窗：原生 <dialog>，模态居中，内容超出时内部滚动 */
+	.skill-dialog {
+		width: min(720px, 92vw);
+		max-height: 84vh;
+		padding: 22px 26px;
+		border: 1px solid #e5e7eb;
+		border-radius: 10px;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+	}
+
+	.skill-dialog::backdrop {
+		background: rgba(17, 17, 17, 0.45);
+	}
+
+	.skill-dialog-close {
+		position: absolute;
+		top: 8px;
+		right: 12px;
+		border: 0;
+		background: none;
+		font-size: 24px;
+		line-height: 1;
+		color: #6b7280;
+		cursor: pointer;
+		padding: 4px;
+	}
+
+	.skill-dialog-close:hover {
+		color: #111111;
+	}
+
+	.skill-dialog-title {
+		margin: 0 0 12px;
+		padding-right: 32px;
+		font-size: 20px;
+		color: #111111;
+	}
+
+	/* 浮窗正文的基础排版（文章页样式不在这个页面，需自备） */
+	.skill-dialog-body {
+		font-size: 14px;
+		line-height: 1.8;
+		color: #1f2933;
+	}
+
+	.skill-dialog-body h2 {
+		font-size: 17px;
+		margin: 16px 0 8px;
+	}
+
+	.skill-dialog-body h3 {
+		font-size: 15px;
+		margin: 12px 0 6px;
+	}
+
+	.skill-dialog-body p {
+		margin: 8px 0;
+	}
+
+	.skill-dialog-body ul,
+	.skill-dialog-body ol {
+		margin: 8px 0;
+		padding-left: 20px;
+	}
+
+	.skill-dialog-body img {
+		max-width: 100%;
+	}
+
+	.skill-dialog-body table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: 13px;
+	}
+
+	.skill-dialog-body th,
+	.skill-dialog-body td {
+		border: 1px solid #e5e7eb;
+		padding: 4px 8px;
 	}
 </style>
