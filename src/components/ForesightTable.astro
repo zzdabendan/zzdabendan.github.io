@@ -20,7 +20,6 @@ const rows = [...foresightColumns].reverse();
 	<table class="foresight-table">
 		<thead>
 			<tr>
-				<th scope="col" class="col-name">阶段</th>
 				{metricKeys.map((key) => (
 					<th scope="col" class="col-stage">{key}</th>
 				))}
@@ -29,9 +28,6 @@ const rows = [...foresightColumns].reverse();
 		<tbody>
 			{rows.map((c) => (
 				<tr>
-					<th scope="row">
-						{c.horizon}<span class="foresight-year">{c.year}</span>
-					</th>
 					{metricKeys.map((key) => (
 						<td><span class="vtext">{cellValue(c, key)}</span></td>
 					))}
@@ -65,16 +61,6 @@ const rows = [...foresightColumns].reverse();
 		vertical-align: top;
 	}
 
-	/* 阶段列：阶段名 + 年份在同一行显示，如「十年2036」 */
-	.foresight-table .col-name {
-		width: 76px;
-		text-align: left;
-		font-weight: 600;
-		color: #111111;
-		background: #f5f5f5;
-		white-space: nowrap;
-	}
-
 	/* 表头用浅灰底，与正文区分但不压重 */
 	.foresight-table .col-stage {
 		text-align: center;
@@ -84,24 +70,7 @@ const rows = [...foresightColumns].reverse();
 		background: #f5f5f5;
 	}
 
-	/* 年份与阶段名同行显示，用弱色小字区分 */
-	.foresight-year {
-		display: inline;
-		margin-left: 2px;
-		font-weight: 400;
-		color: #6b7280;
-		font-size: 11px;
-	}
-
-	.foresight-table tbody th {
-		text-align: left;
-		font-weight: 600;
-		color: #374151;
-		white-space: nowrap;
-	}
-
-	/* 三行统一底色：不做灰阶递进，也不加左侧时间轴色条，保持一张普通表 */
-	.foresight-table tbody th,
+	/* 三行统一底色 */
 	.foresight-table tbody td {
 		background: #ffffff;
 	}
