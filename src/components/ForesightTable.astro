@@ -62,7 +62,17 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		flex: 1 0 110px;
 		padding: 2px 10px;
 		border-left: 1px solid #ededed;
+		/* 顶部色条：各项目不同颜色，并排组成彩色带 */
+		border-top: 4px solid var(--project-color, #d4d4d4);
+		padding-top: 6px;
 	}
+
+	.foresight-project:nth-child(1) { --project-color: #34d399; }
+	.foresight-project:nth-child(2) { --project-color: #60a5fa; }
+	.foresight-project:nth-child(3) { --project-color: #fbbf24; }
+	.foresight-project:nth-child(4) { --project-color: #a78bfa; }
+	.foresight-project:nth-child(5) { --project-color: #22d3ee; }
+	.foresight-project:nth-child(6) { --project-color: #f87171; }
 
 	.foresight-project:first-child {
 		border-left: 0;
