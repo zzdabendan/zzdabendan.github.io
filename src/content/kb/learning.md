@@ -3,6 +3,12 @@ title: 学习成长
 category: 个人
 summary: 工作之外的自我学习计划，包含已购买书籍清单。
 order: 8
+video:
+  - BV1Tz7a6mEyD
+  - BV1WRo9BeErN
+videoTitles:
+  - 【28小时合集】一口气看完渤海小吏的西游原著精讲
+  - 【天规地道】正职与副手的进、退、荣、枯有哪些阶段和铁律？
 ---
 
 ## 购买的书

@@ -10,8 +10,10 @@ const kb = defineCollection({
 		summary: z.string(),
 		// 分组内的排序号，越小越靠前
 		order: z.number(),
-		// 可选：B 站视频 BV 号，填写后文章顶部显示视频板块
-		video: z.string().optional(),
+		// 可选：B 站视频 BV 号（单个字符串或数组），填写后文章顶部显示视频板块
+		video: z.union([z.string(), z.array(z.string())]).optional(),
+		// 可选：与 video 数组一一对应的视频标题，缺省时用文章标题
+		videoTitles: z.array(z.string()).optional(),
 		// 可选：视频自定义封面
 		cover: z.string().optional(),
 		// 可选：文章音频地址（放在 public/audio/），填写后文章顶部显示音频播放器
