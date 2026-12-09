@@ -9,6 +9,14 @@ for (const col of foresightColumns) {
 	}
 }
 
+// 项目按重要程度排序：体重 → 日常 → 职业 → 兼职 → 存款 → 买车，未列出的排在最后
+const projectOrder = ['体重', '日常', '职业', '兼职', '存款', '买车'];
+metricKeys.sort((a, b) => {
+	const ai = projectOrder.indexOf(a);
+	const bi = projectOrder.indexOf(b);
+	return (ai === -1 ? projectOrder.length : ai) - (bi === -1 ? projectOrder.length : bi);
+});
+
 // 阶段按十年 → 三年 → 一年排列，与之前保持一致
 const stages = [...foresightColumns].reverse();
 
@@ -67,12 +75,13 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		padding-top: 6px;
 	}
 
-	.foresight-project:nth-child(1) { --project-color: #34d399; }
-	.foresight-project:nth-child(2) { --project-color: #60a5fa; }
+	/* 顶部色条：按项目重要程度从红到紫走彩虹顺序 */
+	.foresight-project:nth-child(1) { --project-color: #f87171; }
+	.foresight-project:nth-child(2) { --project-color: #fb923c; }
 	.foresight-project:nth-child(3) { --project-color: #fbbf24; }
-	.foresight-project:nth-child(4) { --project-color: #a78bfa; }
+	.foresight-project:nth-child(4) { --project-color: #34d399; }
 	.foresight-project:nth-child(5) { --project-color: #22d3ee; }
-	.foresight-project:nth-child(6) { --project-color: #f87171; }
+	.foresight-project:nth-child(6) { --project-color: #a78bfa; }
 
 	.foresight-project:first-child {
 		border-left: 0;
