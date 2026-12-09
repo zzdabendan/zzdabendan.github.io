@@ -61,12 +61,23 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 											const parts = skillParts[article.data.title];
 											const cost = skillCosts[article.data.title];
 										const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
+											const level = skillLevels[article.data.title] ?? (cost?.amount !== undefined ? '精通' : '胜任');
+											// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
+											const barHeight =
+												level === '专家' ? '100%' :
+												level === '精通' ? '80%' :
+												level === '胜任' ? '60%' :
+												level === '高级新手' ? '40%' : '20%';
 											return (
-												<li class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title) }]} data-tags={JSON.stringify(article.data.tags ?? [])}>
+												<li
+													class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title) }]}
+													style={`--bar-height: ${barHeight}`}
+													data-tags={JSON.stringify(article.data.tags ?? [])}
+												>
 													<a href={`/kb/${article.id}/`} class="kb-link">
 														{article.data.title}
 													</a>
-													<div class="kb-level">{skillLevels[article.data.title] ?? (cost?.amount !== undefined ? '精通' : '胜任')}</div>
+													<div class="kb-level">{level}</div>
 													{cost ? (
 														<div class="kb-cost">
 															<span class="part-item">{cost.period}</span>
@@ -159,60 +170,84 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 6px 8px 14px; }
 
-	/* 技能列表：每项技能一列（等宽），名称 + 步骤 + 花费自包含，无边框，靠底色区分组 */
+	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
 	.kb-table {
-		/* 四行多列矩阵：技能名、熟练度、花费、步骤；列随技能数量增加 */
 		display: grid;
 		grid-auto-flow: column;
 		grid-template-rows: repeat(4, auto);
 		align-content: start;
 		grid-auto-columns: max-content;
-		column-gap: 7px;
+		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
+		column-gap: 0;
 		list-style: none;
 		padding: 0;
-		width: 100%;
 		margin: 8px 0 24px;
+		/* 宽度由内容决定，超出时交给外层横向滚动 */
+		width: max-content;
 		font-size: 13px;
-		line-height: 1.6;
-		/* 柔和灰阶：浅灰底、正文深灰 */
-		background: #fafafa;
+		line-height: 1.5;
 		color: #1f2933;
-		/* 为卡片底部阴影留出空间，避免被 overflow 裁掉 */
-		padding: 4px 6px 14px;
 	}
 
-	/* 每列一张白色圆角卡片，与灰底分组形成区分；subgrid 让卡内四行仍与整行轨道对齐 */
+	/* 技能列：不做卡片，只靠左侧一条竖线分隔；subgrid 让列内四行仍与整行轨道对齐 */
 	.kb-table .kb-skill {
+		position: relative;
+		overflow: hidden;
 		display: grid;
 		grid-template-rows: subgrid;
 		grid-row: 1 / -1;
-		background: #fff;
-		border: 1px solid #eceff1;
-		border-radius: 8px;
-		padding: 3px;
+		padding: 2px 8px;
+		border-left: 1px solid #ededed;
 	}
 
-	/* 核心技能（步骤默认展开）：加深边框 + 左侧色条，与折叠卡区分 */
-	.kb-table .kb-skill.is-core {
-		border-color: #cfd4d9;
-		border-left: 3px solid #1f2933;
-		box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.10);
-	}
-
-	/* 花费区：淡黄底（同物资卡配色），期间、金额、明细逐行正文显示 */
-	.kb-table .kb-cost {
-		margin: 0 0 6px;
-		padding: 3px;
-		background: #fff4e0;
+	/* 熟练度「柱状图」：从底部升起的蓝色色块，高度由 --bar-height 控制 */
+	.kb-table .kb-skill::before {
+		content: '';
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		bottom: 2px;
+		height: var(--bar-height, 20%);
+		background: rgba(56, 189, 248, 0.22);
 		border-radius: 4px;
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	/* 内容浮在柱状图之上 */
+	.kb-table .kb-skill > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	.kb-table .kb-skill:first-child {
+		border-left: 0;
+		padding-left: 2px;
+	}
+
+	/* 核心技能：仅靠加粗标题与更深的蓝色柱区分 */
+	.kb-table .kb-skill.is-core .kb-link {
+		font-weight: 700;
+	}
+
+	.kb-table .kb-skill.is-core::before {
+		background: rgba(20, 151, 215, 0.64);
+	}
+
+	/* 花费区：期间、金额逐行居中显示；只用一条细线与上方分开 */
+	.kb-table .kb-cost {
+		margin: 0 0 4px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
+		text-align: center;
 	}
 	.kb-table .kb-cost.is-placeholder {
 		visibility: hidden;
 	}
 
-	/* 技能名：14px 加粗居中，不再带底色 */
+	/* 技能名独占一行：14px 加粗居中，不带底色 */
 	.kb-table .kb-link {
 		display: block;
 		font-size: 14px;
@@ -223,11 +258,10 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-radius: 4px;
 	}
 
-	/* 步骤区：淡红底，与标题、熟练度、花费区分；默认折叠，点「步骤」展开 */
+	/* 步骤区：只用一条细线与「步骤」二字做开关；默认折叠，点「步骤」展开 */
 	.kb-table .kb-parts {
-		background: #ffebee;
-		border-radius: 4px;
-		padding: 3px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
 	}
 
 	.kb-table .kb-parts > summary {
@@ -235,19 +269,18 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		text-align: center;
 		font-size: 12px;
 		font-weight: 600;
+		color: #4b5563;
 		user-select: none;
 	}
 
-	/* 熟练度：第二行，有金额花费显示精通，其余胜任；淡绿底 */
+	/* 熟练度：第二行，弱化成浅灰小字，只用细线与技能名分开 */
 	.kb-table .kb-level {
-		margin: 0 0 6px;
-		background: #e8f5e9;
-		border-radius: 4px;
-		padding: 3px;
+		margin: 0 0 4px;
+		padding: 3px 0 0;
+		border-top: 1px solid #f0f0f0;
 		text-align: center;
+		color: #6b7280;
 	}
-
-	/* 花费区：期间、金额、明细逐行显示，与步骤同为正文样式，无标题 */
 
 	.kb-table .kb-parts.is-empty {
 		color: #9ca3af;
@@ -267,19 +300,15 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		white-space: nowrap;
 	}
 
-	/* 花费区不再使用小字副行 */
-
-	/* 分组底色已去除：白底黑字的简洁样式 */
-
-	/* 分组导航：纯文字链接，任何状态都不显示下划线 */
+	/* 技能名链接：深灰正文色，悬浮下划线，与关于页一致 */
 	.kb-links .kb-link {
 		color: #1f2933;
 		text-decoration: none;
 	}
 
 	.kb-links .kb-link:hover {
-		color: #1d4ed8;
-		text-decoration: none;
+		color: #1f2933;
+		text-decoration: underline;
 	}
 
 	/* 标签栏 */
