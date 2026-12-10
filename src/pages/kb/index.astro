@@ -70,7 +70,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 												level === '高级新手' ? '40%' : '20%';
 											return (
 												<li
-													class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title) }]}
+													class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(article.data.title) }]}
 													style={`--bar-height: ${barHeight}`}
 													data-tags={JSON.stringify(article.data.tags ?? [])}
 												>

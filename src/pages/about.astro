@@ -691,7 +691,7 @@ const splitItem = (raw) => {
 										level === '高级新手' ? '40%' : '20%';
 									return (
 										<li
-											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label) }]}
+											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(tag.label) }]}
 											style={`--bar-height: ${barHeight}`}
 										>
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
