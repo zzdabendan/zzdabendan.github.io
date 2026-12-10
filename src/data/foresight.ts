@@ -7,19 +7,20 @@ export type ForesightItem = {
 	value: string;
 };
 
-// 项目元信息：难度（低/中/高）与消耗资源简述，不随阶段变化，渲染在项目标题下方
+// 项目元信息：问句标题、难度（低/中/高）与消耗资源简述，不随阶段变化，渲染在项目标题处及下方
 export type ForesightProjectMeta = {
+	title: string;
 	difficulty: '低' | '中' | '高';
 	resource: string;
 };
 
 export const foresightProjectMeta: Record<string, ForesightProjectMeta> = {
-	体重: { difficulty: '中', resource: '时间、毅力' },
-	日常: { difficulty: '低', resource: '时间、自律' },
-	职业: { difficulty: '高', resource: '学习、时间、机会' },
-	兼职: { difficulty: '中', resource: '时间、体力' },
-	存款: { difficulty: '中', resource: '金钱' },
-	买车: { difficulty: '高', resource: '金钱、时间' },
+	体重: { title: '我要控制好体重', difficulty: '中', resource: '时间、毅力' },
+	日常: { title: '我要运行好日常', difficulty: '低', resource: '时间、自律' },
+	职业: { title: '我要发展好职业', difficulty: '高', resource: '学习、时间、机会' },
+	兼职: { title: '我要坚持兼职增收', difficulty: '中', resource: '时间、体力' },
+	存款: { title: '我要按计划存钱', difficulty: '中', resource: '金钱' },
+	买车: { title: '我要攒钱买车', difficulty: '高', resource: '金钱、时间' },
 };
 
 export type ForesightColumn = {

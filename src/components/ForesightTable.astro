@@ -30,10 +30,10 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 			const meta = foresightProjectMeta[key];
 			return (
 				<li class="foresight-project">
-					<h3 class="foresight-project-title">{key}</h3>
+					<h3 class="foresight-project-title">{meta?.title ?? key}</h3>
 					{meta && (
 						<p class="foresight-project-meta">
-							<span class:list={['foresight-difficulty', `is-${meta.difficulty}`]}>难度 {meta.difficulty}</span>
+							<span class="foresight-difficulty">难度 {meta.difficulty}</span>
 							<span class="foresight-resource">{meta.resource}</span>
 						</p>
 					)}
@@ -103,30 +103,27 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		font-weight: 700;
 		color: #111111;
 		text-align: center;
+		line-height: 1.5;
+		/* 问句标题字数不一，预留两行高度让各列内容尽量对齐 */
+		min-height: 3em;
 	}
 
-	/* 难度与消耗：标题下方一行，小号灰字，居中 */
+	/* 难度与消耗：标题下方一行，字号颜色与正文目标值保持一致 */
 	.foresight-project-meta {
 		margin: -2px 0 6px;
-		font-size: 10px;
-		line-height: 1.6;
+		font-size: 12px;
+		line-height: 1.5;
 		text-align: center;
-		color: #9ca3af;
+		color: #374151;
 	}
 
 	.foresight-difficulty {
 		display: inline-block;
 		margin-right: 4px;
-		font-weight: 500;
 	}
 
-	/* 难度配色：低饱和柔和色，仅文字着色，无底色 */
-	.foresight-difficulty.is-低 { color: #6b9e78; }
-	.foresight-difficulty.is-中 { color: #b3945a; }
-	.foresight-difficulty.is-高 { color: #b3706f; }
-
 	.foresight-resource {
-		color: #9ca3af;
+		color: #374151;
 	}
 
 	.foresight-project-items {

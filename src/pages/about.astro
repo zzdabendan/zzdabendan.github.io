@@ -354,7 +354,7 @@ const timeline = [
 
 // 财务明细（金额单位：元）
 const debtRows = [
-	{ label: '花呗', value: 999 },
+	{ label: '花呗', value: 1131 },
 	{ label: '白条', value: 0 },
 ];
 const incomeRows = [
@@ -365,7 +365,7 @@ const depositRows = [
 	{ label: '工商银行', value: 0 },
 	{ label: '建设银行', value: 401 },
 	{ label: '招商银行', value: 0 },
-	{ label: '江西银行', value: 565 },
+	{ label: '江西银行', value: 349 },
 	{ label: '农商银行', value: 0 },
 	{ label: '支付宝', value: 0 },
 	{ label: '微信', value: 0 },
@@ -1888,6 +1888,11 @@ const splitItem = (raw) => {
 	}
 
 	/* ===== 我的经历 ===== */
+	/* 卡片底色与网页淡灰底色一致，融入页面背景 */
+	.card.main-timeline {
+		background: #f4f4f4;
+	}
+
 	/* 年份标题：阶段作为补充文本跟在年份后，不再单独成行 */
 	.year-block {
 		margin-bottom: 16px;
@@ -1903,7 +1908,6 @@ const splitItem = (raw) => {
 		color: #333333;
 		margin: 0;
 		padding-bottom: 4px;
-		border-bottom: 1px solid #9ca3af;
 		cursor: pointer;
 		/* 隐藏原生折叠标志 */
 		list-style: none;
