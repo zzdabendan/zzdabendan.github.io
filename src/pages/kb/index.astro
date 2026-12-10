@@ -87,7 +87,7 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 													) : (
 														<div class="kb-cost is-placeholder" aria-hidden="true" />
 													)}
-													<details class:list={['kb-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(article.data.title)}>
+													<details class:list={['kb-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(article.data.title)}>
 														<summary>步骤</summary>
 														{(parts ?? placeholderParts).map((part) => (
 															<span class="part-item">{part}</span>

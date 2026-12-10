@@ -705,7 +705,7 @@ const splitItem = (raw) => {
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
-											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念'].includes(tag.label)}>
+											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(tag.label)}>
 												<summary>步骤</summary>
 												{(parts ?? placeholderParts).map((part) => (
 													<span class="part-item">{part}</span>
