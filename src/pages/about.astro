@@ -352,6 +352,23 @@ const timeline = [
 	},
 ];
 
+// 2028–2051 年暂无记录，按月占位，便于后续逐月补充
+const futureYears = Array.from({ length: 2051 - 2028 + 1 }, (_, i) => 2051 - i);
+const workStage = timeline.find((group) => group.stage === '工作阶段');
+workStage?.years.unshift(
+	...futureYears.map((year) => ({
+		year: `${year}年`,
+		months: Array.from({ length: 12 }, (_, i) => ({ month: `${String(12 - i).padStart(2, '0')}月`, events: '' })),
+	})),
+);
+
+// 全时间线中最新一条有记录的年份：只有晚于它的空年份才合并成占位行
+const latestRecordedYear = Math.max(
+	...timeline.flatMap((group) =>
+		group.years.filter((y) => y.months.some((m) => m.events)).map((y) => Number.parseInt(y.year)),
+	),
+);
+
 // 财务明细（金额单位：元）
 const debtRows = [
 	{ label: '花呗', value: 1131 },
@@ -573,25 +590,59 @@ const splitItem = (raw) => {
 				<section class="card main-timeline" id="timeline">
 					<h2>我的经历</h2>
 					{
-						timeline.flatMap((group) =>
-							group.years.map((y) => (
-								<details class="year-block">
-									<summary class="year-title">
-										{y.year}
-										<span class="year-stage">{group.stage}</span>
-										<span class="year-count">{y.months.filter((m) => m.events).length}</span>
-									</summary>
-									<ul class="month-list">
-										{y.months.map((m) => (
-											<li>
-												{m.month && <span class="month-label">{m.month}</span>}
-												{m.events && <span class="month-events">{m.events}</span>}
-											</li>
-										))}
-									</ul>
-								</details>
-							))
-						)
+						timeline.flatMap((group) => {
+							// 只有晚于全部已有记录的空年份才合并成占位行；更早的空年份按普通年份块显示
+							const isFutureEmpty = (y: (typeof group.years)[number]) =>
+								!y.months.some((m) => m.events) && Number.parseInt(y.year) > latestRecordedYear;
+							const empty = group.years.filter(isFutureEmpty);
+							const rest = group.years.filter((y) => !isFutureEmpty(y));
+							const emptyYears = empty.map((y) => Number.parseInt(y.year));
+							const emptyMin = empty.length ? Math.min(...emptyYears) : 0;
+							const emptyMax = empty.length ? Math.max(...emptyYears) : 0;
+							return [
+								// 没有记录的年份合并成一行，展开后才逐月列出，默认不占高度
+								empty.length > 0 && (
+									<details class="year-block year-empty">
+										<summary class="year-title">
+											<span class="year-range">
+												<span>{emptyMin}年</span>
+												<span class="year-range-line" aria-hidden="true" />
+												<span>{emptyMax}年</span>
+											</span>
+											<span class="year-stage">{group.stage}</span>
+											<span class="year-count">暂无记录</span>
+										</summary>
+										<div class="year-empty-body">
+											{empty.map((y) => (
+												<div class="year-empty-row">
+													<span class="year-empty-year">{y.year}</span>
+													<span class="year-empty-months">{y.months.map((m) => m.month).join('、')}</span>
+												</div>
+											))}
+										</div>
+									</details>
+								),
+								...rest.map((y) => (
+									<details class="year-block">
+										<summary class="year-title">
+											{y.year}
+											<span class="year-stage">{group.stage}</span>
+											{y.months.some((m) => m.events) && (
+												<span class="year-count">{y.months.filter((m) => m.events).length}</span>
+											)}
+										</summary>
+										<ul class="month-list">
+											{y.months.map((m) => (
+												<li>
+													{m.month && <span class="month-label">{m.month}</span>}
+													{m.events && <span class="month-events">{m.events}</span>}
+												</li>
+											))}
+										</ul>
+									</details>
+								)),
+							];
+						})
 					}
 				</section>
 
@@ -1900,6 +1951,45 @@ const splitItem = (raw) => {
 
 	.year-block:not([open]) {
 		margin-bottom: 8px;
+	}
+
+	/* 空年份合并行：展开后每年一行，年份 + 月份清单 */
+	.year-range {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		line-height: 1.25;
+		vertical-align: middle;
+		margin-right: 4px;
+	}
+
+	/* 起止年份之间的竖线，表示一段没有记录的时间跨度 */
+	.year-range-line {
+		width: 1px;
+		height: 140px;
+		margin: 3px 0;
+		background: #9ca3af;
+	}
+
+	.year-empty-body {
+		padding-top: 4px;
+	}
+
+	.year-empty-row {
+		display: flex;
+		gap: 8px;
+		font-size: 12px;
+		line-height: 1.8;
+		color: #6b7280;
+	}
+
+	.year-empty-year {
+		flex: 0 0 52px;
+		color: #374151;
+	}
+
+	.year-empty-months {
+		flex: 1;
 	}
 
 	.year-title {

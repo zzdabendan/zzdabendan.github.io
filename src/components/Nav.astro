@@ -55,11 +55,10 @@ const isActive = (href: string) =>
 		z-index: 100;
 	}
 
-	/* 页头容器：两行（信息与导航 / 全宽能量线），纵向留白收紧 */
+	/* 页头容器：两行（信息与导航 / 全宽能量线），左右留白与关于页一致 */
 	.nav-inner {
-		max-width: 1320px;
-		margin: 0 auto;
-		padding: 6px 20px 4px;
+		max-width: none;
+		padding: 6px clamp(20px, 3vw, 60px) 4px;
 		display: flex;
 		flex-direction: column;
 		gap: 3px;
@@ -181,6 +180,10 @@ const isActive = (href: string) =>
 
 	/* 移动端与平板：折叠为汉堡菜单，点击 ≡ 展开（900px 以下内容已单栏，避免导航挤破宽度） */
 	@media (max-width: 900px) {
+		.nav-inner {
+			padding: 6px 16px 4px;
+		}
+
 		.nav-top {
 			column-gap: 8px;
 		}
