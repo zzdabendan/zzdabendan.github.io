@@ -527,6 +527,11 @@ const splitItem = (raw) => {
 
 			<!-- 左栏：自我介绍 + 我的经历 -->
 			<div class="col-side">
+				<!-- 直播间从自我介绍拆出，单独成卡，排在自我介绍上方 -->
+				<section class="card live-card" id="live">
+					<LiveBili roomId="21648980" title="我的直播间" />
+				</section>
+
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员，负责客服技术维护与客户服务。毕业于江西信息应用职业技术学院计算机网络技术专业，学过组网技术、Linux 系统、无线技术、Windows 系统、综合布线等课程。</p>
@@ -548,11 +553,6 @@ const splitItem = (raw) => {
 							</span>
 						))}
 					</p>
-				</section>
-
-				<!-- 直播间从自我介绍拆出，单独成卡 -->
-				<section class="card live-card" id="live">
-					<LiveBili roomId="21648980" title="我的直播间" />
 				</section>
 
 				<!-- 视频占位：可嵌入 B 站视频；替换 bvid 即可切换 -->
@@ -1109,20 +1109,20 @@ const splitItem = (raw) => {
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
-		/* 浅灰托底面板：页面 #f4f4f4 → 面板 #e8e8e8 → 卡片深灰，三层由外到内递进 */
+		/* 直接用页面淡灰底色，不再加托底面板 */
 		display: grid;
 		gap: 10px;
 		align-content: start;
-		background: #e8e8e8;
+		background: #f4f4f4;
 		border-radius: 10px;
 		padding: 10px;
 	}
 
-	/* 面板内的三张卡片：间距交给面板 gap，底色与边框统一到深灰，缝隙露出托底色 */
+	/* 面板内的三张卡片：底色与页面背景一致，缝隙不再区分层次 */
 	.col-side .card {
 		margin-bottom: 0;
-		background: #2b2b2b;
-		border-color: #3a3a3a;
+		background: #f4f4f4;
+		border-color: #e8e8e8;
 	}
 
 	/* 中栏：直播间 + 我的感悟，间距与其他卡片一致 */
@@ -1496,9 +1496,9 @@ const splitItem = (raw) => {
 		margin-bottom: 12px;
 	}
 
-	/* 自我介绍与下方直播间、视频统一为深色模块，但自我介绍更灰更浅，形成层次 */
+	/* 自我介绍卡片底色与网页淡灰背景一致，融入页面 */
 	.col-side .card.intro {
-		background: #e8e8e8;
+		background: #f4f4f4;
 		border: 0;
 		color: #1f2933;
 	}
