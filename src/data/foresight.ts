@@ -15,12 +15,12 @@ export type ForesightProjectMeta = {
 };
 
 export const foresightProjectMeta: Record<string, ForesightProjectMeta> = {
-	体重: { title: '我要控制好体重', difficulty: '中', resource: '时间、毅力' },
-	日常: { title: '我要运行好日常', difficulty: '低', resource: '时间、自律' },
-	职业: { title: '我要发展好职业', difficulty: '高', resource: '学习、时间、机会' },
-	兼职: { title: '我要坚持兼职增收', difficulty: '中', resource: '时间、体力' },
-	存款: { title: '我要按计划存钱', difficulty: '中', resource: '金钱' },
-	买车: { title: '我要攒钱买车', difficulty: '高', resource: '金钱、时间' },
+	体重: { title: '我要控制好体重', difficulty: '中', resource: '每天 1 小时 · 0 元' },
+	日常: { title: '我要运行好日常', difficulty: '低', resource: '每天 1 小时 · 0 元' },
+	职业: { title: '我要发展好职业', difficulty: '高', resource: '每天 2 小时 · 0 元' },
+	兼职: { title: '我要坚持兼职增收', difficulty: '中', resource: '每周 10 小时 · 月入 800 元' },
+	存款: { title: '我要按计划存钱', difficulty: '中', resource: '每月 800 元 · 3 年 3 万 · 10 年 10 万' },
+	买车: { title: '我要攒钱买车', difficulty: '高', resource: '累计 1 万元 · 约 1 年' },
 };
 
 export type ForesightColumn = {
@@ -35,7 +35,7 @@ export const foresightColumns: ForesightColumn[] = [
 		year: 2027,
 		items: [
 			{ key: '存款', value: '10000 元' },
-			{ key: '体重', value: '60 kg' },
+			{ key: '体重', value: '60 kg；燃脂增肌，降低内脏脂肪' },
 			{ key: '兼职', value: '800 元/月' },
 			{ key: '职业', value: '保持当前职位，同时维持兼职' },
 			{ key: '日常', value: '稳住睡眠' },
@@ -46,11 +46,18 @@ export const foresightColumns: ForesightColumn[] = [
 		horizon: '三年',
 		year: 2029,
 		items: [
+			{ key: '存款', value: '30000 元' },
+			{ key: '体重', value: '60 kg，肌肉增长一些' },
+			{ key: '兼职', value: '1400 元/月' },
 			{ key: '职业', value: '运维，换到更合适的岗位，收入提高' },
 			{ key: '日常', value: '锻炼、写作稳定' },
 		],
 	},
-	{ horizon: '十年', year: 2036, items: [] },
+	{
+		horizon: '十年',
+		year: 2036,
+		items: [{ key: '存款', value: '100000 元' }],
+	},
 	{ horizon: '十五年', year: 2041, items: [] },
 	{ horizon: '二十年', year: 2046, items: [] },
 	{ horizon: '二十五年', year: 2051, items: [] },

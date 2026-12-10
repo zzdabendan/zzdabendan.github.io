@@ -29,7 +29,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		{metricKeys.map((key) => {
 			const meta = foresightProjectMeta[key];
 			return (
-				<li class="foresight-project">
+				<li class:list={['foresight-project', meta && `is-${meta.difficulty}`]}>
 					<h3 class="foresight-project-title">{meta?.title ?? key}</h3>
 					{meta && (
 						<p class="foresight-project-meta">
@@ -81,6 +81,19 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		border-left: 1px solid #ededed;
 	}
 
+	/* 标题底色按难度递进：低 → 中 → 高，颜色逐级加重 */
+	.foresight-project.is-低 {
+		--level-bg: #cfe9d8;
+	}
+
+	.foresight-project.is-中 {
+		--level-bg: #f7e0ac;
+	}
+
+	.foresight-project.is-高 {
+		--level-bg: #f3c3c3;
+	}
+
 	.foresight-project:first-child {
 		border-left: 0;
 		padding-left: 0;
@@ -88,13 +101,19 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 
 	.foresight-project-title {
 		margin: 0 0 6px;
+		padding: 4px 6px;
+		border-radius: 4px;
+		background: var(--level-bg, transparent);
 		font-size: 14px;
 		font-weight: 700;
 		color: #111111;
 		text-align: center;
 		line-height: 1.5;
-		/* 问句标题字数不一，预留两行高度让各列内容尽量对齐 */
-		min-height: 3em;
+		/* 高度跟随文字行数，不再预留两行，避免单行标题下方空出一截 */
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 0;
 	}
 
 	/* 难度与消耗：标题下方一行，字号颜色与正文目标值保持一致 */
