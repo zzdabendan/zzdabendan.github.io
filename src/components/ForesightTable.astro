@@ -1,5 +1,5 @@
 ---
-import { foresightColumns } from '../data/foresight';
+import { foresightColumns, foresightProjectMeta } from '../data/foresight';
 
 // 以项目为单个列表：项目名作标题，各阶段目标值逐行列出，列表之间并排
 const metricKeys: string[] = [];
@@ -26,22 +26,31 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 
 <div class="foresight-scroll">
 	<ul class="foresight-projects">
-		{metricKeys.map((key) => (
-			<li class="foresight-project">
-				<h3 class="foresight-project-title">{key}</h3>
-				<ul class="foresight-project-items">
-					{stages.map((stage) => {
-						const value = cellValue(stage, key);
-						return value ? (
-							<li>
-								<span class="foresight-stage">{stage.horizon}</span>
-								<span class="foresight-value">{value}</span>
-							</li>
-						) : null;
-					})}
-				</ul>
-			</li>
-		))}
+		{metricKeys.map((key) => {
+			const meta = foresightProjectMeta[key];
+			return (
+				<li class="foresight-project">
+					<h3 class="foresight-project-title">{key}</h3>
+					{meta && (
+						<p class="foresight-project-meta">
+							<span class:list={['foresight-difficulty', `is-${meta.difficulty}`]}>难度 {meta.difficulty}</span>
+							<span class="foresight-resource">{meta.resource}</span>
+						</p>
+					)}
+					<ul class="foresight-project-items">
+						{stages.map((stage) => {
+							const value = cellValue(stage, key);
+							return value ? (
+								<li>
+									<span class="foresight-stage">{stage.horizon}</span>
+									<span class="foresight-value">{value}</span>
+								</li>
+							) : null;
+						})}
+					</ul>
+				</li>
+			);
+		})}
 	</ul>
 </div>
 
@@ -94,6 +103,30 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		font-weight: 700;
 		color: #111111;
 		text-align: center;
+	}
+
+	/* 难度与消耗：标题下方一行，小号灰字，居中 */
+	.foresight-project-meta {
+		margin: -2px 0 6px;
+		font-size: 10px;
+		line-height: 1.6;
+		text-align: center;
+		color: #9ca3af;
+	}
+
+	.foresight-difficulty {
+		display: inline-block;
+		margin-right: 4px;
+		font-weight: 500;
+	}
+
+	/* 难度配色：低饱和柔和色，仅文字着色，无底色 */
+	.foresight-difficulty.is-低 { color: #6b9e78; }
+	.foresight-difficulty.is-中 { color: #b3945a; }
+	.foresight-difficulty.is-高 { color: #b3706f; }
+
+	.foresight-resource {
+		color: #9ca3af;
 	}
 
 	.foresight-project-items {

@@ -7,6 +7,21 @@ export type ForesightItem = {
 	value: string;
 };
 
+// 项目元信息：难度（低/中/高）与消耗资源简述，不随阶段变化，渲染在项目标题下方
+export type ForesightProjectMeta = {
+	difficulty: '低' | '中' | '高';
+	resource: string;
+};
+
+export const foresightProjectMeta: Record<string, ForesightProjectMeta> = {
+	体重: { difficulty: '中', resource: '时间、毅力' },
+	日常: { difficulty: '低', resource: '时间、自律' },
+	职业: { difficulty: '高', resource: '学习、时间、机会' },
+	兼职: { difficulty: '中', resource: '时间、体力' },
+	存款: { difficulty: '中', resource: '金钱' },
+	买车: { difficulty: '高', resource: '金钱、时间' },
+};
+
 export type ForesightColumn = {
 	horizon: string;
 	year: number;
