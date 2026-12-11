@@ -38,7 +38,7 @@ export const foresightColumns: ForesightColumn[] = [
 			{ key: '体重', value: '60 kg；燃脂增肌，降低内脏脂肪' },
 			{ key: '兼职', value: '800 元/月' },
 			{ key: '职业', value: '保持当前职位，同时维持兼职' },
-			{ key: '日常', value: '稳住睡眠' },
+			{ key: '日常', value: '稳住睡眠，多喝水吃青菜' },
 			{ key: '买车', value: '二手车 10000 元；每天兼职 40 元积累，当前 400 元' },
 		],
 	},
