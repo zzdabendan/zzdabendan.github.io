@@ -2294,15 +2294,32 @@ const splitItem = (raw) => {
 		background: rgba(20, 86, 240, 0.06);
 	}
 
-	.skill-dialog-toc :global(.toc-list a.toc-h3) {
-		padding-left: 30px;
-		font-size: 12px;
+	/* 一级标题（h2）：黑色加粗 */
+	.skill-dialog-toc :global(.toc-list a.toc-h2) {
+		color: #111111;
+		font-weight: 600;
 	}
 
+	/* 二级标题（h3）：缩进并加浅灰圆角底 */
+	.skill-dialog-toc :global(.toc-list a.toc-h3) {
+		margin: 4px 0 4px 10px;
+		padding: 2px 8px;
+		font-size: 12px;
+		background: #f0f0f0;
+		border-radius: 10px;
+	}
+
+	/* 三级标题（h4）：再缩进，前面加小圆点 */
 	.skill-dialog-toc :global(.toc-list a.toc-h4) {
-		padding-left: 48px;
+		padding-left: 36px;
 		font-size: 12px;
 		color: #777777;
+	}
+
+	.skill-dialog-toc :global(.toc-list a.toc-h4::before) {
+		content: '•';
+		margin-right: 6px;
+		color: #9ca3af;
 	}
 
 	.skill-dialog::backdrop {
