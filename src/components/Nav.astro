@@ -23,7 +23,7 @@ const isActive = (href: string) =>
 	<div class="nav-inner">
 		<div class="nav-top">
 			<div class="nav-left">
-				<a href="/" class="brand" aria-label="回到首页">邹兆廷 2001-09-23</a>
+				<a href="/" class="brand" aria-label="回到首页">邹兆廷</a>
 				<span id="nav-time" class="nav-time"></span>
 			</div>
 			<nav>
@@ -88,15 +88,13 @@ const isActive = (href: string) =>
 		white-space: nowrap;
 	}
 
-	/* 当前时间紧跟标题，样式与标题一致，用细竖线与标题区分 */
+	/* 当前时间紧跟标题，样式与标题一致 */
 	.nav-time {
 		font-size: 16px;
 		font-weight: 700;
 		color: #111111;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		padding-left: 14px;
-		border-left: 1px solid rgba(17, 17, 17, 0.18);
 	}
 
 	/* 全宽能量条：12 段，每段代表两小时，横贯页头作为收尾基准线 */
