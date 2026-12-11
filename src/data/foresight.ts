@@ -56,7 +56,7 @@ export const foresightColumns: ForesightColumn[] = [
 	{
 		horizon: '十年',
 		year: 2036,
-		items: [{ key: '存款', value: '100000 元' }],
+		items: [{ key: '日常', value: '平安健康' }, { key: '存款', value: '100000 元' }],
 	},
 	{ horizon: '十五年', year: 2041, items: [] },
 	{ horizon: '二十年', year: 2046, items: [] },
