@@ -1256,7 +1256,7 @@ const splitItem = (raw) => {
 		overflow-wrap: anywhere;
 	}
 
-	/* 感悟行：同表最后一行，整行跨两列，色条退为中性灰，摘要截断到 6 行 */
+	/* 感悟行：同表最后一行，整行跨两列，色条退为中性灰，内容完整换行显示 */
 	.note-records li.note-insight {
 		grid-template-columns: minmax(0, 1fr);
 		box-shadow: inset 3px 0 0 #d1d5db;
@@ -1267,10 +1267,6 @@ const splitItem = (raw) => {
 		font-size: 13px;
 		line-height: 1.8;
 		white-space: pre-line;
-		display: -webkit-box;
-		-webkit-line-clamp: 6;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 
 	/* 单色阶与感悟页一致：蓝灰（slate），5 行从极淡到中深 */
