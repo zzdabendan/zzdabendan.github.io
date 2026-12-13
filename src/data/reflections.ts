@@ -17,6 +17,14 @@ export interface Reflection {
 
 export const reflections: Reflection[] = [
 	{
+		date: '2026/12/13',
+		day: '周日',
+		city: '南昌',
+		weather: '阴',
+		records: [],
+		insight: '梦中好像进入到了另外一个世界，那个世界有两个朋友逝世，我在整理他们的一些遗物。',
+	},
+	{
 		date: '2026/12/11',
 		day: '周五',
 		city: '南昌',
