@@ -101,7 +101,7 @@ const liveEvents = [
 	{ type: '城市事件', text: '待记录' },
 	{ type: '工作事件', text: '服务器正常运行' },
 	{ type: '家务事件', text: '水热了' },
-	{ type: '个人事件', text: '精力下降了' },
+	{ type: '个人事件', text: '精力下降了', video: { bvid: 'BV1KxtGzwEML', title: '跑步' } },
 ];
 
 // ⑤ 个人经历时间线（按人生阶段→年份→月份嵌套）
@@ -555,11 +555,6 @@ const splitItem = (raw) => {
 					</p>
 				</section>
 
-				<!-- 视频占位：可嵌入 B 站视频；替换 bvid 即可切换 -->
-				<section class="card video-card" id="video">
-					<h2>视频</h2>
-					<BiliVideo bvid="BV1KxtGzwEML" title="跑步" />
-				</section>
 			</div>
 
 			<!-- 中栏：我的感悟 + 我的经历 -->
@@ -779,6 +774,7 @@ const splitItem = (raw) => {
 									<td>
 										<span class="event-type">{e.type}：</span>{e.text}
 										{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
+										{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
 									</td>
 								))}
 								</tr>
