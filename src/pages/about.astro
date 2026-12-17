@@ -83,6 +83,15 @@ const skillItems = kbEntries
 
 // 技能步骤数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
+// 熟练度 → 柱高比例（Dreyfus 五级），供技能柱与「最高档水平线」共用
+const levelRatio: Record<string, number> = { 新手: 0.2, 高级新手: 0.4, 胜任: 0.6, 精通: 0.8, 专家: 1 };
+const skillLevelOf = (label: string) => {
+	const cost = skillCosts[label];
+	return skillLevels[label] ?? (cost?.amount !== undefined ? '精通' : '胜任');
+};
+// 水平线对齐「能量管理」这一根柱子的顶端，随该技能的熟练度变化
+const lineRatio = levelRatio[skillLevelOf('能量管理')] ?? 0.2;
+
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
 	{ name: '八一广场', lat: 28.6825, lng: 115.8917, desc: '市中心，常经停' },
@@ -731,18 +740,14 @@ const splitItem = (raw) => {
 				<section class="card" id="skills" data-skill-region>
 					<h2>我的技能</h2>
 					<div class="skill-tables-row" data-skill-scroller>
-						<ul class="skill-list">
+						<ul class="skill-list" style={`--line-level: ${lineRatio}`}>
 							{skillItems.map((tag) => {
 									const parts = skillParts[tag.label];
 									const cost = skillCosts[tag.label];
 									const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
-									const level = skillLevels[tag.label] ?? (cost?.amount !== undefined ? '精通' : '胜任');
+									const level = skillLevelOf(tag.label);
 									// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
-									const barHeight =
-										level === '专家' ? '100%' :
-										level === '精通' ? '80%' :
-										level === '胜任' ? '60%' :
-										level === '高级新手' ? '40%' : '20%';
+									const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 									return (
 										<li
 											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(tag.label) }]}
@@ -1432,6 +1437,7 @@ const splitItem = (raw) => {
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
 	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
 	.skill-list {
+		position: relative;
 		display: grid;
 		grid-auto-flow: column;
 		grid-template-rows: repeat(4, auto);
@@ -1458,6 +1464,19 @@ const splitItem = (raw) => {
 		grid-row: 1 / -1;
 		padding: 2px 8px;
 		border-left: 1px solid #ededed;
+	}
+
+	/* 能量管理水平线：画在这一根柱子的顶端，横贯整个技能区，随内容横向滚动 */
+	.skill-list::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: calc(2px + var(--line-level, 0.2) * 100%);
+		height: 4px;
+		background: #f97316;
+		z-index: 0;
+		pointer-events: none;
 	}
 
 	/* 熟练度「柱状图」：从底部升起的色块，高度由 --bar-height 控制 */
