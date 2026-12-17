@@ -525,13 +525,8 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
-			<!-- 左栏：自我介绍 + 我的经历 -->
+			<!-- 中栏：自我介绍 + 我的感悟 -->
 			<div class="col-side">
-				<!-- 直播间从自我介绍拆出，单独成卡，排在自我介绍上方 -->
-				<section class="card live-card" id="live">
-					<LiveBili roomId="21648980" title="我的直播间" />
-				</section>
-
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员，负责客服技术维护与客户服务。毕业于江西信息应用职业技术学院计算机网络技术专业，学过组网技术、Linux 系统、无线技术、Windows 系统、综合布线等课程。</p>
@@ -555,10 +550,7 @@ const splitItem = (raw) => {
 					</p>
 				</section>
 
-			</div>
-
-			<!-- 中栏：我的感悟 + 我的经历 -->
-			<aside class="col-note">
+				<!-- 我的感悟：紧跟自我介绍，先讲判断再讲经历 -->
 				<section class="card note" id="reflections">
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					{latestReflections.map((ref, idx) => (
@@ -579,6 +571,15 @@ const splitItem = (raw) => {
 							</ul>
 						</div>
 					))}
+				</section>
+
+			</div>
+
+			<!-- 左栏：直播间 + 我的经历 -->
+			<aside class="col-note">
+				<!-- 直播间独立成卡，排在我的经历上方 -->
+				<section class="card live-card" id="live">
+					<LiveBili roomId="21648980" title="我的直播间" />
 				</section>
 
 				<!-- 我的经历：紧接感悟，判断之后即是实际做过的事 -->
@@ -1104,8 +1105,8 @@ const splitItem = (raw) => {
 
 	.cols {
 		display: grid;
-		/* 左：自我介绍 + 经历；中：感悟 + 谋划；右：资产 / 技能 / 活动范围 */
-		grid-template-columns: 320px 300px minmax(0, 1fr);
+		/* 左：我的经历；中：自我介绍 + 感悟；右：资产 / 技能 / 活动范围 */
+		grid-template-columns: 300px 320px minmax(0, 1fr);
 		column-gap: 21px;
 		align-items: start;
 	}
@@ -1137,7 +1138,7 @@ const splitItem = (raw) => {
 	}
 
 	.col-side {
-		grid-column: 1;
+		grid-column: 2;
 		grid-row: 2;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
@@ -1157,16 +1158,16 @@ const splitItem = (raw) => {
 		border-color: #e8e8e8;
 	}
 
-	/* 中栏：直播间 + 我的感悟，间距与其他卡片一致 */
+	/* 左栏：我的经历，间距与其他卡片一致 */
 	.col-note {
-		grid-column: 2;
+		grid-column: 1;
 		grid-row: 2;
 		display: grid;
 		gap: 20px;
 		align-content: start;
 	}
 
-	/* 中栏卡片间距由 grid gap 统一控制，卡片自身不再留下边距 */
+	/* 左栏间距由 grid gap 统一控制，卡片自身不再留下边距 */
 	.col-note .card {
 		margin-bottom: 0;
 	}
@@ -1315,10 +1316,10 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 平板也保持三栏：左自我介绍经历 / 中感悟谋划 / 右资产技能（中栏收窄，把空间让给右栏） */
+	/* 平板也保持三栏：左经历 / 中自我介绍感悟 / 右资产技能（中栏收窄，把空间让给右栏） */
 	@media (max-width: 1320px) {
 		.cols {
-			grid-template-columns: 320px 240px minmax(0, 1fr);
+			grid-template-columns: 240px 320px minmax(0, 1fr);
 		}
 	}
 
