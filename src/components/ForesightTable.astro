@@ -9,12 +9,17 @@ for (const col of foresightColumns) {
 	}
 }
 
-// 项目按重要程度排序：体重 → 日常 → 职业 → 兼职 → 存款 → 买车，未列出的排在最后
+// 项目按难度阶梯排列：低 → 中 → 高，同一难度内沿用原顺序，未列出的排在最后
 const projectOrder = ['体重', '日常', '职业', '兼职', '存款', '买车'];
+const difficultyRank: Record<string, number> = { 低: 0, 中: 1, 高: 2 };
+const orderIndex = (key: string) => {
+	const i = projectOrder.indexOf(key);
+	return i === -1 ? projectOrder.length : i;
+};
 metricKeys.sort((a, b) => {
-	const ai = projectOrder.indexOf(a);
-	const bi = projectOrder.indexOf(b);
-	return (ai === -1 ? projectOrder.length : ai) - (bi === -1 ? projectOrder.length : bi);
+	const da = difficultyRank[foresightProjectMeta[a]?.difficulty ?? ''] ?? 3;
+	const db = difficultyRank[foresightProjectMeta[b]?.difficulty ?? ''] ?? 3;
+	return da - db || orderIndex(a) - orderIndex(b);
 });
 
 // 阶段按十年 → 三年 → 一年排列，与之前保持一致

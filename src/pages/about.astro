@@ -8,12 +8,12 @@ import ArticleBody from '../components/ArticleBody.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
 
-// 中栏「我的感悟」：置顶的一篇优先，其余取最近两篇补在其后
-const pinnedReflections = reflections.filter((r) => r.pinned);
+// 中栏「我的感悟」：最近两篇按时间排在前面，固定的一篇放在最底部
+const pinnedReflections = reflections.filter((r) => r.pinned).slice(0, 1);
 const latestReflections = [
+	...reflections.filter((r) => !r.pinned).slice(0, 2),
 	...pinnedReflections,
-	...reflections.filter((r) => !r.pinned),
-].slice(0, 3);
+];
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
 
@@ -561,7 +561,7 @@ const splitItem = (raw) => {
 					{latestReflections.map((ref, idx) => (
 						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
 							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">置顶</span>}
+								{ref.pinned && <span class="note-pin">固定</span>}
 								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
 							</p>
 							<ul class="note-records">
@@ -1135,6 +1135,12 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
+	/* 技能卡：同样用页面淡灰底，不再作为白色容器浮起 */
+	.col-main .card#skills {
+		background: #f4f4f4;
+		border-color: transparent;
+	}
+
 	/* 右栏：谋划 / 资产 / 技能 / 活动范围 */
 	.col-main {
 		grid-column: 3;
@@ -1218,7 +1224,7 @@ const splitItem = (raw) => {
 		color: #111111;
 	}
 
-	/* 置顶感悟：标题前加一枚小标签 */
+	/* 固定感悟：标题前加一枚小标签 */
 	.note-pin {
 		display: inline-block;
 		margin-right: 8px;

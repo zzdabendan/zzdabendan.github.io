@@ -2,7 +2,7 @@
 title: 声音能力
 category: 个人
 summary: 播音发声的基础训练方法：呼吸控制、口腔状态、吐字归音、共鸣调节与日常练习。
-order: 13
+order: 8
 ---
 
 [← 返回关于页](/about)
