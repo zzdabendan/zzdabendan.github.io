@@ -8,8 +8,12 @@ import ArticleBody from '../components/ArticleBody.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
 
-// 中栏「我的感悟」取最新两篇，依次展示
-const latestReflections = reflections.slice(0, 2);
+// 中栏「我的感悟」：置顶的一篇优先，其余取最近两篇补在其后
+const pinnedReflections = reflections.filter((r) => r.pinned);
+const latestReflections = [
+	...pinnedReflections,
+	...reflections.filter((r) => !r.pinned),
+].slice(0, 3);
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
 
@@ -556,7 +560,10 @@ const splitItem = (raw) => {
 					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
 					{latestReflections.map((ref, idx) => (
 						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">{ref.date} · {ref.day} · {ref.city} · {ref.weather}</p>
+							<p class="note-meta">
+								{ref.pinned && <span class="note-pin">置顶</span>}
+								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+							</p>
 							<ul class="note-records">
 								{ref.records.map((r) => (
 									<li>
@@ -1209,6 +1216,20 @@ const splitItem = (raw) => {
 		font-size: 15px;
 		font-weight: 600;
 		color: #111111;
+	}
+
+	/* 置顶感悟：标题前加一枚小标签 */
+	.note-pin {
+		display: inline-block;
+		margin-right: 8px;
+		padding: 1px 6px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1.6;
+		color: #374151;
+		background: #e5e7eb;
+		border-radius: 4px;
+		vertical-align: 1px;
 	}
 
 	/* 两篇感悟之间加一条淡分割线 */

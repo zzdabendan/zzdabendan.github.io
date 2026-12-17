@@ -13,6 +13,8 @@ export interface Reflection {
 	weather: string;
 	records: ReflectionRecord[];
 	insight: string;
+	/** 置顶：关于页感悟栏优先展示这一篇，感悟页顺序不受影响 */
+	pinned?: boolean;
 }
 
 export const reflections: Reflection[] = [
@@ -38,6 +40,7 @@ export const reflections: Reflection[] = [
 		city: '南昌',
 		weather: '阴',
 		records: [],
+		pinned: true,
 		insight: `真想马上实现全部愿望啊。
 想要身体强壮，想要存款变多，想要购买汽车，想要考取技能证书，想要学更多职业技能。
 每分每秒都在想怎么做到实现，目标好多，精力好少，我只能选最重要的事情。
