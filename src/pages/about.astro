@@ -1317,9 +1317,26 @@ const splitItem = (raw) => {
 	}
 
 	/* 平板也保持三栏：左经历 / 中自我介绍感悟 / 右资产技能（中栏收窄，把空间让给右栏） */
+	/* 平板改两栏：左列我的经历，右列自我介绍 + 感悟，下接谋划、资产、技能与活动范围 */
 	@media (max-width: 1320px) {
 		.cols {
-			grid-template-columns: 240px 320px minmax(0, 1fr);
+			grid-template-columns: 240px minmax(0, 1fr);
+			row-gap: 20px;
+		}
+
+		.col-note {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+
+		.col-side {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.col-main {
+			grid-column: 2;
+			grid-row: 2;
 		}
 	}
 
