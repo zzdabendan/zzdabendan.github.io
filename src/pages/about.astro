@@ -602,15 +602,14 @@ const splitItem = (raw) => {
 									<details class="year-block year-empty">
 										<summary class="year-title">
 											<span class="year-range">
-												<span>{emptyMin}年</span>
-												<span class="year-range-line" aria-hidden="true" />
 												<span>{emptyMax}年</span>
+												<span class="year-range-line" aria-hidden="true" />
+												<span>{emptyMin}年</span>
 											</span>
-											<span class="year-stage">{group.stage}</span>
-											<span class="year-count">暂无记录</span>
+											<span class="year-stage">暂无</span>
 										</summary>
 										<div class="year-empty-body">
-											{empty.map((y) => (
+											{[...empty].reverse().map((y) => (
 												<div class="year-empty-row">
 													<span class="year-empty-year">{y.year}</span>
 													<span class="year-empty-months">{y.months.map((m) => m.month).join('、')}</span>
