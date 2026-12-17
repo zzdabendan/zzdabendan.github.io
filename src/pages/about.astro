@@ -1326,11 +1326,20 @@ const splitItem = (raw) => {
 	@media (max-width: 900px) {
 		/* 手机端单栏堆叠：不写 order，按文档自然顺序排列 */
 		.cols {
-			grid-template-columns: 1fr;
+			/* 用 minmax(0, 1fr) 防止宽内容（技能表等）把单列撑出屏幕 */
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.card {
 			padding: 12px;
+		}
+
+		/* 单栏下三栏都回到第 1 列，避免沿用桌面的列号生成隐式列而撑破宽度 */
+		.col-side,
+		.col-note,
+		.col-main {
+			grid-column: 1;
+			grid-row: auto;
 		}
 
 		.col-main,
@@ -1338,9 +1347,10 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		/* 左栏保留深色面板包裹，改为普通块级参与单栏堆叠，并补齐与下一栏的间距 */
+		/* 左栏保留淡灰面板包裹，改为普通块级参与单栏堆叠，并补齐与下一栏的间距 */
 		.col-side {
 			display: grid;
+			min-width: 0;
 			margin-bottom: 20px;
 		}
 
