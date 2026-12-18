@@ -522,6 +522,9 @@ const categories = [
 	},
 ];
 
+// 资产卡片顺序：身体第一、出行第二、资金第三，其余按数据顺序排在后面
+const assetOrder: Record<string, number> = { 身体: 1, 出行: 2 };
+
 // 物品条目形如「名称（数值）」，拆成名称与数值两段，与存款行统一为左右两栏
 const splitItem = (raw) => {
 	const end = raw.lastIndexOf('（');
@@ -671,7 +674,7 @@ const splitItem = (raw) => {
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
 					<div class="cards-row">
-						<details class="zone tone-rmb card-money" open>
+						<details class="zone tone-rmb card-money" open style="order: 3">
 							<summary class="zone-title">资金</summary>
 							<details class:list={['money-section', { 'has-items': incomeRows.length > 0 }]}>
 								<summary><span>收入</span><span>{totalIncome}</span></summary>
@@ -710,7 +713,7 @@ const splitItem = (raw) => {
 							(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
 								.filter((zone) => zone.items.length > 0)
 								.map((zone) => (
-									<details class={`zone ${zone.tone || ''}`} open={['身体', '白箱', '黑箱'].includes(zone.name)}>
+									<details class={`zone ${zone.tone || ''}`} open={['身体', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
 										<summary class="zone-title">
 											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
 											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
@@ -750,7 +753,7 @@ const splitItem = (raw) => {
 									const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 									return (
 										<li
-											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(tag.label) }]}
+											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label) }]}
 											style={`--bar-height: ${barHeight}`}
 										>
 											<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
@@ -764,7 +767,7 @@ const splitItem = (raw) => {
 											) : (
 												<div class="skill-cost is-placeholder" aria-hidden="true" />
 											)}
-											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础概念', '亲密联系'].includes(tag.label)}>
+											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label)}>
 												<summary>步骤</summary>
 												{(parts ?? placeholderParts).map((part) => (
 													<span class="part-item">{part}</span>
@@ -1329,10 +1332,10 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 宽栏顺序：我的资产（资金）→ 我的技能 → 我的谋划 → 活动范围 */
-	.card.assets { order: 1; }
-	.card#skills { order: 2; }
-	.card#plan { order: 3; }
+	/* 宽栏顺序：我的技能 → 我的谋划 → 我的资产（资金）→ 活动范围 */
+	.card#skills { order: 1; }
+	.card#plan { order: 2; }
+	.card.assets { order: 3; }
 	.card.side-map { order: 4; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
@@ -1443,14 +1446,15 @@ const splitItem = (raw) => {
 		grid-auto-flow: column;
 		grid-template-rows: repeat(4, auto);
 		align-content: start;
-		grid-auto-columns: max-content;
+		/* 列宽自适应：空间富余时各列等比撑满整行，空间不足时退回内容宽度并交给外层横向滚动 */
+		grid-auto-columns: minmax(min-content, 1fr);
 		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
 		column-gap: 0;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		/* 宽度由内容决定，超出时交给外层横向滚动 */
-		width: max-content;
+		/* 撑满技能区宽度，避免右侧留白 */
+		width: 100%;
 		font-size: 13px;
 		line-height: 1.5;
 		color: #1f2933;
@@ -1475,7 +1479,7 @@ const splitItem = (raw) => {
 		right: 0;
 		bottom: calc(2px + var(--line-level, 0.2) * 100%);
 		height: 4px;
-		background: #f97316;
+		background: #93c5fd;
 		z-index: 0;
 		pointer-events: none;
 	}
@@ -1488,7 +1492,7 @@ const splitItem = (raw) => {
 		right: 6px;
 		bottom: 2px;
 		height: var(--bar-height, 20%);
-		background: rgba(56, 189, 248, 0.22);
+		background: #e6e6e6;
 		border-radius: 4px;
 		z-index: 0;
 		pointer-events: none;
@@ -1515,7 +1519,7 @@ const splitItem = (raw) => {
 
 	/* 核心技能的柱状图用更深的水蓝色 */
 	.skill-list .skill-item.is-core::before {
-		background: rgba(20, 151, 215, 0.64);
+		background: #c9c9c9;
 	}
 
 	/* 花费区：期间、金额、明细逐行居中显示；不再填色，只用一条细线与上方分开 */
