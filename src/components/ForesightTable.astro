@@ -69,6 +69,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	.foresight-projects {
 		display: flex;
 		align-items: flex-start;
+		gap: 8px;
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -79,11 +80,12 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		color: #374151;
 	}
 
-	/* 每个项目一列：等宽，过窄时保持 110px 并交给外层横向滚动 */
+	/* 每个项目一张淡灰细边框的块：等宽，过窄时保持 110px 并交给外层横向滚动 */
 	.foresight-project {
 		flex: 1 0 110px;
-		padding: 2px 10px;
-		border-left: 1px solid #ededed;
+		padding: 0;
+		border: 1px solid #ececec;
+		border-radius: 6px;
 	}
 
 	/* 标题底色按难度递进：低 → 中 → 高，颜色逐级加重 */
@@ -99,16 +101,11 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		--level-bg: #f3c3c3;
 	}
 
-	.foresight-project:first-child {
-		border-left: 0;
-		padding-left: 0;
-	}
-
 	.foresight-project-title {
 		margin: 0 0 6px;
 		padding: 4px 6px;
 		border-radius: 4px;
-		background: var(--level-bg, transparent);
+		background: #ffffff;
 		font-size: 14px;
 		font-weight: 700;
 		color: #111111;
@@ -121,9 +118,12 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		min-height: 0;
 	}
 
-	/* 难度与消耗：标题下方一行，字号颜色与正文目标值保持一致 */
+	/* 难度与消耗：标题下方一行，底色按难度递进（低绿 / 中黄 / 高红） */
 	.foresight-project-meta {
 		margin: -2px 0 6px;
+		padding: 2px 6px;
+		border-radius: 4px;
+		background: var(--level-bg, transparent);
 		font-size: 12px;
 		line-height: 1.5;
 		text-align: center;
