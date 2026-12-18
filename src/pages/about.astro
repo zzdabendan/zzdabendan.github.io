@@ -660,9 +660,9 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的谋划 + 我的资产 + 我的技能 + 活动范围 -->
+			<!-- 右栏：我的资产（资金）+ 我的技能 + 我的谋划 + 活动范围 -->
 			<aside class="col-main">
-				<!-- 谋划排在资金（我的资产）上面 -->
+				<!-- 谋划排在资产与技能之后 -->
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ForesightTable />
@@ -1146,7 +1146,7 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：谋划 / 资产 / 技能 / 活动范围 */
+	/* 右栏：资产 / 技能 / 谋划 / 活动范围 */
 	.col-main {
 		grid-column: 3;
 		grid-row: 2;
@@ -1329,10 +1329,11 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 宽栏顺序：我的谋划（默认 order 0 排最前）→ 我的技能 → 我的资产 → 活动范围 */
-	.card#skills { order: 1; }
-	.card.assets { order: 2; }
-	.card.side-map { order: 3; }
+	/* 宽栏顺序：我的资产（资金）→ 我的技能 → 我的谋划 → 活动范围 */
+	.card.assets { order: 1; }
+	.card#skills { order: 2; }
+	.card#plan { order: 3; }
+	.card.side-map { order: 4; }
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
