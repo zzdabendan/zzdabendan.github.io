@@ -1533,7 +1533,7 @@ const splitItem = (raw) => {
 		visibility: hidden;
 	}
 
-	/* 技能名独占一行：14px 加粗居中，不再带底色 */
+	/* 技能名独占一行：14px 加粗居中，不再带底色；不换行，给每列撑出最小宽度 */
 	.skill-list .skill-name {
 		display: block;
 		font-size: 14px;
@@ -1542,6 +1542,7 @@ const splitItem = (raw) => {
 		margin-bottom: 4px;
 		text-align: center;
 		border-radius: 4px;
+		white-space: nowrap;
 	}
 
 	/* 步骤区：不再填色，只用一条细线与「步骤」二字做开关；默认折叠，点「步骤」展开 */
