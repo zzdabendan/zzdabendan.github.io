@@ -1479,7 +1479,8 @@ const splitItem = (raw) => {
 		right: 0;
 		bottom: calc(2px + var(--line-level, 0.2) * 100%);
 		height: 4px;
-		background: #93c5fd;
+		/* 虚线：实线 14px + 空隙 12px，用重复渐变实现，避免 border 虚线不好控制粗细 */
+		background: repeating-linear-gradient(90deg, #93c5fd 0 14px, transparent 14px 26px);
 		z-index: 0;
 		pointer-events: none;
 	}
