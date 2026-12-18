@@ -541,8 +541,40 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
-			<!-- 中栏：自我介绍 + 我的感悟 -->
+			<!-- 中栏：我的感悟 -->
 			<div class="col-side">
+				<!-- 我的感悟 -->
+				<section class="card note" id="reflections">
+					<h2>我的感悟</h2>
+					{latestReflections.map((ref, idx) => (
+						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+							<p class="note-meta">
+								{ref.pinned && <span class="note-pin">固定</span>}
+								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+							</p>
+							<ul class="note-records">
+								{ref.records.map((r) => (
+									<li>
+										<span class="note-rec-key">{r.category}</span>
+										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+									</li>
+								))}
+								{ref.insight && (
+									<li class="note-insight">
+										<span class="note-rec-val">{ref.insight}</span>
+									</li>
+								)}
+							</ul>
+						</div>
+					))}
+					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
+				</section>
+
+			</div>
+
+			<!-- 左栏：自我介绍 + 直播间 + 我的经历 -->
+			<aside class="col-note">
+				<!-- 自我介绍移到左栏顶部，排在直播间上面 -->
 				<section class="card intro" id="intro">
 					<h2>自我介绍</h2>
 					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
@@ -567,37 +599,7 @@ const splitItem = (raw) => {
 					</p>
 				</section>
 
-				<!-- 我的感悟：紧跟自我介绍，先讲判断再讲经历 -->
-				<section class="card note" id="reflections">
-					<h2><a class="card-title-link" href="/reflections">我的感悟<span aria-hidden="true">→</span></a></h2>
-					{latestReflections.map((ref, idx) => (
-						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">固定</span>}
-								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-							</p>
-							<ul class="note-records">
-								{ref.records.map((r) => (
-									<li>
-										<span class="note-rec-key">{r.category}</span>
-										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-									</li>
-								))}
-								{ref.insight && (
-									<li class="note-insight">
-										<span class="note-rec-val">{ref.insight}</span>
-									</li>
-								)}
-							</ul>
-						</div>
-					))}
-				</section>
-
-			</div>
-
-			<!-- 左栏：直播间 + 我的经历 -->
-			<aside class="col-note">
-				<!-- 直播间独立成卡，排在我的经历上方 -->
+				<!-- 直播间独立成卡，排在自我介绍下方、我的经历上方 -->
 				<section class="card live-card" id="live">
 					<LiveBili roomId="21648980" title="我的直播间" />
 				</section>
@@ -719,7 +721,7 @@ const splitItem = (raw) => {
 											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
 										</summary>
 										{zoneStates(zone).map((state) => (
-											<details class:list={['item-section', { 'has-items': state.items.length > 0 }]}>
+											<details class:list={['item-section', { 'has-items': state.items.length > 0 }]} open={zone.name === '身体' && state.label === '使用'}>
 												<summary><span>{state.label}</span><span>{state.items.length}</span></summary>
 												{state.items.length > 0 && (
 													<ul class="item-list">
@@ -1097,7 +1099,7 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
+	/* 标题只保留给读屏与搜索，视觉上不占一整行（我的感悟除外，标题正常显示） */
 	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）以及我的谋划同样只保留给读屏与搜索 */
 	.about h1,
 	.card.assets h2,
@@ -1105,7 +1107,6 @@ const splitItem = (raw) => {
 	.card#plan h2,
 	.card#video h2,
 	.card#timeline h2,
-	.card#reflections h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -1210,23 +1211,7 @@ const splitItem = (raw) => {
 
 	/* 中栏卡片之间由 grid gap 统一控制间距 */
 
-	/* 感悟卡顶部加一条渐变彩带，配色与谋划的彩色带一致（用伪元素实现渐变，border 不支持渐变） */
-	.card#reflections {
-		position: relative;
-	}
-
-	.card#reflections::before {
-		content: '';
-		position: absolute;
-		top: -1px;
-		left: -1px;
-		right: -1px;
-		height: 4px;
-		border-radius: 8px 8px 0 0;
-		background: linear-gradient(90deg, #a78bfa, #22d3ee, #34d399, #fbbf24, #fb923c, #f87171);
-	}
-
-	/* 感悟标题隐藏后，日期这行承担标题作用：加大加粗、深色 */
+	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
 	.note-meta {
 		margin: 0 0 10px;
 		font-size: 15px;
@@ -1248,11 +1233,25 @@ const splitItem = (raw) => {
 		vertical-align: 1px;
 	}
 
-	/* 两篇感悟之间加一条淡分割线 */
+	/* 底部直达链接：居中放置，不加分隔线 */
+	.note-more {
+		margin: 12px 0 0;
+		text-align: center;
+		font-size: 13px;
+	}
+
+	.note-more a {
+		color: #6b7280;
+		text-decoration: none;
+	}
+
+	.note-more a:hover {
+		color: #2563eb;
+	}
+
+	/* 两篇感悟之间只用间距分隔，不再画分隔线 */
 	.note-entry + .note-entry {
 		margin-top: 12px;
-		padding-top: 12px;
-		border-top: 1px solid #e8e8e8;
 	}
 
 	/* 感悟栏里的今日记录：一张两列表，固定记录 + 感悟行，与感悟页同一套结构 */
@@ -1412,6 +1411,11 @@ const splitItem = (raw) => {
 		/* 单栏后卡片间距全靠自身下边距，中栏卡片原本靠 grid gap，需要补回 */
 		.col-note .card {
 			margin-bottom: 20px;
+		}
+
+		/* 自我介绍移入左栏后，单栏下仍保持在感悟与直播间之前 */
+		.card.intro {
+			order: -1;
 		}
 	}
 
@@ -1608,48 +1612,48 @@ const splitItem = (raw) => {
 	}
 
 	/* 自我介绍卡片底色与网页淡灰背景一致，融入页面 */
-	.col-side .card.intro {
+	.card.intro {
 		background: #f4f4f4;
 		border: 0;
 		color: #1f2933;
 	}
 
-	.col-side .card.intro h2 {
+	.card.intro h2 {
 		color: #1f2933;
 		border-bottom-color: #c4c4c4;
 	}
 
-	.col-side .card.intro .contact-icons,
-	.col-side .card.intro .contact-icon:not(:last-child)::after {
+	.card.intro .contact-icons,
+	.card.intro .contact-icon:not(:last-child)::after {
 		color: #1f2933;
 	}
 
-	.col-side .card.intro .contact-icon > a,
-	.col-side .card.intro .contact-icon > button {
+	.card.intro .contact-icon > a,
+	.card.intro .contact-icon > button {
 		color: #2563eb;
 	}
 
-	.col-side .card.intro .contact-icon > button.copied {
+	.card.intro .contact-icon > button.copied {
 		color: #15803d;
 	}
 
 	/* 浅灰卡上的弹层改为白底深字 */
-	.col-side .card.intro .contact-popover {
+	.card.intro .contact-popover {
 		background: #ffffff;
 		color: #1f2933;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	}
 
-	.col-side .card.intro .contact-popover::after {
+	.card.intro .contact-popover::after {
 		border-top-color: #ffffff;
 	}
 
-	.col-side .card.intro .contact-popover-label,
-	.col-side .card.intro .contact-popover-tip {
+	.card.intro .contact-popover-label,
+	.card.intro .contact-popover-tip {
 		color: #6b7280;
 	}
 
-	.col-side .card.intro .contact-popover-note {
+	.card.intro .contact-popover-note {
 		color: #4b5563;
 	}
 
