@@ -2280,15 +2280,17 @@ const splitItem = (raw) => {
 		font-weight: 600;
 	}
 
-	/* 个人事件里的视频：与直播间同宽，两格视觉一致 */
+	/* 个人事件里的视频：与直播间同宽同高起点，避免被表格列压小而缩小 */
 	.event-video {
 		margin: 4px auto 0;
-		max-width: 180px;
+		width: 180px;
+		max-width: 100%;
 	}
 
-	/* 家务事件里的直播间：直播间底部还有标题与跳转链接，宽度与视频统一 */
+	/* 家务事件里的直播间：宽度与视频统一，两者视觉一致 */
 	.event-live {
-		max-width: 180px;
+		width: 180px;
+		max-width: 100%;
 	}
 
 	/* 世界事件只有直播间链接：与事件正文同行显示 */
