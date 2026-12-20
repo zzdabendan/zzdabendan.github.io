@@ -562,6 +562,47 @@ const splitItem = (raw) => {
 				</div>
 			</section>
 
+			<!-- 我的技能：脱离右栏，紧跟活动地图与事件，独占一排 -->
+			<section class="card" id="skills" data-skill-region>
+				<h2>我的技能</h2>
+				<div class="skill-tables-row" data-skill-scroller>
+					<ul class="skill-list" style={`--line-level: ${lineRatio}`}>
+						{skillItems.map((tag) => {
+								const parts = skillParts[tag.label];
+								const cost = skillCosts[tag.label];
+								const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
+								const level = skillLevelOf(tag.label);
+								// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
+								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
+								return (
+									<li
+										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label) }]}
+										style={`--bar-height: ${barHeight}`}
+									>
+										<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
+										<div class="skill-level">{level}</div>
+										{cost ? (
+											<div class="skill-cost">
+												<span class="part-item">{cost.period}</span>
+												{duration && <span class="part-item">累计 {duration}</span>}
+												{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
+											</div>
+										) : (
+											<div class="skill-cost is-placeholder" aria-hidden="true" />
+										)}
+										<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label)}>
+											<summary>步骤</summary>
+											{(parts ?? placeholderParts).map((part) => (
+												<span class="part-item">{part}</span>
+											))}
+										</details>
+									</li>
+								);
+							})}
+						</ul>
+				</div>
+			</section>
+
 			<!-- 中栏：我的感悟 -->
 			<div class="col-side">
 				<!-- 我的感悟 -->
@@ -686,7 +727,7 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的资产（资金）+ 我的技能 + 我的谋划 + 活动范围 -->
+			<!-- 右栏：我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
 			<aside class="col-main">
 				<!-- 谋划排在资产与技能之后 -->
 				<section class="card note" id="plan">
@@ -759,47 +800,6 @@ const splitItem = (raw) => {
 									</details>
 								))
 						)}
-					</div>
-				</section>
-
-				<!-- 我的技能：独立栏目，列表语义 + 网格视觉，数据与知识库首页共用 -->
-				<section class="card" id="skills" data-skill-region>
-					<h2>我的技能</h2>
-					<div class="skill-tables-row" data-skill-scroller>
-						<ul class="skill-list" style={`--line-level: ${lineRatio}`}>
-							{skillItems.map((tag) => {
-									const parts = skillParts[tag.label];
-									const cost = skillCosts[tag.label];
-									const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
-									const level = skillLevelOf(tag.label);
-									// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
-									const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
-									return (
-										<li
-											class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label) }]}
-											style={`--bar-height: ${barHeight}`}
-										>
-											<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
-											<div class="skill-level">{level}</div>
-											{cost ? (
-												<div class="skill-cost">
-													<span class="part-item">{cost.period}</span>
-													{duration && <span class="part-item">累计 {duration}</span>}
-													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-												</div>
-											) : (
-												<div class="skill-cost is-placeholder" aria-hidden="true" />
-											)}
-											<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label)}>
-												<summary>步骤</summary>
-												{(parts ?? placeholderParts).map((part) => (
-													<span class="part-item">{part}</span>
-												))}
-											</details>
-										</li>
-									);
-								})}
-							</ul>
 					</div>
 				</section>
 
@@ -1149,7 +1149,7 @@ const splitItem = (raw) => {
 	}
 
 	/* 技能卡：同样用页面淡灰底，不再作为白色容器浮起 */
-	.col-main .card#skills {
+	.card#skills {
 		background: #f4f4f4;
 		border-color: transparent;
 	}
@@ -1157,7 +1157,7 @@ const splitItem = (raw) => {
 	/* 右栏：资产 / 技能 / 谋划 / 活动范围 */
 	.col-main {
 		grid-column: 3;
-		grid-row: 2;
+		grid-row: 3;
 		/* 内容依次纵向排列；不加白底与内边距，与右栏感悟谋划保持一致 */
 		display: flex;
 		flex-direction: column;
@@ -1165,7 +1165,7 @@ const splitItem = (raw) => {
 
 	.col-side {
 		grid-column: 2;
-		grid-row: 2;
+		grid-row: 3;
 		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
 		position: static;
 		/* 直接用页面淡灰底色，不再加托底面板 */
@@ -1187,7 +1187,7 @@ const splitItem = (raw) => {
 	/* 左栏：我的经历，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 1;
-		grid-row: 2;
+		grid-row: 3;
 		display: grid;
 		gap: 20px;
 		align-content: start;
@@ -1342,11 +1342,17 @@ const splitItem = (raw) => {
 	.card#plan { order: 2; }
 	.card.assets { order: 3; }
 
-	/* 活动范围横跨顶部第一排，三栏整体下移一行 */
+	/* 活动范围横跨顶部第一排，技能紧随其后独占第二排，三栏整体下移 */
 	.card.side-map {
 		order: 4;
 		grid-column: 1 / -1;
 		grid-row: 1;
+		margin-bottom: 0;
+	}
+
+	.card#skills {
+		grid-column: 1 / -1;
+		grid-row: 2;
 		margin-bottom: 0;
 	}
 
@@ -1374,17 +1380,17 @@ const splitItem = (raw) => {
 
 		.col-note {
 			grid-column: 1;
-			grid-row: 2 / span 2;
+			grid-row: 3 / span 2;
 		}
 
 		.col-side {
 			grid-column: 2;
-			grid-row: 2;
+			grid-row: 3;
 		}
 
 		.col-main {
 			grid-column: 2;
-			grid-row: 3;
+			grid-row: 4;
 		}
 	}
 
@@ -1409,6 +1415,13 @@ const splitItem = (raw) => {
 
 		/* 活动范围在单栏下回到普通卡片位置（order 4，排在最后一档） */
 		.card.side-map {
+			grid-column: 1;
+			grid-row: auto;
+			margin-bottom: 20px;
+		}
+
+		/* 技能卡在单栏下也回到文档流，顺序由 order 1 决定 */
+		.card#skills {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;
