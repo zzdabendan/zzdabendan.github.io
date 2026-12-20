@@ -106,15 +106,15 @@ const mapPoints = [
 	{ name: '杭州', lat: 30.2741, lng: 120.1551, desc: '到访城市' },
 ];
 
-// 活动范围下方的事件快照：时间、世界、国家、城市、工作、家务、个人
+// 活动范围下方的事件快照：按范围从小到大排列，个人、家庭、工作、城市、国家、世界、时间
 const liveEvents = [
-	{ type: '时间事件', text: '晚上了' },
-	{ type: '世界事件', text: '', link: { label: '央视新闻直播间', href: 'https://live.bilibili.com/8178490' } },
-	{ type: '国家事件', text: '', link: { label: '人民日报', href: 'https://www.people.com.cn/' } },
-	{ type: '城市事件', text: '待记录' },
-	{ type: '工作事件', text: '服务器正常运行' },
-	{ type: '家务事件', text: '水热了' },
 	{ type: '个人事件', text: '精力下降了', video: { bvid: 'BV1KxtGzwEML', title: '跑步' } },
+	{ type: '家务事件', text: '水热了', live: { roomId: '21648980', title: '我的直播间' } },
+	{ type: '工作事件', text: '服务器正常运行' },
+	{ type: '城市事件', text: '待记录' },
+	{ type: '国家事件', text: '', link: { label: '人民日报', href: 'https://www.people.com.cn/' } },
+	{ type: '世界事件', text: '', link: { label: '央视新闻直播间', href: 'https://live.bilibili.com/8178490' } },
+	{ type: '时间事件', text: '晚上了' },
 ];
 
 // ⑤ 个人经历时间线（按人生阶段→年份→月份嵌套）
@@ -554,6 +554,7 @@ const splitItem = (raw) => {
 									<span class="event-type">{e.type}：</span>{e.text}
 									{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
 									{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
+									{e.live && <div class="event-video event-live"><LiveBili roomId={e.live.roomId} title={e.live.title} /></div>}
 								</td>
 							))}
 							</tr>
@@ -659,11 +660,6 @@ const splitItem = (raw) => {
 							</span>
 						))}
 					</p>
-				</section>
-
-				<!-- 直播间独立成卡，排在自我介绍下方、我的经历上方 -->
-				<section class="card live-card" id="live">
-					<LiveBili roomId="21648980" title="我的直播间" />
 				</section>
 
 				<!-- 我的经历：紧接感悟，判断之后即是实际做过的事 -->
@@ -777,7 +773,7 @@ const splitItem = (raw) => {
 							(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
 								.filter((zone) => zone.items.length > 0)
 								.map((zone) => (
-									<details class={`zone ${zone.tone || ''}`} open={['身体', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
+									<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
 										<summary class="zone-title">
 											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
 											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
@@ -1075,12 +1071,11 @@ const splitItem = (raw) => {
 		padding: 16px;
 	}
 
-	/* 右栏四卡与中栏直播/视频卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距 */
+	/* 右栏四卡与视频卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距 */
 	.card.assets,
 	.card#skills,
 	.card#plan,
 	.card.side-map,
-	.card.live-card,
 	.card.video-card {
 		padding: 0;
 	}
@@ -1101,14 +1096,15 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 标题只保留给读屏与搜索，视觉上不占一整行（我的感悟除外，标题正常显示） */
-	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）以及我的谋划同样只保留给读屏与搜索 */
+	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
+	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）、我的谋划与我的感悟同样只保留给读屏与搜索 */
 	.about h1,
 	.card.assets h2,
 	.card#skills h2,
 	.card#plan h2,
 	.card#video h2,
 	.card#timeline h2,
+	.card#reflections h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -1198,8 +1194,8 @@ const splitItem = (raw) => {
 		margin-bottom: 0;
 	}
 
-	/* 直播间独立成卡：去掉组件自带的下边距与最大宽度，由卡片接管间距 */
-	.live-card :global(.live-bili) {
+	/* 直播间移入家务事件单元格：去掉组件自带的下边距与最大宽度，由单元格接管尺寸 */
+	.event-live :global(.live-bili) {
 		margin-bottom: 0;
 		max-width: none;
 	}
@@ -2208,20 +2204,28 @@ const splitItem = (raw) => {
 		font-size: 15px;
 	}
 
+	/* 活动范围：地图铺满整张卡做底层，事件表半透明浮在上面 */
+	.card.side-map {
+		position: relative;
+		overflow: hidden;
+		min-height: 200px;
+	}
+
 	/* 活动范围：默认占位，点击后加载 Leaflet */
 	.map-facade {
+		/* 铺满整张卡片，作为事件表的背景层 */
+		position: absolute;
+		inset: 0;
+		height: auto;
 		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
-		position: relative;
 		z-index: 0;
-		/* 与右栏直播间同宽（320px），16:9 → 180px；栏宽若改，这里同步改 */
-		height: 180px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		border: 0;
-		border-radius: 6px;
+		border-radius: 0;
 		background: #050505;
-		box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+		box-shadow: none;
 	}
 
 	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0；高度沿用占位高度 */
@@ -2244,12 +2248,14 @@ const splitItem = (raw) => {
 		margin-top: 8px;
 	}
 
-	/* 事件快照在地图上方：单行排列，每格为“事件标题：事件内容” */
+	/* 事件快照完全透明，直接浮在地图上 */
 	.event-table-wrap {
-		/* 事件表移到地图下方，间距改到上侧 */
-		margin: 12px 0 0;
-		border: 1px solid #e5e7eb;
-		border-radius: 6px;
+		position: relative;
+		z-index: 1;
+		margin: 0;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
@@ -2265,7 +2271,7 @@ const splitItem = (raw) => {
 
 	.event-table td {
 		padding: 4px 8px;
-		text-align: left;
+		text-align: center;
 		vertical-align: top;
 		border-right: 1px solid #eef0f2;
 	}
@@ -2274,10 +2280,15 @@ const splitItem = (raw) => {
 		font-weight: 600;
 	}
 
-	/* 个人事件里的视频：收窄到 120px，避免把事件表的列撑大 */
+	/* 个人事件里的视频：与直播间同宽，两格视觉一致 */
 	.event-video {
-		margin-top: 4px;
-		max-width: 120px;
+		margin: 4px auto 0;
+		max-width: 180px;
+	}
+
+	/* 家务事件里的直播间：直播间底部还有标题与跳转链接，宽度与视频统一 */
+	.event-live {
+		max-width: 180px;
 	}
 
 	/* 世界事件只有直播间链接：与事件正文同行显示 */
@@ -2297,11 +2308,16 @@ const splitItem = (raw) => {
 	}
 
 	/* 单栏时地图与直播间同宽，沿用 16:9 即可同高；直播间最大宽 420px，对应高度封顶 236px */
+	/* 单栏时地图仍是整卡底层，只需保证卡片有足够高度透出地图 */
 	@media (max-width: 900px) {
+		.card.side-map {
+			min-height: 180px;
+		}
+
 		.map-facade {
 			height: auto;
-			aspect-ratio: 16 / 9;
-			max-height: 236px;
+			aspect-ratio: auto;
+			max-height: none;
 		}
 	}
 
