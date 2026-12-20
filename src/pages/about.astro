@@ -541,6 +541,27 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
+			<!-- 活动范围与事件表：横跨顶部第一排，宽一些才能放下七列事件与地图 -->
+			<section class="card side-map" id="map">
+				<h2>活动范围</h2>
+				<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
+				<div class="event-table-wrap">
+					<table class="event-table">
+						<tbody>
+							<tr>
+								{liveEvents.map((e) => (
+								<td>
+									<span class="event-type">{e.type}：</span>{e.text}
+									{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
+									{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
+								</td>
+							))}
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
 			<!-- 中栏：我的感悟 -->
 			<div class="col-side">
 				<!-- 我的感悟 -->
@@ -782,25 +803,6 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
-				<section class="card side-map" id="map">
-					<h2>活动范围</h2>
-					<div class="event-table-wrap">
-						<table class="event-table">
-							<tbody>
-								<tr>
-									{liveEvents.map((e) => (
-									<td>
-										<span class="event-type">{e.type}：</span>{e.text}
-										{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
-										{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
-									</td>
-								))}
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
-				</section>
 			</aside>
 
 			<!-- 资产：每月花费 / 每月收入 / 每月欠款，下接当月存款与物品 -->
@@ -1124,6 +1126,8 @@ const splitItem = (raw) => {
 		/* 左：我的经历；中：自我介绍 + 感悟；右：资产 / 技能 / 活动范围 */
 		grid-template-columns: 300px 320px minmax(0, 1fr);
 		column-gap: 21px;
+		/* 顶部活动范围横跨一排，与下方三栏之间留出间距 */
+		row-gap: 20px;
 		align-items: start;
 	}
 
@@ -1337,7 +1341,14 @@ const splitItem = (raw) => {
 	.card#skills { order: 1; }
 	.card#plan { order: 2; }
 	.card.assets { order: 3; }
-	.card.side-map { order: 4; }
+
+	/* 活动范围横跨顶部第一排，三栏整体下移一行 */
+	.card.side-map {
+		order: 4;
+		grid-column: 1 / -1;
+		grid-row: 1;
+		margin-bottom: 0;
+	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
 	.cards-row {
@@ -1363,17 +1374,17 @@ const splitItem = (raw) => {
 
 		.col-note {
 			grid-column: 1;
-			grid-row: 1 / span 2;
+			grid-row: 2 / span 2;
 		}
 
 		.col-side {
 			grid-column: 2;
-			grid-row: 1;
+			grid-row: 2;
 		}
 
 		.col-main {
 			grid-column: 2;
-			grid-row: 2;
+			grid-row: 3;
 		}
 	}
 
@@ -1394,6 +1405,13 @@ const splitItem = (raw) => {
 		.col-main {
 			grid-column: 1;
 			grid-row: auto;
+		}
+
+		/* 活动范围在单栏下回到普通卡片位置（order 4，排在最后一档） */
+		.card.side-map {
+			grid-column: 1;
+			grid-row: auto;
+			margin-bottom: 20px;
 		}
 
 		.col-main,
@@ -2215,7 +2233,8 @@ const splitItem = (raw) => {
 
 	/* 事件快照在地图上方：单行排列，每格为“事件标题：事件内容” */
 	.event-table-wrap {
-		margin: 0 0 12px;
+		/* 事件表移到地图下方，间距改到上侧 */
+		margin: 12px 0 0;
 		border: 1px solid #e5e7eb;
 		border-radius: 6px;
 		overflow-x: auto;
