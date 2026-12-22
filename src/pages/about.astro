@@ -571,7 +571,7 @@ const splitItem = (raw) => {
 				</div>
 			</section>
 
-			<!-- 左栏：自我介绍 + 我的经历（感悟已并入右栏） -->
+			<!-- 左栏：自我介绍 + 我的感悟 + 我的经历 -->
 			<aside class="col-note">
 				<!-- 自我介绍移到左栏顶部，排在直播间上面 -->
 				<section class="card intro" id="intro">
@@ -598,7 +598,34 @@ const splitItem = (raw) => {
 					</p>
 				</section>
 
-				<!-- 我的经历：紧接感悟，判断之后即是实际做过的事 -->
+				<!-- 我的感悟：夹在自我介绍与我的经历之间 -->
+				<section class="card note" id="reflections">
+					<h2>我的感悟</h2>
+					{latestReflections.map((ref, idx) => (
+						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+							<p class="note-meta">
+								{ref.pinned && <span class="note-pin">固定</span>}
+								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+							</p>
+							<ul class="note-records">
+								{ref.records.map((r) => (
+									<li>
+										<span class="note-rec-key">{r.category}</span>
+										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+									</li>
+								))}
+								{ref.insight && (
+									<li class="note-insight">
+										<span class="note-rec-val">{ref.insight}</span>
+									</li>
+								)}
+							</ul>
+						</div>
+					))}
+					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
+				</section>
+
+				<!-- 我的经历：接在感悟之后，判断之后即是实际做过的事 -->
 				<section class="card main-timeline" id="timeline">
 					<h2>我的经历</h2>
 					{
@@ -627,36 +654,9 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的感悟 + 我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
+			<!-- 右栏：我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
 			<aside class="col-main">
-				<!-- 我的感悟：并入右栏，排在谋划上面 -->
-				<section class="card note" id="reflections">
-					<h2>我的感悟</h2>
-					{latestReflections.map((ref, idx) => (
-						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">固定</span>}
-								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-							</p>
-							<ul class="note-records">
-								{ref.records.map((r) => (
-									<li>
-										<span class="note-rec-key">{r.category}</span>
-										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-									</li>
-								))}
-								{ref.insight && (
-									<li class="note-insight">
-										<span class="note-rec-val">{ref.insight}</span>
-									</li>
-								)}
-							</ul>
-						</div>
-					))}
-					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
-				</section>
-
-				<!-- 谋划排在感悟之后、资产之前 -->
+				<!-- 谋划排在资产前面 -->
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ForesightTable />
@@ -1110,8 +1110,7 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 感悟与谋划在右栏：与其他卡片一样靠自身下边距分隔；底色改为页面淡灰 */
-	.col-main .card#reflections,
+	/* 谋划在右栏：与其他卡片一样靠自身下边距分隔；底色改为页面淡灰 */
 	.col-main .card#plan {
 		margin-bottom: 20px;
 		background: #f4f4f4;
