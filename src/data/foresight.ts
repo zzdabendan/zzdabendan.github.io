@@ -15,12 +15,12 @@ export type ForesightProjectMeta = {
 };
 
 export const foresightProjectMeta: Record<string, ForesightProjectMeta> = {
-	体重: { title: '我要控制好体重', difficulty: '中', resource: '每天 1 小时 · 0 元' },
-	日常: { title: '我要运行好日常', difficulty: '低', resource: '每天 1 小时 · 0 元' },
-	职业: { title: '我要发展好职业', difficulty: '高', resource: '每天 2 小时 · 0 元' },
-	兼职: { title: '我要坚持兼职增收', difficulty: '中', resource: '每周 10 小时 · 月入 800 元' },
-	存款: { title: '我要按计划存钱', difficulty: '中', resource: '每月 800 元 · 3 年 3 万 · 10 年 10 万' },
-	买车: { title: '我要攒钱买车', difficulty: '高', resource: '累计 1 万元 · 约 1 年' },
+	体重: { title: '我应该怎么控制好体重？', difficulty: '中', resource: '每天 1 小时 · 0 元' },
+	日常: { title: '我应该怎么运行好日常？', difficulty: '低', resource: '每天 1 小时 · 0 元' },
+	职业: { title: '我应该怎么发展好职业？', difficulty: '高', resource: '每天 2 小时 · 0 元' },
+	兼职: { title: '我应该怎么坚持兼职增收？', difficulty: '中', resource: '每周 10 小时 · 月入 800 元' },
+	存款: { title: '我应该怎么按计划存钱？', difficulty: '中', resource: '每月 800 元 · 3 年 3 万 · 10 年 10 万' },
+	买车: { title: '我应该怎么攒钱买车？', difficulty: '高', resource: '累计 1 万元 · 约 1 年' },
 };
 
 export type ForesightColumn = {
