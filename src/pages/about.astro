@@ -6,7 +6,7 @@ import BiliVideo from '../components/BiliVideo.astro';
 import ForesightTable from '../components/ForesightTable.astro';
 import ArticleBody from '../components/ArticleBody.astro';
 import { reflections } from '../data/reflections';
-import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../data/skills';
+import { placeholderParts, skillParts, skillCosts, skillLevels, skillIncomes, getSkillDuration } from '../data/skills';
 
 // 中栏「我的感悟」：最近两篇按时间排在前面，固定的一篇放在最底部
 const pinnedReflections = reflections.filter((r) => r.pinned).slice(0, 1);
@@ -539,6 +539,7 @@ const splitItem = (raw) => {
 								const cost = skillCosts[tag.label];
 								const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 								const level = skillLevelOf(tag.label);
+								const income = skillIncomes[tag.label];
 								// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
 								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
@@ -564,6 +565,7 @@ const splitItem = (raw) => {
 									</details>
 										<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
 										<div class="skill-level">{level}</div>
+										{income && <div class="skill-income">{income}</div>}
 									</li>
 								);
 							})}
@@ -1364,12 +1366,12 @@ const splitItem = (raw) => {
 	}
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
-	/* 技能列表：三行多列矩阵——步骤折叠（标题为花费与累计时间）、技能名、熟练度；列随技能数量增加 */
+	/* 技能列表：四行多列矩阵——步骤折叠（标题为花费与累计时间）、技能名、熟练度、收入；列随技能数量增加 */
 	.skill-list {
 		position: relative;
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(3, auto);
+		grid-template-rows: repeat(4, auto);
 		align-content: start;
 		/* 列宽自适应：空间富余时各列等比撑满整行，空间不足时退回内容宽度并交给外层横向滚动 */
 		grid-auto-columns: minmax(min-content, 1fr);
@@ -1443,12 +1445,7 @@ const splitItem = (raw) => {
 		font-weight: 700;
 	}
 
-	/* 核心技能的柱状图用更深的水蓝色 */
-	.skill-list .skill-item.is-core::before {
-		background: #c9c9c9;
-	}
-
-	/* 能量管理与健康身心：柱状图用第三挡深灰（比普通 #e6e6e6、核心 #c9c9c9 更深一档），标记它们基准列的身份 */
+	/* 能量管理与健康身心：柱状图用第三挡深灰 #b3b3b3，标记它们基准列的身份；其余技能一律第一档浅灰 #e6e6e6 */
 	.skill-list .skill-item.is-base::before {
 		background: #b3b3b3;
 	}
@@ -1500,6 +1497,14 @@ const splitItem = (raw) => {
 		border-top: 1px solid #f0f0f0;
 		text-align: center;
 		color: #6b7280;
+	}
+
+	/* 收入：熟练度下面一行，与折叠标题里的花费（时间与钱）相对应，说明这项技能产出什么 */
+	.skill-list .skill-income {
+		margin: 0;
+		padding: 0 0 2px;
+		text-align: center;
+		white-space: nowrap;
 	}
 
 	.skill-list .skill-parts.is-empty {

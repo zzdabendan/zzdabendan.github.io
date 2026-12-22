@@ -24,6 +24,21 @@ export const skillParts: Record<string, string[]> = {
 
 export const placeholderParts = ['待填', '待填', '待填'];
 
+// 技能收入：与花费（投入的时间与钱）相对应，说明这项技能投入后产出什么；未列出的技能暂不显示收入行
+export const skillIncomes: Record<string, string> = {
+	能量管理: '行动力、恢复力',
+	思考能力: '思考点',
+	数据处理: '数据分析结果',
+	学习成长: '知识点',
+	亲密联系: '关系点',
+	写作能力: '作品',
+	声音能力: '话语',
+	小学初中: '成绩',
+	高中知识: '成绩',
+	大学知识: '成绩',
+	工作基础: '薪水、工作知识',
+};
+
 // 熟练度：默认有金额为「精通」、无金额为「胜任」；个别技能在此单独指定
 export const skillLevels: Record<string, string> = {
 	亲密联系: '高级新手',
