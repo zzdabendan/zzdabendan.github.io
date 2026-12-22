@@ -543,26 +543,27 @@ const splitItem = (raw) => {
 								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
 									<li
-										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label) }]}
+										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label) }]}
 										style={`--bar-height: ${barHeight}`}
 									>
+									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
+										<summary>
+											{cost ? (
+												<>
+													<span class="part-item">{cost.period}</span>
+													{duration && <span class="part-item">累计 {duration}</span>}
+													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
+												</>
+											) : (
+												<span class="part-item">步骤</span>
+											)}
+										</summary>
+										{(parts ?? placeholderParts).map((part) => (
+											<span class="part-item">{part}</span>
+										))}
+									</details>
 										<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
 										<div class="skill-level">{level}</div>
-										{cost ? (
-											<div class="skill-cost">
-												<span class="part-item">{cost.period}</span>
-												{duration && <span class="part-item">累计 {duration}</span>}
-												{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-											</div>
-										) : (
-											<div class="skill-cost is-placeholder" aria-hidden="true" />
-										)}
-										<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label)}>
-											<summary>步骤</summary>
-											{(parts ?? placeholderParts).map((part) => (
-												<span class="part-item">{part}</span>
-											))}
-										</details>
 									</li>
 								);
 							})}
@@ -1406,12 +1407,12 @@ const splitItem = (raw) => {
 	}
 
 	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
-	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
+	/* 技能列表：三行多列矩阵——步骤折叠（标题为花费与累计时间）、技能名、熟练度；列随技能数量增加 */
 	.skill-list {
 		position: relative;
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(4, auto);
+		grid-template-rows: repeat(3, auto);
 		align-content: start;
 		/* 列宽自适应：空间富余时各列等比撑满整行，空间不足时退回内容宽度并交给外层横向滚动 */
 		grid-auto-columns: minmax(min-content, 1fr);
@@ -1490,45 +1491,52 @@ const splitItem = (raw) => {
 		background: #c9c9c9;
 	}
 
-	/* 花费区：期间、金额、明细逐行居中显示；不再填色，只用一条细线与上方分开 */
-	.skill-list .skill-cost {
-		margin: 0 0 4px;
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-		text-align: center;
-	}
-	.skill-list .skill-cost.is-placeholder {
-		visibility: hidden;
+	/* 能量管理与健康身心：柱状图用第三挡深灰（比普通 #e6e6e6、核心 #c9c9c9 更深一档），标记它们基准列的身份 */
+	.skill-list .skill-item.is-base::before {
+		background: #b3b3b3;
 	}
 
-	/* 技能名独占一行：14px 加粗居中，不再带底色；不换行，给每列撑出最小宽度 */
+	/* 步骤折叠区：折叠标题就是花费与累计时间，点标题展开步骤；期间与累计都不折行 */
+	.skill-list .skill-parts {
+		padding: 0;
+		border-top: 0;
+	}
+
+	/* 折叠标题：花费与累计时间做成一条淡白标题带，加粗深色，与下面的步骤文字区分开 */
+	.skill-list .skill-parts > summary {
+		list-style: none;
+		cursor: pointer;
+		text-align: center;
+		font-size: 13px;
+		font-weight: 600;
+		color: #111111;
+		background: #ffffff;
+		border-radius: 4px;
+		padding: 2px 4px;
+		margin-bottom: 4px;
+		user-select: none;
+		white-space: nowrap;
+	}
+
+	/* 去掉浏览器默认的小三角，标题带本身就是折叠开关 */
+	.skill-list .skill-parts > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* 技能名独占一行：14px 加粗居中，与上方步骤内容用一条细线分开；不换行，给每列撑出最小宽度 */
 	.skill-list .skill-name {
 		display: block;
 		font-size: 14px;
 		font-weight: 600;
-		padding: 2px 3px;
+		padding: 3px 3px 2px;
 		margin-bottom: 4px;
+		border-top: 1px solid #f0f0f0;
 		text-align: center;
 		border-radius: 4px;
 		white-space: nowrap;
 	}
 
-	/* 步骤区：不再填色，只用一条细线与「步骤」二字做开关；默认折叠，点「步骤」展开 */
-	.skill-list .skill-parts {
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-	}
-
-	.skill-list .skill-parts > summary {
-		cursor: pointer;
-		text-align: center;
-		font-size: 12px;
-		font-weight: 600;
-		color: #4b5563;
-		user-select: none;
-	}
-
-	/* 熟练度：第二行，弱化成浅灰小字，只用细线与技能名分开 */
+	/* 熟练度：放在最底一行，弱化成浅灰小字，只用细线与技能名分开 */
 	.skill-list .skill-level {
 		margin: 0 0 4px;
 		padding: 3px 0 0;
@@ -1541,9 +1549,8 @@ const splitItem = (raw) => {
 		color: #9ca3af;
 	}
 
-	/* 构成项与花费行都逐项独占一行 */
-	.skill-list .skill-parts .part-item,
-	.skill-list .skill-cost .part-item {
+	/* 折叠标题与步骤项都逐项独占一行 */
+	.skill-list .skill-parts .part-item {
 		display: block;
 	}
 
@@ -1554,8 +1561,6 @@ const splitItem = (raw) => {
 		text-align: center;
 		white-space: nowrap;
 	}
-
-	/* 花费区：期间、金额、明细逐行显示，与步骤同为正文样式，无标题 */
 
 	.skill-tag {
 		color: #1f2933;

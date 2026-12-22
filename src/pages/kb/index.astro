@@ -1,20 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBody from '../../components/ArticleBody.astro';
 import ArticleList from '../../components/ArticleList.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { placeholderParts, skillParts, skillCosts, skillLevels, getSkillDuration } from '../../data/skills';
 
-// 知识库首页：左栏文章列表 / 右栏技能列表
+// 知识库首页：左栏文章列表 / 右栏导读
 const all = await getCollection('kb');
 
-// 技能列表：平铺展示，个人技能在前，学校与工作技能按原顺序放在最后
-const skillItems = [...all].sort(
-	(a, b) => Number(a.data.category === '社会') - Number(b.data.category === '社会') || a.data.order - b.data.order
-);
-
-// 左栏文章列表：仍按分类分组（导航用途，与文章详情页保持一致）
+// 左栏文章列表：按分类分组（导航用途，与文章详情页保持一致）
 const sidebarGroups = ['个人', '社会'].map((category) => ({
 	category,
 	items: all
@@ -22,9 +15,6 @@ const sidebarGroups = ['个人', '社会'].map((category) => ({
 		.sort((a, b) => a.data.order - b.data.order)
 		.map((a) => ({ id: a.id, title: a.data.title })),
 }));
-
-// 收集全部标签（去重）
-const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 ---
 
 <BaseLayout title="知识库 - 邹兆廷" description="个人知识库文章导航" paper={false}>
@@ -32,99 +22,16 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		<!-- 左栏：文章列表 -->
 		<ArticleList groups={sidebarGroups} />
 
-		<!-- 右栏：导读 + 技能列表 -->
-			<main class="kb-content">
-				<h1 class="article-h1">知识库</h1>
-				<p class="kb-stats">共 {all.length} 篇</p>
+		<!-- 右栏：标题 + 搜索 + 一句欢迎语，原技能展示已移除 -->
+		<main class="kb-content">
+			<h1 class="article-h1">知识库</h1>
+			<p class="kb-stats">共 {all.length} 篇</p>
 
-				<SearchBox />
+			<SearchBox />
 
-				{
-					allTags.length > 0 && (
-						<div class="tag-bar">
-							<span class="tag-label">标签：</span>
-							{allTags.map((tag) => (
-								<button class="tag-btn" data-tag={tag}>
-									{tag}
-								</button>
-							))}
-							<button class="tag-btn tag-clear" data-tag="">全部</button>
-						</div>
-					)
-				}
-
-			<ArticleBody>
-				<section data-skill-region>
-							<div class="kb-links" data-skill-scroller>
-									<ul class="kb-table">
-										{skillItems.map((article) => {
-											const parts = skillParts[article.data.title];
-											const cost = skillCosts[article.data.title];
-										const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
-											const level = skillLevels[article.data.title] ?? (cost?.amount !== undefined ? '精通' : '胜任');
-											// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
-											const barHeight =
-												level === '专家' ? '100%' :
-												level === '精通' ? '80%' :
-												level === '胜任' ? '60%' :
-												level === '高级新手' ? '40%' : '20%';
-											return (
-												<li
-													class:list={['kb-skill', 'kb-col', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(article.data.title) }]}
-													style={`--bar-height: ${barHeight}`}
-													data-tags={JSON.stringify(article.data.tags ?? [])}
-												>
-													<a href={`/kb/${article.id}/`} class="kb-link">
-														{article.data.title}
-													</a>
-													<div class="kb-level">{level}</div>
-													{cost ? (
-														<div class="kb-cost">
-															<span class="part-item">{cost.period}</span>
-														{duration && <span class="part-item">累计 {duration}</span>}
-															{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-														</div>
-													) : (
-														<div class="kb-cost is-placeholder" aria-hidden="true" />
-													)}
-													<details class:list={['kb-parts', { 'is-empty': !parts }]} open={['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(article.data.title)}>
-														<summary>步骤</summary>
-														{(parts ?? placeholderParts).map((part) => (
-															<span class="part-item">{part}</span>
-														))}
-													</details>
-												</li>
-											);
-										})}
-									</ul>
-								</div>
-				</section>
-
-			</ArticleBody>
+			<p class="kb-welcome">欢迎观看知识库</p>
 		</main>
 	</div>
-
-	<script is:inline>
-		// 标签筛选：点击标签显示对应文章，点击"全部"恢复
-		document.addEventListener('DOMContentLoaded', () => {
-			const btns = document.querySelectorAll('.tag-btn');
-			const cols = document.querySelectorAll('.kb-col');
-
-			btns.forEach((btn) => {
-				btn.addEventListener('click', () => {
-					const tag = btn.dataset.tag;
-					btns.forEach((b) => b.classList.remove('active'));
-					btn.classList.add('active');
-
-					// 每个技能是一个 li 条目：整条目按 data-tags 显隐
-					cols.forEach((col) => {
-						const tags = JSON.parse(col.dataset.tags || '[]');
-						col.style.display = !tag || tags.includes(tag) ? '' : 'none';
-					});
-				});
-			});
-		});
-	</script>
 </BaseLayout>
 
 <style is:global>
@@ -170,188 +77,12 @@ const allTags = [...new Set(all.flatMap((a) => a.data.tags ?? []))];
 		border-bottom: 1px solid #e5e7eb;
 	}
 
-	.kb-links { min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 6px 8px 14px; }
-
-	/* 技能列表：四行多列矩阵——技能名、熟练度、花费、步骤；列随技能数量增加 */
-	.kb-table {
-		display: grid;
-		grid-auto-flow: column;
-		grid-template-rows: repeat(4, auto);
-		align-content: start;
-		grid-auto-columns: max-content;
-		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
-		column-gap: 0;
-		list-style: none;
-		padding: 0;
-		margin: 8px 0 24px;
-		/* 宽度由内容决定，超出时交给外层横向滚动 */
-		width: max-content;
-		font-size: 13px;
-		line-height: 1.5;
-		color: #1f2933;
-	}
-
-	/* 技能列：不做卡片，只靠左侧一条竖线分隔；subgrid 让列内四行仍与整行轨道对齐 */
-	.kb-table .kb-skill {
-		position: relative;
-		overflow: hidden;
-		display: grid;
-		grid-template-rows: subgrid;
-		grid-row: 1 / -1;
-		padding: 2px 8px;
-		border-left: 1px solid #ededed;
-	}
-
-	/* 熟练度「柱状图」：从底部升起的蓝色色块，高度由 --bar-height 控制 */
-	.kb-table .kb-skill::before {
-		content: '';
-		position: absolute;
-		left: 6px;
-		right: 6px;
-		bottom: 2px;
-		height: var(--bar-height, 20%);
-		background: rgba(56, 189, 248, 0.22);
-		border-radius: 4px;
-		z-index: 0;
-		pointer-events: none;
-	}
-
-	/* 内容浮在柱状图之上 */
-	.kb-table .kb-skill > * {
-		position: relative;
-		z-index: 1;
-	}
-
-	.kb-table .kb-skill:first-child {
-		border-left: 0;
-		padding-left: 2px;
-	}
-
-	/* 核心技能：仅靠加粗标题与更深的蓝色柱区分 */
-	.kb-table .kb-skill.is-core .kb-link {
-		font-weight: 700;
-	}
-
-	.kb-table .kb-skill.is-core::before {
-		background: rgba(20, 151, 215, 0.64);
-	}
-
-	/* 花费区：期间、金额逐行居中显示；只用一条细线与上方分开 */
-	.kb-table .kb-cost {
-		margin: 0 0 4px;
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-		text-align: center;
-	}
-	.kb-table .kb-cost.is-placeholder {
-		visibility: hidden;
-	}
-
-	/* 技能名独占一行：14px 加粗居中，不带底色 */
-	.kb-table .kb-link {
-		display: block;
-		font-size: 14px;
-		font-weight: 600;
-		padding: 2px 3px;
-		margin-bottom: 4px;
-		text-align: center;
-		border-radius: 4px;
-	}
-
-	/* 步骤区：只用一条细线与「步骤」二字做开关；默认折叠，点「步骤」展开 */
-	.kb-table .kb-parts {
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-	}
-
-	.kb-table .kb-parts > summary {
-		cursor: pointer;
-		text-align: center;
-		font-size: 12px;
-		font-weight: 600;
-		color: #4b5563;
-		user-select: none;
-	}
-
-	/* 熟练度：第二行，弱化成浅灰小字，只用细线与技能名分开 */
-	.kb-table .kb-level {
-		margin: 0 0 4px;
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-		text-align: center;
-		color: #6b7280;
-	}
-
-	.kb-table .kb-parts.is-empty {
-		color: #9ca3af;
-	}
-
-	/* 构成项每项独占一行；花费行同样逐项独占一行 */
-	.kb-table .kb-parts .part-item,
-	.kb-table .kb-cost .part-item {
-		display: block;
-	}
-
-	/* 步骤项：白底黑字，每项之间留小间距；文字居中 */
-	.kb-table .kb-parts .part-item {
-		padding: 1px 3px;
-		margin-bottom: 2px;
-		text-align: center;
-		white-space: nowrap;
-	}
-
-	/* 技能名链接：深灰正文色，悬浮下划线，与关于页一致 */
-	.kb-links .kb-link {
-		color: #1f2933;
-		text-decoration: none;
-	}
-
-	.kb-links .kb-link:hover {
-		color: #1f2933;
-		text-decoration: underline;
-	}
-
-	/* 标签栏 */
-	.tag-bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 24px;
-		align-items: center;
-	}
-
-	.tag-label {
-		font-size: 13px;
+	/* 欢迎语：一句话即可，浅灰静态文字，不抢左侧导航 */
+	.kb-welcome {
+		margin: 4px 0 0;
+		font-size: 15px;
+		line-height: 1.9;
 		color: var(--muted);
-	}
-
-	.tag-btn {
-		font-size: 13px;
-		padding: 4px 10px;
-		border-radius: 4px;
-		background: #ececec;
-		color: var(--text);
-		cursor: pointer;
-		border: none;
-		transition: background 0.15s;
-	}
-
-	.tag-btn:hover {
-		background: #e5dfd8;
-	}
-
-	.tag-btn.active {
-		background: #d1d5db;
-		font-weight: 600;
-	}
-
-	.tag-clear {
-		background: transparent;
-		color: var(--muted);
-	}
-
-	.tag-clear:hover {
-		background: #ececec;
 	}
 
 	/* 响应式 */
