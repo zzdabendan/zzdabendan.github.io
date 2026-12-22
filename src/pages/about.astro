@@ -571,38 +571,7 @@ const splitItem = (raw) => {
 				</div>
 			</section>
 
-			<!-- 中栏：我的感悟 -->
-			<div class="col-side">
-				<!-- 我的感悟 -->
-				<section class="card note" id="reflections">
-					<h2>我的感悟</h2>
-					{latestReflections.map((ref, idx) => (
-						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">固定</span>}
-								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-							</p>
-							<ul class="note-records">
-								{ref.records.map((r) => (
-									<li>
-										<span class="note-rec-key">{r.category}</span>
-										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-									</li>
-								))}
-								{ref.insight && (
-									<li class="note-insight">
-										<span class="note-rec-val">{ref.insight}</span>
-									</li>
-								)}
-							</ul>
-						</div>
-					))}
-					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
-				</section>
-
-			</div>
-
-			<!-- 左栏：自我介绍 + 直播间 + 我的经历 -->
+			<!-- 左栏：自我介绍 + 我的经历（感悟已并入右栏） -->
 			<aside class="col-note">
 				<!-- 自我介绍移到左栏顶部，排在直播间上面 -->
 				<section class="card intro" id="intro">
@@ -658,9 +627,36 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
+			<!-- 右栏：我的感悟 + 我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
 			<aside class="col-main">
-				<!-- 谋划排在资产与技能之后 -->
+				<!-- 我的感悟：并入右栏，排在谋划上面 -->
+				<section class="card note" id="reflections">
+					<h2>我的感悟</h2>
+					{latestReflections.map((ref, idx) => (
+						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+							<p class="note-meta">
+								{ref.pinned && <span class="note-pin">固定</span>}
+								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+							</p>
+							<ul class="note-records">
+								{ref.records.map((r) => (
+									<li>
+										<span class="note-rec-key">{r.category}</span>
+										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+									</li>
+								))}
+								{ref.insight && (
+									<li class="note-insight">
+										<span class="note-rec-val">{ref.insight}</span>
+									</li>
+								)}
+							</ul>
+						</div>
+					))}
+					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
+				</section>
+
+				<!-- 谋划排在感悟之后、资产之前 -->
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ForesightTable />
@@ -1054,10 +1050,10 @@ const splitItem = (raw) => {
 
 	.cols {
 		display: grid;
-		/* 左：我的经历；中：自我介绍 + 感悟；右：资产 / 技能 / 活动范围 */
-		grid-template-columns: 300px 320px minmax(0, 1fr);
+		/* 两栏：左我的经历 / 自我介绍；右感悟 + 谋划 + 资产（活动范围、技能横跨顶部两排） */
+		grid-template-columns: 300px minmax(0, 1fr);
 		column-gap: 21px;
-		/* 顶部活动范围横跨一排，与下方三栏之间留出间距 */
+		/* 顶部活动范围横跨一排，与下方两栏之间留出间距 */
 		row-gap: 20px;
 		align-items: start;
 	}
@@ -1085,34 +1081,13 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：资产 / 技能 / 谋划 / 活动范围 */
+	/* 右栏：感悟 / 谋划 / 资产（原中栏感悟并入，三栏收成两栏） */
 	.col-main {
-		grid-column: 3;
+		grid-column: 2;
 		grid-row: 3;
 		/* 内容依次纵向排列；不加白底与内边距，与右栏感悟谋划保持一致 */
 		display: flex;
 		flex-direction: column;
-	}
-
-	.col-side {
-		grid-column: 2;
-		grid-row: 3;
-		/* 窄栏内容已超过一屏，取消吸顶以免底部被裁掉 */
-		position: static;
-		/* 直接用页面淡灰底色，不再加托底面板 */
-		display: grid;
-		gap: 10px;
-		align-content: start;
-		background: #f4f4f4;
-		border-radius: 10px;
-		padding: 10px;
-	}
-
-	/* 面板内的三张卡片：底色与页面背景一致，缝隙不再区分层次 */
-	.col-side .card {
-		margin-bottom: 0;
-		background: #f4f4f4;
-		border-color: #e8e8e8;
 	}
 
 	/* 左栏：我的经历，间距与其他卡片一致 */
@@ -1135,16 +1110,13 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 谋划卡移入右栏后：与其他卡片一样靠自身下边距分隔；底色改为页面淡灰 */
+	/* 感悟与谋划在右栏：与其他卡片一样靠自身下边距分隔；底色改为页面淡灰 */
+	.col-main .card#reflections,
 	.col-main .card#plan {
 		margin-bottom: 20px;
 		background: #f4f4f4;
 		border-color: transparent;
 	}
-
-	/* 中栏卡片之间靠卡片自身下边距分隔，不再需要额外规则 */
-
-	/* 中栏卡片之间由 grid gap 统一控制间距 */
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
 	.note-meta {
@@ -1301,8 +1273,7 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 平板也保持三栏：左经历 / 中自我介绍感悟 / 右资产技能（中栏收窄，把空间让给右栏） */
-	/* 平板改两栏：左列我的经历，右列自我介绍 + 感悟，下接谋划、资产、技能与活动范围 */
+	/* 平板改两栏：左列自我介绍与经历，右列感悟 + 谋划 + 资产 */
 	@media (max-width: 1320px) {
 		.cols {
 			grid-template-columns: 240px minmax(0, 1fr);
@@ -1311,17 +1282,12 @@ const splitItem = (raw) => {
 
 		.col-note {
 			grid-column: 1;
-			grid-row: 3 / span 2;
-		}
-
-		.col-side {
-			grid-column: 2;
 			grid-row: 3;
 		}
 
 		.col-main {
 			grid-column: 2;
-			grid-row: 4;
+			grid-row: 3;
 		}
 	}
 
@@ -1336,8 +1302,7 @@ const splitItem = (raw) => {
 			padding: 12px;
 		}
 
-		/* 单栏下三栏都回到第 1 列，避免沿用桌面的列号生成隐式列而撑破宽度 */
-		.col-side,
+		/* 单栏下两栏都回到第 1 列，避免沿用桌面的列号生成隐式列而撑破宽度 */
 		.col-note,
 		.col-main {
 			grid-column: 1;
@@ -1363,14 +1328,7 @@ const splitItem = (raw) => {
 			display: contents;
 		}
 
-		/* 左栏保留淡灰面板包裹，改为普通块级参与单栏堆叠，并补齐与下一栏的间距 */
-		.col-side {
-			display: grid;
-			min-width: 0;
-			margin-bottom: 20px;
-		}
-
-		/* 单栏后卡片间距全靠自身下边距，中栏卡片原本靠 grid gap，需要补回 */
+		/* 单栏后卡片间距全靠自身下边距，左栏卡片原本靠 grid gap，需要补回 */
 		.col-note .card {
 			margin-bottom: 20px;
 		}
