@@ -2066,26 +2066,18 @@ const splitItem = (raw) => {
 		font-size: 15px;
 	}
 
-	/* 活动范围：地图铺满整张卡做底层，事件表半透明浮在上面 */
-	.card.side-map {
-		position: relative;
-		overflow: hidden;
-		min-height: 200px;
-	}
-
+	/* 活动范围：地图与事件表都回到普通文档流，地图在上、事件表在下，不再重叠 */
 	/* 活动范围：默认占位，点击后加载 Leaflet */
 	.map-facade {
-		/* 铺满整张卡片，作为事件表的背景层 */
-		position: absolute;
-		inset: 0;
-		height: auto;
-		/* 建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
+		/* 相对定位不参与重叠，只为建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
+		position: relative;
 		z-index: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		height: 220px;
 		border: 0;
-		border-radius: 0;
+		border-radius: 6px;
 		background: #050505;
 		box-shadow: none;
 	}
@@ -2110,14 +2102,9 @@ const splitItem = (raw) => {
 		margin-top: 8px;
 	}
 
-	/* 事件快照完全透明，直接浮在地图上 */
+	/* 事件快照：普通文档流，排在地图下面，卡片白底黑字 */
 	.event-table-wrap {
-		position: relative;
-		z-index: 1;
-		margin: 0;
-		background: transparent;
-		border: 0;
-		border-radius: 0;
+		margin: 12px 0 0;
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
@@ -2171,17 +2158,10 @@ const splitItem = (raw) => {
 		border-right: 0;
 	}
 
-	/* 单栏时地图与直播间同宽，沿用 16:9 即可同高；直播间最大宽 420px，对应高度封顶 236px */
-	/* 单栏时地图仍是整卡底层，只需保证卡片有足够高度透出地图 */
+	/* 单栏时地图仍是独立一块，高度略收，事件表照常排在下面 */
 	@media (max-width: 900px) {
-		.card.side-map {
-			min-height: 180px;
-		}
-
 		.map-facade {
-			height: auto;
-			aspect-ratio: auto;
-			max-height: none;
+			height: 180px;
 		}
 	}
 
