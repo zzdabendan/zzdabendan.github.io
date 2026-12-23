@@ -547,6 +547,7 @@ const splitItem = (raw) => {
 										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label) }]}
 										style={`--bar-height: ${barHeight}`}
 									>
+									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
 									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
 										<summary>
 											{cost ? (
@@ -563,7 +564,6 @@ const splitItem = (raw) => {
 											<span class="part-item">{part}</span>
 										))}
 									</details>
-										<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
 										<div class="skill-level">{level}</div>
 										{income && <div class="skill-income">{income}</div>}
 									</li>
@@ -1472,14 +1472,13 @@ const splitItem = (raw) => {
 		display: none;
 	}
 
-	/* 技能名独占一行：14px 加粗居中，与上方步骤内容用一条细线分开；不换行，给每列撑出最小宽度 */
+	/* 技能名放在列首：14px 加粗居中，作为整列的标题，不再画顶部细线 */
 	.skill-list .skill-name {
 		display: block;
 		font-size: 14px;
 		font-weight: 600;
-		padding: 3px 3px 2px;
+		padding: 0 3px 2px;
 		margin-bottom: 4px;
-		border-top: 1px solid #f0f0f0;
 		text-align: center;
 		border-radius: 4px;
 		white-space: nowrap;
