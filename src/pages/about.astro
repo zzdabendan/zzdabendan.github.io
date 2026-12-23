@@ -1239,10 +1239,7 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 宽栏顺序：我的技能 → 我的谋划 → 我的资产（资金）→ 活动范围 */
-	.card#skills { order: 1; }
-	.card#plan { order: 2; }
-	.card.assets { order: 3; }
+	/* 卡片顺序已改由 DOM 顺序决定（资产在谋划上面），不再用 order 覆盖，避免样式与结构不一致 */
 
 	/* 活动范围横跨顶部第一排，技能紧随其后独占第二排，三栏整体下移 */
 	.card.side-map {
