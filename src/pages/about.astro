@@ -572,6 +572,73 @@ const splitItem = (raw) => {
 						</ul>
 				</div>
 			</section>
+			<section class="card assets" id="assets">
+				<h2>我的资产</h2>
+				<div class="cards-row">
+					<details class="zone tone-rmb card-money" open style="order: 3">
+						<summary class="zone-title">资金</summary>
+						<details class:list={['money-section', { 'has-items': incomeRows.length > 0 }]}>
+							<summary><span>收入</span><span>{totalIncome}</span></summary>
+							<ul class="item-list">
+								{incomeRows.map((r) => (
+									<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
+								))}
+							</ul>
+						</details>
+						<details class:list={['money-section', { 'has-items': fixedCost.items.length > 0 }]}>
+							<summary><span>花费</span><span>{fixedTotal}</span></summary>
+							<ul class="item-list">
+								{fixedCost.items.map((r) => (
+									<li><span>{r.label}</span><span class="num">{r.value}</span></li>
+								))}
+							</ul>
+						</details>
+						<details class:list={['money-section', { 'has-items': debtRows.length > 0 }]}>
+							<summary><span>欠款</span><span>{totalDebt}</span></summary>
+							<ul class="item-list">
+								{debtRows.map((r) => (
+									<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
+								))}
+							</ul>
+						</details>
+						<details class:list={['money-section', { 'has-items': depositRows.length > 0 }]}>
+							<summary><span>存款</span><span>{totalDeposit}</span></summary>
+							<ul class="item-list">
+								{depositRows.map((r) => (
+									<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
+								))}
+							</ul>
+						</details>
+					</details>
+					{categories.flatMap((cat) =>
+						(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
+							.filter((zone) => zone.items.length > 0)
+							.map((zone) => (
+								<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
+									<summary class="zone-title">
+										{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
+										<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
+									</summary>
+									{zoneStates(zone).map((state) => (
+										<details class:list={['item-section', { 'has-items': state.items.length > 0 }]} open={zone.name === '身体' && state.label === '使用'}>
+											<summary><span>{state.label}</span><span>{state.items.length}</span></summary>
+											{state.items.length > 0 && (
+												<ul class="item-list">
+													{state.items.map((item) => {
+														const { name, value } = splitItem(item);
+														return (
+															<li><span>{name}</span>{value && <span class="num">{value}</span>}</li>
+														);
+													})}
+												</ul>
+											)}
+										</details>
+									))}
+								</details>
+							))
+					)}
+				</div>
+			</section>
 
 			<!-- 左栏：自我介绍 + 我的感悟 + 我的经历 -->
 			<aside class="col-note">
@@ -599,7 +666,6 @@ const splitItem = (raw) => {
 						))}
 					</p>
 				</section>
-
 				<!-- 我的感悟：夹在自我介绍与我的经历之间 -->
 				<section class="card note" id="reflections">
 					<h2>我的感悟</h2>
@@ -656,79 +722,16 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的资产（资金）+ 我的谋划；技能与活动范围已上移独占整排 -->
+			<!-- 右栏：我的谋划 + 一天的用法；资产已上移，紧跟技能独占整排 -->
 			<aside class="col-main">
-				<section class="card assets" id="assets">
-					<h2>我的资产</h2>
-					<div class="cards-row">
-						<details class="zone tone-rmb card-money" open style="order: 3">
-							<summary class="zone-title">资金</summary>
-							<details class:list={['money-section', { 'has-items': incomeRows.length > 0 }]}>
-								<summary><span>收入</span><span>{totalIncome}</span></summary>
-								<ul class="item-list">
-									{incomeRows.map((r) => (
-										<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
-									))}
-								</ul>
-							</details>
-							<details class:list={['money-section', { 'has-items': fixedCost.items.length > 0 }]}>
-								<summary><span>花费</span><span>{fixedTotal}</span></summary>
-								<ul class="item-list">
-									{fixedCost.items.map((r) => (
-										<li><span>{r.label}</span><span class="num">{r.value}</span></li>
-									))}
-								</ul>
-							</details>
-							<details class:list={['money-section', { 'has-items': debtRows.length > 0 }]}>
-								<summary><span>欠款</span><span>{totalDebt}</span></summary>
-								<ul class="item-list">
-									{debtRows.map((r) => (
-										<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
-									))}
-								</ul>
-							</details>
-							<details class:list={['money-section', { 'has-items': depositRows.length > 0 }]}>
-								<summary><span>存款</span><span>{totalDeposit}</span></summary>
-								<ul class="item-list">
-									{depositRows.map((r) => (
-										<li class:list={[{ 'is-zero': r.value === 0 }]}><span>{r.label}</span><span class="num">{r.value}</span></li>
-									))}
-								</ul>
-							</details>
-						</details>
-						{categories.flatMap((cat) =>
-							(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
-								.filter((zone) => zone.items.length > 0)
-								.map((zone) => (
-									<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
-										<summary class="zone-title">
-											{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
-											<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
-										</summary>
-										{zoneStates(zone).map((state) => (
-											<details class:list={['item-section', { 'has-items': state.items.length > 0 }]} open={zone.name === '身体' && state.label === '使用'}>
-												<summary><span>{state.label}</span><span>{state.items.length}</span></summary>
-												{state.items.length > 0 && (
-													<ul class="item-list">
-														{state.items.map((item) => {
-															const { name, value } = splitItem(item);
-															return (
-																<li><span>{name}</span>{value && <span class="num">{value}</span>}</li>
-															);
-														})}
-													</ul>
-												)}
-											</details>
-										))}
-									</details>
-								))
-						)}
-					</div>
-				</section>
-
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
 					<ForesightTable />
+				</section>
+
+				<section class="card note" id="daily-usage">
+					<h2>一天的用法</h2>
+					<p class="usage-text">从起床开始，我会使用力气控制肢体重心，维稳呼吸，将行动和思想专注结合，直到晚上 21 点准备床铺，23 点睡觉。</p>
 				</section>
 
 			</aside>
@@ -1067,8 +1070,8 @@ const splitItem = (raw) => {
 		scroll-behavior: smooth;
 	}
 
-	/* 右栏卡片顶部不留额外间距 */
-	.col-main .card.assets {
+	/* 资产卡：淡灰底、无内边距，与技能卡同一视觉语言 */
+	.card#assets {
 		margin-top: 0;
 		padding: 0;
 		background: #f4f4f4;
@@ -1081,19 +1084,19 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：资产（资金）在上、谋划在下，纵向排列 */
+	/* 右栏：只剩下方的谋划 */
 	.col-main {
 		grid-column: 2;
-		grid-row: 3;
-		/* 内容依次纵向排列；不加白底与内边距，与右栏感悟谋划保持一致 */
+		grid-row: 4;
+		/* 内容依次纵向排列；不加白底与内边距 */
 		display: flex;
 		flex-direction: column;
 	}
 
-	/* 左栏：我的经历，间距与其他卡片一致 */
+	/* 左栏：自我介绍、感悟与经历，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 1;
-		grid-row: 3;
+		grid-row: 4;
 		display: grid;
 		gap: 20px;
 		align-content: start;
@@ -1110,11 +1113,20 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 谋划在右栏：与其他卡片一样靠自身下边距分隔；底色改为页面淡灰 */
-	.col-main .card#plan {
+	/* 谋划与一天的用法在右栏：与上方卡片同样用页面淡灰底，靠自身下边距分隔 */
+	.col-main .card#plan,
+	.col-main .card#daily-usage {
 		margin-bottom: 20px;
 		background: #f4f4f4;
 		border-color: transparent;
+	}
+
+	/* 一天的用法正文：普通段落，说明力气、呼吸与专注怎么落到一天里 */
+	.usage-text {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.8;
+		color: #444444;
 	}
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
@@ -1239,11 +1251,10 @@ const splitItem = (raw) => {
 		color: #2563eb;
 	}
 
-	/* 卡片顺序已改由 DOM 顺序决定（资产在谋划上面），不再用 order 覆盖，避免样式与结构不一致 */
+	/* 卡片顺序已改由 DOM 顺序决定，不再用 order 覆盖，避免样式与结构不一致 */
 
-	/* 活动范围横跨顶部第一排，技能紧随其后独占第二排，三栏整体下移 */
+	/* 活动范围横跨顶部第一排，技能紧随其后独占第二排，资产紧随技能独占第三排 */
 	.card.side-map {
-		order: 4;
 		grid-column: 1 / -1;
 		grid-row: 1;
 		margin-bottom: 0;
@@ -1252,6 +1263,13 @@ const splitItem = (raw) => {
 	.card#skills {
 		grid-column: 1 / -1;
 		grid-row: 2;
+		margin-bottom: 0;
+	}
+
+	/* 资产脱离两栏，横跨整排放在技能下面 */
+	.card#assets {
+		grid-column: 1 / -1;
+		grid-row: 3;
 		margin-bottom: 0;
 	}
 
@@ -1269,7 +1287,7 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 平板改两栏：左列自我介绍与经历，右列感悟 + 谋划 + 资产 */
+	/* 平板改两栏：左列自我介绍与经历，右列谋划；资产已在上面整排 */
 	@media (max-width: 1320px) {
 		.cols {
 			grid-template-columns: 240px minmax(0, 1fr);
@@ -1278,12 +1296,12 @@ const splitItem = (raw) => {
 
 		.col-note {
 			grid-column: 1;
-			grid-row: 3;
+			grid-row: 4;
 		}
 
 		.col-main {
 			grid-column: 2;
-			grid-row: 3;
+			grid-row: 4;
 		}
 	}
 
@@ -1305,15 +1323,20 @@ const splitItem = (raw) => {
 			grid-row: auto;
 		}
 
-		/* 活动范围在单栏下回到普通卡片位置（order 4，排在最后一档） */
+		/* 单栏下三张整宽卡都回到自动行，按文档顺序排列 */
 		.card.side-map {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;
 		}
 
-		/* 技能卡在单栏下也回到文档流，顺序由 order 1 决定 */
 		.card#skills {
+			grid-column: 1;
+			grid-row: auto;
+			margin-bottom: 20px;
+		}
+
+		.card#assets {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;
