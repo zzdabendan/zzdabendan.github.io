@@ -656,14 +656,8 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的谋划 + 我的资产（资金）；技能与活动范围已上移独占整排 -->
+			<!-- 右栏：我的资产（资金）+ 我的谋划；技能与活动范围已上移独占整排 -->
 			<aside class="col-main">
-				<!-- 谋划排在资产前面 -->
-				<section class="card note" id="plan">
-					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-					<ForesightTable />
-				</section>
-
 				<section class="card assets" id="assets">
 					<h2>我的资产</h2>
 					<div class="cards-row">
@@ -732,9 +726,13 @@ const splitItem = (raw) => {
 					</div>
 				</section>
 
+				<section class="card note" id="plan">
+					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
+					<ForesightTable />
+				</section>
+
 			</aside>
 
-			<!-- 资产：每月花费 / 每月收入 / 每月欠款，下接当月存款与物品 -->
 		</div>
 	</article>
 
@@ -1083,7 +1081,7 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：感悟 / 谋划 / 资产（原中栏感悟并入，三栏收成两栏） */
+	/* 右栏：资产（资金）在上、谋划在下，纵向排列 */
 	.col-main {
 		grid-column: 2;
 		grid-row: 3;
