@@ -731,7 +731,16 @@ const splitItem = (raw) => {
 
 				<section class="card note" id="daily-usage">
 					<h2>一天的用法</h2>
-					<p class="usage-text">从起床开始，我会使用力气控制肢体重心，维稳呼吸，将行动和思想专注结合，直到晚上 21 点准备床铺，23 点睡觉。</p>
+					<ol class="usage-list">
+					<li>固定早上 7 点起床</li>
+					<li>我会使用力气控制肢体重心，维稳呼吸，将行动和思想专注结合</li>
+					<li>我会准备好一天三餐和饮用水</li>
+					<li>我会准备好身上需要穿戴的物品衣物</li>
+					<li>我会准备好清洁物品，将个人清洁完毕</li>
+					<li>我会准备好出行物品</li>
+					<li>直到晚上 21 点准备床铺</li>
+					<li>23 点睡觉</li>
+				</ol>
 				</section>
 
 			</aside>
@@ -1121,12 +1130,21 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 一天的用法正文：普通段落，说明力气、呼吸与专注怎么落到一天里 */
-	.usage-text {
+	/* 一天的用法正文：有序列表，一条一个动作，便于区分重点与先后顺序 */
+	.usage-list {
 		margin: 0;
+		padding-left: 20px;
 		font-size: 13px;
 		line-height: 1.8;
 		color: #444444;
+	}
+
+	.usage-list li {
+		margin-bottom: 4px;
+	}
+
+	.usage-list li:last-child {
+		margin-bottom: 0;
 	}
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
