@@ -507,6 +507,12 @@ const splitItem = (raw) => {
 
 		<div class="cols">
 
+			<!-- 我的谋划：脱离两栏，整宽放在技能上面、资产上面 -->
+			<section class="card note" id="plan">
+				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
+				<ForesightTable />
+			</section>
+
 			<!-- 活动范围与事件表：横跨顶部第一排，宽一些才能放下七列事件与地图 -->
 			<section class="card side-map" id="map">
 				<h2>活动范围</h2>
@@ -532,8 +538,8 @@ const splitItem = (raw) => {
 				</div>
 			</section>
 
-			<!-- 我的技能：脱离右栏，紧跟活动地图与事件，独占一排 -->
-			<section class="card" id="skills" data-skill-region>
+			<!-- 我的技能：脱离右栏，紧跟谋划，独占一排 -->
+		<section class="card" id="skills" data-skill-region>
 				<h2>我的技能</h2>
 				<div class="skill-tables-row" data-skill-scroller>
 					<ul class="skill-list" style={`--line-level: ${lineRatio}`}>
@@ -574,11 +580,6 @@ const splitItem = (raw) => {
 							})}
 						</ul>
 				</div>
-			</section>
-			<!-- 我的谋划：脱离两栏，整宽放在技能下面、资产上面 -->
-			<section class="card note" id="plan">
-				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-				<ForesightTable />
 			</section>
 			<section class="card assets" id="assets">
 				<h2>我的资产</h2>
@@ -1018,13 +1019,13 @@ const splitItem = (raw) => {
 </script>
 
 <style>
-	/* 每张卡片是灰底上的白色圆角块，不再依赖整页白纸 */
+	/* 所有卡片统一为灰页面上的白底圆角块，不描边，靠底色与间距分隔 */
 	.card {
 		margin-bottom: 20px;
 		background: #ffffff;
-		border: 1px solid #e8e8e8;
+		border: 0;
 		border-radius: 8px;
-		padding: 16px;
+		padding: 20px;
 	}
 
 	/* 右栏四卡与视频卡标题已隐藏：栏目内容直接顶到卡片边缘，不留内边距 */
@@ -1078,8 +1079,8 @@ const splitItem = (raw) => {
 		/* 两栏：左我的经历 / 自我介绍；右感悟 + 谋划 + 资产（活动范围、技能横跨顶部两排） */
 		grid-template-columns: 300px minmax(0, 1fr);
 		column-gap: 21px;
-		/* 顶部活动范围横跨一排，与下方两栏之间留出间距 */
-		row-gap: 20px;
+		/* 大节之间统一 32px 节奏 */
+		row-gap: 32px;
 		align-items: start;
 	}
 
@@ -1092,18 +1093,10 @@ const splitItem = (raw) => {
 		scroll-behavior: smooth;
 	}
 
-	/* 资产卡：淡灰底、无内边距，与技能卡同一视觉语言 */
+	/* 资产卡：内容顶到卡片边缘，不留内边距 */
 	.card#assets {
 		margin-top: 0;
 		padding: 0;
-		background: #f4f4f4;
-		border-color: transparent;
-	}
-
-	/* 技能卡：同样用页面淡灰底，不再作为白色容器浮起 */
-	.card#skills {
-		background: #f4f4f4;
-		border-color: transparent;
 	}
 
 	/* 右栏：一天的用法、感悟 */
@@ -1115,12 +1108,12 @@ const splitItem = (raw) => {
 		flex-direction: column;
 	}
 
-	/* 左栏：自我介绍与经历，间距与其他卡片一致 */
+	/* 左栏：自我介绍与经历，间距与大节节奏一致 */
 	.col-note {
 		grid-column: 1;
 		grid-row: 5;
 		display: grid;
-		gap: 20px;
+		gap: 32px;
 		align-content: start;
 	}
 
@@ -1135,11 +1128,9 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 右栏感悟卡：同样用页面淡灰底，靠自身下边距分隔 */
+	/* 右栏感悟卡：沿用统一白底，靠自身下边距与下方内容分隔 */
 	.col-main .card#reflections {
 		margin-bottom: 20px;
-		background: #f4f4f4;
-		border-color: transparent;
 	}
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
@@ -1266,35 +1257,29 @@ const splitItem = (raw) => {
 
 	/* 卡片顺序已改由 DOM 顺序决定，不再用 order 覆盖，避免样式与结构不一致 */
 
-	/* 活动范围横跨顶部第一排，技能紧随其后独占第二排，资产紧随技能独占第三排 */
-	.card.side-map {
+	/* 谋划横跨顶部第一排，活动范围紧随其后独占第二排，技能紧随活动范围独占第三排，资产独占第四排 */
+	.card#plan {
 		grid-column: 1 / -1;
 		grid-row: 1;
 		margin-bottom: 0;
 	}
 
-	.card#skills {
+	.card.side-map {
 		grid-column: 1 / -1;
 		grid-row: 2;
 		margin-bottom: 0;
 	}
 
-	/* 谋划脱离两栏，横跨整排放在技能下面 */
-	.card#plan {
+	.card#skills {
 		grid-column: 1 / -1;
 		grid-row: 3;
 		margin-bottom: 0;
-		background: #f4f4f4;
-		border-color: transparent;
 	}
 
-	/* 资产紧随谋划，独占第四排 */
 	.card#assets {
 		grid-column: 1 / -1;
 		grid-row: 4;
 		margin-bottom: 0;
-		background: #f4f4f4;
-		border-color: transparent;
 	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
@@ -1586,10 +1571,8 @@ const splitItem = (raw) => {
 		margin-bottom: 12px;
 	}
 
-	/* 自我介绍卡片底色与网页淡灰背景一致，融入页面 */
+	/* 自我介绍卡：沿用统一白底 */
 	.card.intro {
-		background: #f4f4f4;
-		border: 0;
 		color: #1f2933;
 	}
 
@@ -2030,10 +2013,6 @@ const splitItem = (raw) => {
 	}
 
 	/* ===== 我的经历 ===== */
-	/* 卡片底色与网页淡灰底色一致，融入页面背景 */
-	.card.main-timeline {
-		background: #f4f4f4;
-	}
 
 	/* 年份标题：阶段作为补充文本跟在年份后，不再单独成行 */
 	.year-block {
