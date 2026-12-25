@@ -4,7 +4,8 @@
 
 export type ForesightItem = {
 	key: string;
-	value: string;
+	// 单个目标值用字符串；「一天」这类需要逐条列出的用字符串数组，渲染时每项占一行
+	value: string | string[];
 };
 
 // 项目元信息：问句标题、难度（低/中/高）与消耗资源简述，不随阶段变化，渲染在项目标题处及下方
@@ -30,6 +31,26 @@ export type ForesightColumn = {
 };
 
 export const foresightColumns: ForesightColumn[] = [
+	// 「一天」排在最前，渲染时按倒序落在「一年」下面，形成 十年 → 三年 → 一年 → 一天
+	{
+		horizon: '一天',
+		year: 2026,
+		items: [
+			{
+				key: '日常',
+				value: [
+					'固定早上 7 点起床',
+					'用力气控制肢体重心，维稳呼吸，行动与思想专注结合',
+					'准备好一天三餐和饮用水',
+					'准备好身上需要穿戴的物品衣物',
+					'准备好清洁物品，个人清洁完毕',
+					'准备好出行物品',
+					'晚上 21 点准备床铺',
+					'23 点睡觉',
+				],
+			},
+		],
+	},
 	{
 		horizon: '一年',
 		year: 2027,

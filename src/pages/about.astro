@@ -572,6 +572,11 @@ const splitItem = (raw) => {
 						</ul>
 				</div>
 			</section>
+			<!-- 我的谋划：脱离两栏，整宽放在技能下面、资产上面 -->
+			<section class="card note" id="plan">
+				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
+				<ForesightTable />
+			</section>
 			<section class="card assets" id="assets">
 				<h2>我的资产</h2>
 				<div class="cards-row">
@@ -695,28 +700,9 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的谋划 + 一天的用法 + 我的感悟；资产已上移，紧跟技能独占整排 -->
+			<!-- 右栏：我的感悟；谋划与资产已上移独占整排，一天的用法已并入谋划「日常」项目的「一天」档 -->
 			<aside class="col-main">
-				<section class="card note" id="plan">
-					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-					<ForesightTable />
-				</section>
-
-				<section class="card note" id="daily-usage">
-					<h2>一天的用法</h2>
-					<ol class="usage-list">
-					<li>固定早上 7 点起床</li>
-					<li>我会使用力气控制肢体重心，维稳呼吸，将行动和思想专注结合</li>
-					<li>我会准备好一天三餐和饮用水</li>
-					<li>我会准备好身上需要穿戴的物品衣物</li>
-					<li>我会准备好清洁物品，将个人清洁完毕</li>
-					<li>我会准备好出行物品</li>
-					<li>直到晚上 21 点准备床铺</li>
-					<li>23 点睡觉</li>
-				</ol>
-				</section>
-
-				<!-- 我的感悟：独立栏目，排在一天的用法下面 -->
+				<!-- 我的感悟：独立栏目 -->
 				<section class="card note" id="reflections">
 					<h2>我的感悟</h2>
 					{latestReflections.map((ref, idx) => (
@@ -1093,10 +1079,10 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：谋划、一天的用法、感悟 */
+	/* 右栏：一天的用法、感悟 */
 	.col-main {
 		grid-column: 2;
-		grid-row: 4;
+		grid-row: 5;
 		/* 内容依次纵向排列；不加白底与内边距 */
 		display: flex;
 		flex-direction: column;
@@ -1105,7 +1091,7 @@ const splitItem = (raw) => {
 	/* 左栏：自我介绍与经历，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 1;
-		grid-row: 4;
+		grid-row: 5;
 		display: grid;
 		gap: 20px;
 		align-content: start;
@@ -1122,30 +1108,11 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 右栏三张卡：同样用页面淡灰底，靠自身下边距分隔 */
-	.col-main .card#plan,
-	.col-main .card#daily-usage,
+	/* 右栏感悟卡：同样用页面淡灰底，靠自身下边距分隔 */
 	.col-main .card#reflections {
 		margin-bottom: 20px;
 		background: #f4f4f4;
 		border-color: transparent;
-	}
-
-	/* 一天的用法正文：有序列表，一条一个动作，便于区分重点与先后顺序 */
-	.usage-list {
-		margin: 0;
-		padding-left: 20px;
-		font-size: 13px;
-		line-height: 1.8;
-		color: #444444;
-	}
-
-	.usage-list li {
-		margin-bottom: 4px;
-	}
-
-	.usage-list li:last-child {
-		margin-bottom: 0;
 	}
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
@@ -1285,11 +1252,22 @@ const splitItem = (raw) => {
 		margin-bottom: 0;
 	}
 
-	/* 资产脱离两栏，横跨整排放在技能下面 */
-	.card#assets {
+	/* 谋划脱离两栏，横跨整排放在技能下面 */
+	.card#plan {
 		grid-column: 1 / -1;
 		grid-row: 3;
 		margin-bottom: 0;
+		background: #f4f4f4;
+		border-color: transparent;
+	}
+
+	/* 资产紧随谋划，独占第四排 */
+	.card#assets {
+		grid-column: 1 / -1;
+		grid-row: 4;
+		margin-bottom: 0;
+		background: #f4f4f4;
+		border-color: transparent;
 	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
@@ -1306,7 +1284,7 @@ const splitItem = (raw) => {
 		}
 	}
 
-	/* 平板改两栏：左列自我介绍与经历，右列谋划；资产已在上面整排 */
+	/* 平板改两栏：左列自我介绍与经历，右列一天用法与感悟；谋划与资产在上方整排 */
 	@media (max-width: 1320px) {
 		.cols {
 			grid-template-columns: 240px minmax(0, 1fr);
@@ -1315,12 +1293,12 @@ const splitItem = (raw) => {
 
 		.col-note {
 			grid-column: 1;
-			grid-row: 4;
+			grid-row: 5;
 		}
 
 		.col-main {
 			grid-column: 2;
-			grid-row: 4;
+			grid-row: 5;
 		}
 	}
 
@@ -1342,7 +1320,7 @@ const splitItem = (raw) => {
 			grid-row: auto;
 		}
 
-		/* 单栏下三张整宽卡都回到自动行，按文档顺序排列 */
+		/* 单栏下四张整宽卡都回到自动行，按文档顺序排列 */
 		.card.side-map {
 			grid-column: 1;
 			grid-row: auto;
@@ -1350,6 +1328,12 @@ const splitItem = (raw) => {
 		}
 
 		.card#skills {
+			grid-column: 1;
+			grid-row: auto;
+			margin-bottom: 20px;
+		}
+
+		.card#plan {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;

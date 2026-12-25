@@ -45,12 +45,21 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 					<ul class="foresight-project-items">
 						{stages.map((stage) => {
 							const value = cellValue(stage, key);
-							return value ? (
+							if (value === null) return null;
+							return (
 								<li>
 									<span class="foresight-stage">{stage.horizon}</span>
-									<span class="foresight-value">{value}</span>
+									{Array.isArray(value) ? (
+										<span class="foresight-lines">
+											{value.map((line) => (
+												<span class="foresight-line">{line}</span>
+											))}
+										</span>
+									) : (
+										<span class="foresight-value">{value}</span>
+									)}
 								</li>
-							) : null;
+							);
 						})}
 					</ul>
 				</li>
@@ -160,5 +169,25 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 
 	.foresight-value {
 		color: #374151;
+	}
+
+	/* 「一天」这类多行内容：逐条占一行，缩进对齐在同一档里 */
+	.foresight-lines {
+		display: block;
+		margin-top: 2px;
+	}
+
+	.foresight-line {
+		display: block;
+		padding-left: 10px;
+		position: relative;
+		color: #374151;
+	}
+
+	.foresight-line::before {
+		content: '·';
+		position: absolute;
+		left: 0;
+		color: #9ca3af;
 	}
 </style>
