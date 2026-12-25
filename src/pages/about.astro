@@ -548,7 +548,7 @@ const splitItem = (raw) => {
 										style={`--bar-height: ${barHeight}`}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
-									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
+									<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['能量管理', '亲密联系'].includes(tag.label)}>
 										<summary>
 											{cost ? (
 												<>
@@ -1471,7 +1471,7 @@ const splitItem = (raw) => {
 		background: #b3b3b3;
 	}
 
-	/* 步骤折叠区：折叠标题就是花费与累计时间，点标题展开步骤；期间与累计都不折行 */
+	/* 步骤折叠区：默认折叠，折叠标题就是花费与累计时间，点标题展开步骤；期间与累计都不折行 */
 	.skill-list .skill-parts {
 		padding: 0;
 		border-top: 0;

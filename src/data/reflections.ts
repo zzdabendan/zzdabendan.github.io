@@ -19,6 +19,17 @@ export interface Reflection {
 
 export const reflections: Reflection[] = [
 	{
+		date: '2026/12/25',
+		day: '周五',
+		city: '南昌',
+		weather: '晴',
+		records: [
+			{ category: '三餐', status: '', detail: '三块糕点、一些面饼、三根香蕉、一碗米饭、辣椒炒肉、鸡蛋肉饼汤、一瓶水' },
+			{ category: '运动', status: '', detail: '基本为 0' },
+		],
+		insight: '在家看了好多视频，一天几乎没怎么动。',
+	},
+	{
 		date: '2026/12/17',
 		day: '周四',
 		city: '南昌',
