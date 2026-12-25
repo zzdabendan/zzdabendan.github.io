@@ -510,7 +510,10 @@ const splitItem = (raw) => {
 			<!-- 活动范围与事件表：横跨顶部第一排，宽一些才能放下七列事件与地图 -->
 			<section class="card side-map" id="map">
 				<h2>活动范围</h2>
-				<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
+				<div class="map-stage">
+					<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
+					<button type="button" class="map-height-toggle" aria-pressed="false" title="切换地图高度">半屏</button>
+				</div>
 				<div class="event-table-wrap">
 					<table class="event-table">
 						<tbody>
@@ -928,7 +931,34 @@ const splitItem = (raw) => {
 				const markerLayer = L.layerGroup().addTo(map);
 				let useGcj = true;
 
-				const drawMarkers = () => {
+				// 半屏 / 横条 高度切换：记住用户选择，切换后让 Leaflet 按新尺寸重算网格（不重发瓦片）
+			const mapToggle = document.querySelector('.map-height-toggle');
+			// 高度变化带 0.25s 过渡，必须等过渡结束再 invalidateSize，否则按中间高度重算、下半截留白
+			let relayoutTimer = 0;
+			const scheduleRelayout = () => {
+				clearTimeout(relayoutTimer);
+				relayoutTimer = setTimeout(() => map.invalidateSize(), 320);
+			};
+			box.addEventListener('transitionend', (e) => {
+				if (e.propertyName === 'height') map.invalidateSize();
+			});
+			const applyMapHeight = () => {
+				const tall = box.classList.toggle('is-tall', window.localStorage.getItem('map-height') === 'tall');
+				if (mapToggle) {
+					mapToggle.textContent = tall ? '横条' : '半屏';
+					mapToggle.setAttribute('aria-pressed', String(tall));
+				}
+				scheduleRelayout();
+			};
+			if (mapToggle) {
+				mapToggle.addEventListener('click', () => {
+					const next = !box.classList.contains('is-tall');
+					window.localStorage.setItem('map-height', next ? 'tall' : 'row');
+					applyMapHeight();
+				});
+				applyMapHeight();
+			}
+			const drawMarkers = () => {
 					markerLayer.clearLayers();
 					const bounds = [];
 					points.forEach((p) => {
@@ -2087,6 +2117,31 @@ const splitItem = (raw) => {
 	}
 
 	/* 活动范围：地图与事件表都回到普通文档流，地图在上、事件表在下，不再重叠 */
+	/* 地图舞台：按钮浮动在地图右上角，不再占标题行高度 */
+	.map-stage {
+		position: relative;
+	}
+	.map-height-toggle {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		z-index: 500;
+		font: inherit;
+		font-size: 11px;
+		line-height: 1;
+		color: #333;
+		background: #fff;
+		border: 1px solid rgba(0, 0, 0, 0.2);
+		border-radius: 4px;
+		padding: 6px 8px;
+		cursor: pointer;
+		white-space: nowrap;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	}
+	.map-height-toggle:hover {
+		background: #f4f4f4;
+	}
+
 	/* 活动范围：默认占位，点击后加载 Leaflet */
 	.map-facade {
 		/* 相对定位不参与重叠，只为建立独立层叠上下文：Leaflet 内部 z-index 高达 400/800，不限制会盖住导航栏 */
@@ -2096,10 +2151,17 @@ const splitItem = (raw) => {
 		align-items: center;
 		justify-content: center;
 		height: 220px;
+		transition: height 0.25s ease;
 		border: 0;
 		border-radius: 6px;
 		background: #050505;
 		box-shadow: none;
+	}
+
+	/* 半屏档：占浏览器视口一半高度，最小 320px 兜底避免过窄 */
+	.map-facade.is-tall {
+		height: 50vh;
+		min-height: 320px;
 	}
 
 	/* 加载后改为块布局，避免 flex 居中把地图容器宽度压成 0；高度沿用占位高度 */
