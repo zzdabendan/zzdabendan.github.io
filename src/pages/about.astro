@@ -350,8 +350,8 @@ const timeline = [
 
 // 财务明细（金额单位：元）
 const debtRows = [
-	{ label: '花呗', value: 1216 },
-	{ label: '白条', value: 1472 },
+	{ label: '花呗', value: 376 },
+	{ label: '白条', value: 0 },
 ];
 const incomeRows = [
 	{ label: '工资收入', value: 4100 },
@@ -361,11 +361,11 @@ const depositRows = [
 	{ label: '工商银行', value: 0 },
 	{ label: '建设银行', value: 401 },
 	{ label: '招商银行', value: 0 },
-	{ label: '江西银行', value: 286 },
+	{ label: '江西银行', value: 473 },
 	{ label: '农商银行', value: 0 },
 	{ label: '支付宝', value: 0 },
 	{ label: '微信', value: 0 },
-	{ label: '定期', value: 7000 },
+	{ label: '定期', value: 8000 },
 ];
 
 // 出行、婚姻、育儿、养老的明细数据已移到文章草稿 src/content/posts/draft-4.md
@@ -666,34 +666,7 @@ const splitItem = (raw) => {
 						))}
 					</p>
 				</section>
-				<!-- 我的感悟：夹在自我介绍与我的经历之间 -->
-				<section class="card note" id="reflections">
-					<h2>我的感悟</h2>
-					{latestReflections.map((ref, idx) => (
-						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">固定</span>}
-								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-							</p>
-							<ul class="note-records">
-								{ref.records.map((r) => (
-									<li>
-										<span class="note-rec-key">{r.category}</span>
-										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-									</li>
-								))}
-								{ref.insight && (
-									<li class="note-insight">
-										<span class="note-rec-val">{ref.insight}</span>
-									</li>
-								)}
-							</ul>
-						</div>
-					))}
-					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
-				</section>
-
-				<!-- 我的经历：接在感悟之后，判断之后即是实际做过的事 -->
+				<!-- 我的经历：自我介绍之后即是实际做过的事；感悟已移到右栏 -->
 				<section class="card main-timeline" id="timeline">
 					<h2>我的经历</h2>
 					{
@@ -722,7 +695,7 @@ const splitItem = (raw) => {
 
 				</aside>
 
-			<!-- 右栏：我的谋划 + 一天的用法；资产已上移，紧跟技能独占整排 -->
+			<!-- 右栏：我的谋划 + 一天的用法 + 我的感悟；资产已上移，紧跟技能独占整排 -->
 			<aside class="col-main">
 				<section class="card note" id="plan">
 					<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
@@ -741,6 +714,33 @@ const splitItem = (raw) => {
 					<li>直到晚上 21 点准备床铺</li>
 					<li>23 点睡觉</li>
 				</ol>
+				</section>
+
+				<!-- 我的感悟：独立栏目，排在一天的用法下面 -->
+				<section class="card note" id="reflections">
+					<h2>我的感悟</h2>
+					{latestReflections.map((ref, idx) => (
+						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+							<p class="note-meta">
+								{ref.pinned && <span class="note-pin">固定</span>}
+								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+							</p>
+							<ul class="note-records">
+								{ref.records.map((r) => (
+									<li>
+										<span class="note-rec-key">{r.category}</span>
+										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+									</li>
+								))}
+								{ref.insight && (
+									<li class="note-insight">
+										<span class="note-rec-val">{ref.insight}</span>
+									</li>
+								)}
+							</ul>
+						</div>
+					))}
+					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
 				</section>
 
 			</aside>
@@ -1093,7 +1093,7 @@ const splitItem = (raw) => {
 		border-color: transparent;
 	}
 
-	/* 右栏：只剩下方的谋划 */
+	/* 右栏：谋划、一天的用法、感悟 */
 	.col-main {
 		grid-column: 2;
 		grid-row: 4;
@@ -1102,7 +1102,7 @@ const splitItem = (raw) => {
 		flex-direction: column;
 	}
 
-	/* 左栏：自我介绍、感悟与经历，间距与其他卡片一致 */
+	/* 左栏：自我介绍与经历，间距与其他卡片一致 */
 	.col-note {
 		grid-column: 1;
 		grid-row: 4;
@@ -1122,9 +1122,10 @@ const splitItem = (raw) => {
 		max-width: none;
 	}
 
-	/* 谋划与一天的用法在右栏：与上方卡片同样用页面淡灰底，靠自身下边距分隔 */
+	/* 右栏三张卡：同样用页面淡灰底，靠自身下边距分隔 */
 	.col-main .card#plan,
-	.col-main .card#daily-usage {
+	.col-main .card#daily-usage,
+	.col-main .card#reflections {
 		margin-bottom: 20px;
 		background: #f4f4f4;
 		border-color: transparent;
