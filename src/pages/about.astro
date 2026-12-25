@@ -960,18 +960,15 @@ const splitItem = (raw) => {
 			}
 			const drawMarkers = () => {
 					markerLayer.clearLayers();
-					const bounds = [];
+					// 默认视野锁定南昌市第 11 档（城市级），不再自动 fitBounds 所有点，避免缩到「整个中国」；
+					// 外地点只作标记存在，用户可自行缩放看中国 / 世界
 					points.forEach((p) => {
 						// 点位按 WGS-84 记录，高德瓦片需转 GCJ-02
 						const [lat, lng] = useGcj ? wgs84ToGcj02(p.lat, p.lng) : [p.lat, p.lng];
 						L.marker([lat, lng])
 							.addTo(markerLayer)
 							.bindPopup(`<strong>${p.name}</strong><br>${p.desc}`);
-						bounds.push([lat, lng]);
 					});
-					if (bounds.length > 1) {
-						map.fitBounds(bounds, { padding: [30, 30] });
-					}
 				};
 
 				// 高德瓦片：国内访问稳定，坐标系为 GCJ-02
