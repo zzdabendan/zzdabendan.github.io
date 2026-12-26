@@ -126,6 +126,16 @@ export const reflections: Reflection[] = [
 		day: '周四',
 		city: '南昌',
 		weather: '晴',
+		records: [
+			{ category: '三餐', status: '', detail: '早：一个肉包、一个鸡蛋（Aa 说之前是两个肉包，热量多了一点）；中：饭少打了一小部分；晚：自己做了一个煎土豆、一个水煮白菜、一个煎鸡蛋' },
+		],
+		insight: '中午少打了一点饭，下午比以往多了一点饥饿感。',
+	},
+	{
+		date: '2026/11/26',
+		day: '周四',
+		city: '南昌',
+		weather: '晴',
 		records: [],
 		insight: `终于等到成绩查询开始了。基础知识 59 分，应用技术 49 分，两门都过了。`,
 	},
