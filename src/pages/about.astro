@@ -1268,6 +1268,8 @@ const splitItem = (raw) => {
 		grid-column: 1 / -1;
 		grid-row: 2;
 		margin-bottom: 0;
+		/* 作为定位容器：事件表绝对定位贴在地图底部 */
+		position: relative;
 	}
 
 	.card#skills {
@@ -2160,9 +2162,15 @@ const splitItem = (raw) => {
 		margin-top: 8px;
 	}
 
-	/* 事件快照：普通文档流，排在地图下面，卡片白底黑字 */
+	/* 事件快照：绝对定位贴在地图底部，浮在上层；背景透明融入地图 */
 	.event-table-wrap {
-		margin: 12px 0 0;
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 10;
+		margin: 0;
+		padding: 10px 12px;
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
@@ -2173,14 +2181,16 @@ const splitItem = (raw) => {
 		border-collapse: collapse;
 		font-size: 12px;
 		line-height: 1.5;
-		color: var(--text);
+		/* 透明背景叠在黑地图上：文字用浅色才读得清 */
+		color: rgba(255, 255, 255, 0.92);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 	}
 
 	.event-table td {
 		padding: 4px 8px;
 		text-align: center;
 		vertical-align: top;
-		border-right: 1px solid #eef0f2;
+		border-right: 1px solid rgba(255, 255, 255, 0.18);
 	}
 
 	.event-type {
@@ -2200,15 +2210,15 @@ const splitItem = (raw) => {
 		max-width: 100%;
 	}
 
-	/* 世界事件只有直播间链接：与事件正文同行显示 */
+	/* 世界事件只有直播间链接：与事件正文同行显示；黑地图上用亮蓝 */
 	.event-link {
-		color: #2563eb;
+		color: #7db4ff;
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
 
 	.event-link:hover {
-		color: #111111;
+		color: #ffffff;
 	}
 
 	/* 最后一列不需要右边竖线，否则与表格外框重叠 */
