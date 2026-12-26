@@ -6,9 +6,11 @@ order: 11
 video:
   - BV12V4X6tEVR
   - BV19AWbzjEkk
+  - BV1DHu96FEBQ
 videoTitles:
   - 战地6 武装直升机实战
   - 战地6 武装直升机教学攻略
+  - 驾驶直升机基础
 ---
 
 待补充。
