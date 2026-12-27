@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # 更新日志页需要完整 git 历史，默认只拉 1 条会导致线上只显示最新提交
+          fetch-depth: 0
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
