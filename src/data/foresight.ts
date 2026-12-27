@@ -16,6 +16,7 @@ export type ForesightProjectMeta = {
 };
 
 export const foresightProjectMeta: Record<string, ForesightProjectMeta> = {
+	谋划: { title: '我应该怎么谋划好谋划？', difficulty: '低', resource: '每天 10 分钟 · 0 元' },
 	体重: { title: '我应该怎么控制好体重？', difficulty: '中', resource: '每天 1 小时 · 0 元' },
 	日常: { title: '我应该怎么运行好日常？', difficulty: '低', resource: '每天 1 小时 · 0 元' },
 	职业: { title: '我应该怎么发展好职业？', difficulty: '高', resource: '每天 2 小时 · 0 元' },
@@ -37,6 +38,13 @@ export const foresightColumns: ForesightColumn[] = [
 		year: 2026,
 		items: [
 			{
+				key: '谋划',
+				value: [
+					'花 10 分钟回顾：今天的谋划落地了几条？',
+					'没落地的原因是什么？是时间不够、优先级不对、还是目标本身不合理？',
+				],
+			},
+			{
 				key: '日常',
 				value: [
 					'固定早上 7 点起床',
@@ -55,6 +63,7 @@ export const foresightColumns: ForesightColumn[] = [
 		horizon: '一年',
 		year: 2027,
 		items: [
+			{ key: '谋划', value: '每周小复盘、每月中复盘、每季度大复盘；谋划项目每季度增减一次' },
 			{ key: '存款', value: '10000 元' },
 			{ key: '体重', value: '60 kg；燃脂增肌，降低内脏脂肪' },
 			{ key: '兼职', value: '800 元/月' },
@@ -67,6 +76,7 @@ export const foresightColumns: ForesightColumn[] = [
 		horizon: '三年',
 		year: 2029,
 		items: [
+			{ key: '谋划', value: '谋划体系成熟：项目增减有依据、执行有数据、复盘有结论，不再凭感觉调' },
 			{ key: '存款', value: '30000 元' },
 			{ key: '体重', value: '60 kg，肌肉增长一些' },
 			{ key: '兼职', value: '1400 元/月' },
@@ -77,7 +87,13 @@ export const foresightColumns: ForesightColumn[] = [
 	{
 		horizon: '十年',
 		year: 2036,
-		items: [{ key: '日常', value: '平安健康' }, { key: '存款', value: '100000 元' }, { key: '兼职', value: '2000 元/月' }, { key: '职业', value: '获得更多高级证书' }],
+		items: [
+			{ key: '谋划', value: '谋划成为生活本能：不需要刻意谋划，日常决策已按体系自动运行' },
+			{ key: '日常', value: '平安健康' },
+			{ key: '存款', value: '100000 元' },
+			{ key: '兼职', value: '2000 元/月' },
+			{ key: '职业', value: '获得更多高级证书' },
+		],
 	},
 	{ horizon: '十五年', year: 2041, items: [] },
 	{ horizon: '二十年', year: 2046, items: [] },

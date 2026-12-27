@@ -10,7 +10,7 @@ for (const col of foresightColumns) {
 }
 
 // 项目按难度阶梯排列：低 → 中 → 高，同一难度内沿用原顺序，未列出的排在最后
-const projectOrder = ['体重', '日常', '职业', '兼职', '存款', '买车'];
+const projectOrder = ['谋划', '体重', '日常', '职业', '兼职', '存款', '买车'];
 const difficultyRank: Record<string, number> = { 低: 0, 中: 1, 高: 2 };
 const orderIndex = (key: string) => {
 	const i = projectOrder.indexOf(key);
