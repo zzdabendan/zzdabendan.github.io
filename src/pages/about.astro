@@ -430,91 +430,83 @@ const timeline = [
 				</div>
 			</section>
 
-			<!-- 左栏：我的经历（自我介绍已移到右栏顶部，排在感悟前面） -->
-			<aside class="col-note">
-				<!-- 我的经历 -->
-				<section class="card main-timeline" id="timeline">
-					<h2>我的经历</h2>
-					{
-						timeline.flatMap((group) =>
-							group.years.map((y) => (
-								<details class="year-block">
-									<summary class="year-title">
-										{y.year}
-										<span class="year-stage">{group.stage}</span>
-										{y.months.some((m) => m.events) && (
-											<span class="year-count">{y.months.filter((m) => m.events).length}</span>
-										)}
-									</summary>
-									<ul class="month-list">
-										{y.months.map((m) => (
-											<li>
-												{m.month && <span class="month-label">{m.month}</span>}
-												{m.events && <span class="month-events">{m.events}</span>}
-											</li>
-										))}
-									</ul>
-								</details>
-							))
-						)}
-					</section>
+			<section class="card main-timeline" id="timeline">
+				<h2>我的经历</h2>
+				{
+					timeline.flatMap((group) =>
+						group.years.map((y) => (
+							<details class="year-block">
+								<summary class="year-title">
+									{y.year}
+									<span class="year-stage">{group.stage}</span>
+									{y.months.some((m) => m.events) && (
+										<span class="year-count">{y.months.filter((m) => m.events).length}</span>
+									)}
+								</summary>
+								<ul class="month-list">
+									{y.months.map((m) => (
+										<li>
+											{m.month && <span class="month-label">{m.month}</span>}
+											{m.events && <span class="month-events">{m.events}</span>}
+										</li>
+									))}
+								</ul>
+							</details>
+						))
+					)}
+				</section>
 
-				</aside>
-
-			<!-- 右栏：我的感悟；谋划与资产已上移独占整排，一天的用法已并入谋划「日常」项目的「一天」档 -->
-			<aside class="col-main">
-				<!-- 自我介绍：右栏顶部，排在感悟前面 -->
-				<section class="card intro" id="intro">
-					<h2>自我介绍</h2>
-					<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
-					<p class="intro-text" id="hobbies">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。</p>
-					<p class="intro-text">长期目标是坚持锻炼健身，保持健康的身体。</p>
-					<p class="intro-text contact-icons" id="contact">联系方式：
-						{contactList.map(({ label, item }) => (
-							<span class="contact-icon">
-								{item.url ? (
-									<a href={item.url} target="_blank" rel="noopener" title={label}>{label}</a>
-								) : (
-									<button type="button" title={label} data-value={item.value} onclick="navigator.clipboard.writeText(this.dataset.value);this.classList.add('copied');setTimeout(()=>this.classList.remove('copied'),1200)">{label}</button>
-								)}
-								<span class="contact-popover">
-									<span class="contact-popover-label">{label}</span>
-									<span class="contact-popover-value">{item.value}</span>
-									{item.note && <span class="contact-popover-note">{item.note}</span>}
-									<span class="contact-popover-tip">{item.url ? '点击跳转' : '点击复制'}</span>
-								</span>
+			<section class="card intro" id="intro">
+				<h2>自我介绍</h2>
+				<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
+				<p class="intro-text" id="hobbies">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。</p>
+				<p class="intro-text">长期目标是坚持锻炼健身，保持健康的身体。</p>
+				<p class="intro-text contact-icons" id="contact">联系方式：
+					{contactList.map(({ label, item }) => (
+						<span class="contact-icon">
+							{item.url ? (
+								<a href={item.url} target="_blank" rel="noopener" title={label}>{label}</a>
+							) : (
+								<button type="button" title={label} data-value={item.value} onclick="navigator.clipboard.writeText(this.dataset.value);this.classList.add('copied');setTimeout(()=>this.classList.remove('copied'),1200)">{label}</button>
+							)}
+							<span class="contact-popover">
+								<span class="contact-popover-label">{label}</span>
+								<span class="contact-popover-value">{item.value}</span>
+								{item.note && <span class="contact-popover-note">{item.note}</span>}
+								<span class="contact-popover-tip">{item.url ? '点击跳转' : '点击复制'}</span>
 							</span>
-						))}
-					</p>
-				</section>
-				<!-- 我的感悟：独立栏目 -->
-				<section class="card note" id="reflections">
-					<h2>我的感悟</h2>
-					{latestReflections.map((ref, idx) => (
-						<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-							<p class="note-meta">
-								{ref.pinned && <span class="note-pin">固定</span>}
-								{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-							</p>
-							<ul class="note-records">
-								{ref.records.map((r) => (
-									<li>
-										<span class="note-rec-key">{r.category}</span>
-										<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-									</li>
-								))}
-								{ref.insight && (
-									<li class="note-insight">
-										<span class="note-rec-val">{ref.insight}</span>
-									</li>
-								)}
-							</ul>
-						</div>
+						</span>
 					))}
-					<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
-				</section>
+				</p>
+			</section>
 
-			</aside>
+			<!-- 我的感悟：独立栏目 -->
+			<section class="card note" id="reflections">
+				<h2>我的感悟</h2>
+				{latestReflections.map((ref, idx) => (
+					<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+						<p class="note-meta">
+							{ref.pinned && <span class="note-pin">固定</span>}
+							{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+						</p>
+						<ul class="note-records">
+							{ref.records.map((r) => (
+								<li>
+									<span class="note-rec-key">{r.category}</span>
+									<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+								</li>
+							))}
+							{ref.insight && (
+								<li class="note-insight">
+									<span class="note-rec-val">{ref.insight}</span>
+								</li>
+							)}
+						</ul>
+					</div>
+				))}
+				<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
+			</section>
+
 
 		</div>
 	</article>
@@ -880,38 +872,15 @@ const timeline = [
 		padding: 0;
 	}
 
-	/* 右栏：一天的用法、感悟 */
-	.col-main {
-		grid-column: 2;
-		grid-row: 5;
-		/* 内容依次纵向排列；不加白底与内边距 */
-		display: flex;
-		flex-direction: column;
-	}
-
-	/* 左栏：自我介绍与经历，间距与大节节奏一致 */
-	.col-note {
-		grid-column: 1;
-		grid-row: 5;
-		display: grid;
-		gap: 32px;
-		align-content: start;
-	}
-
-	/* 左栏间距由 grid gap 统一控制，卡片自身不再留下边距 */
-	.col-note .card {
-		margin-bottom: 0;
-	}
-
 	/* 直播间移入家务事件单元格：去掉组件自带的下边距与最大宽度，由单元格接管尺寸 */
 	.event-live :global(.live-bili) {
 		margin-bottom: 0;
 		max-width: none;
 	}
 
-	/* 右栏感悟卡：沿用统一白底，靠自身下边距与下方内容分隔 */
-	.col-main .card#reflections {
-		margin-bottom: 20px;
+	/* 感悟卡：靠 grid row-gap 与下方内容分隔 */
+	.card#reflections {
+		margin-bottom: 0;
 	}
 
 	/* 感悟标题恢复显示后，日期这行仍比正文稍重，作为条目小标题 */
@@ -1054,13 +1023,28 @@ const timeline = [
 	}
 
 	.card#skills {
-		grid-column: 1 / -1;
+		grid-column: 2;
 		grid-row: 3;
 		margin-bottom: 0;
 	}
 
-	.card#assets {
-		grid-column: 1 / -1;
+	/* 经历在左栏，与技能同行 */
+	.card#timeline {
+		grid-column: 1;
+		grid-row: 3;
+		margin-bottom: 0;
+	}
+
+	/* 自我介绍在左栏，与感悟同行 */
+	.card#intro {
+		grid-column: 1;
+		grid-row: 4;
+		margin-bottom: 0;
+	}
+
+	/* 感悟在右栏，与自我介绍同行 */
+	.card#reflections {
+		grid-column: 2;
 		grid-row: 4;
 		margin-bottom: 0;
 	}
@@ -1079,21 +1063,11 @@ const timeline = [
 		}
 	}
 
-	/* 平板改两栏：左列自我介绍与经历，右列一天用法与感悟；谋划与资产在上方整排 */
+	/* 平板改两栏：左列经历/自我介绍，右列技能/感悟 */
 	@media (max-width: 1320px) {
 		.cols {
 			grid-template-columns: 240px minmax(0, 1fr);
 			row-gap: 20px;
-		}
-
-		.col-note {
-			grid-column: 1;
-			grid-row: 5;
-		}
-
-		.col-main {
-			grid-column: 2;
-			grid-row: 5;
 		}
 	}
 
@@ -1108,51 +1082,17 @@ const timeline = [
 			padding: 12px;
 		}
 
-		/* 单栏下两栏都回到第 1 列，避免沿用桌面的列号生成隐式列而撑破宽度 */
-		.col-note,
-		.col-main {
-			grid-column: 1;
-			grid-row: auto;
-		}
-
-		/* 单栏下四张整宽卡都回到自动行，按文档顺序排列 */
-		.card.side-map {
-			grid-column: 1;
-			grid-row: auto;
-			margin-bottom: 20px;
-		}
-
-		.card#skills {
-			grid-column: 1;
-			grid-row: auto;
-			margin-bottom: 20px;
-		}
-
-		.card#plan {
-			grid-column: 1;
-			grid-row: auto;
-			margin-bottom: 20px;
-		}
-
+		/* 单栏下所有卡片回到第 1 列，按文档顺序排列 */
+		.card#plan,
+		.card.side-map,
+		.card#skills,
+		.card#timeline,
+		.card#intro,
+		.card#reflections,
 		.card#assets {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;
-		}
-
-		.col-main,
-		.col-note {
-			display: contents;
-		}
-
-		/* 单栏后卡片间距全靠自身下边距，左栏卡片原本靠 grid gap，需要补回 */
-		.col-note .card {
-			margin-bottom: 20px;
-		}
-
-		/* 自我介绍移入左栏后，单栏下仍保持在感悟与直播间之前 */
-		.card.intro {
-			order: -1;
 		}
 	}
 
