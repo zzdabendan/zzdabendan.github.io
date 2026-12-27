@@ -13,6 +13,7 @@ const dayNum = (date: string) => {
 <BaseLayout title="感悟 - 邹兆廷" description="生活中的个人感悟与每日记录">
 	<article>
 		<h1>感悟</h1>
+		<p class="now-time" id="now-time"></p>
 
 		{
 			reflections.map((entry, i) => (
@@ -41,6 +42,14 @@ const dayNum = (date: string) => {
 </BaseLayout>
 
 <style>
+	/* 现在时刻：h1 下方独立一行小字，不抢戏 */
+	.now-time {
+		margin: -8px 0 28px;
+		font-size: 13px;
+		color: #999999;
+		font-variant-numeric: tabular-nums;
+	}
+
 	/* 每篇感悟：色带铺满内容宽度，奇偶两种底色交替，均区别于白色纸面 */
 	.entry {
 		margin: 0 -16px 40px;
@@ -123,3 +132,23 @@ const dayNum = (date: string) => {
 		font-size: 15px;
 	}
 </style>
+
+<script is:inline>
+	// 感悟页顶部实时显示当前时刻，每秒更新
+	function updateNowTime() {
+		const el = document.getElementById('now-time');
+		if (!el) return;
+		const now = new Date();
+		const y = now.getFullYear();
+		const m = String(now.getMonth() + 1).padStart(2, '0');
+		const d = String(now.getDate()).padStart(2, '0');
+		const h = String(now.getHours()).padStart(2, '0');
+		const min = String(now.getMinutes()).padStart(2, '0');
+		const s = String(now.getSeconds()).padStart(2, '0');
+		el.textContent = `现在时刻 ${y}-${m}-${d} ${h}:${min}:${s}`;
+	}
+	document.addEventListener('DOMContentLoaded', () => {
+		updateNowTime();
+		setInterval(updateNowTime, 1000);
+	});
+</script>

@@ -31,7 +31,6 @@ const icons: Record<string, string> = {
 		<div class="nav-top">
 			<div class="nav-left">
 				<a href="/" class="brand" aria-label="回到首页">邹兆廷</a>
-				<span id="nav-time" class="nav-time"></span>
 			</div>
 			<nav>
 				{links.map((link) => (
@@ -97,14 +96,6 @@ const icons: Record<string, string> = {
 		white-space: nowrap;
 	}
 
-	/* 当前时间紧跟标题，样式与标题一致 */
-	.nav-time {
-		font-size: 16px;
-		font-weight: 700;
-		color: #111111;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
 
 	/* 全宽能量条：12 段，每段代表两小时，横贯页头作为收尾基准线 */
 	.nav-bar {
@@ -212,10 +203,6 @@ const icons: Record<string, string> = {
 			font-size: 12px;
 		}
 
-		.nav-time {
-			font-size: 12px;
-			padding-left: 8px;
-		}
 
 		.nav-bar {
 			height: 3px;
@@ -306,19 +293,6 @@ const icons: Record<string, string> = {
 </style>
 
 <script is:inline>
-	// 导航栏姓名后实时显示时间，每秒更新
-	function updateNavTime() {
-		const el = document.getElementById('nav-time');
-		if (!el) return;
-		const now = new Date();
-		const y = now.getFullYear();
-		const m = String(now.getMonth() + 1).padStart(2, '0');
-		const d = String(now.getDate()).padStart(2, '0');
-		const h = String(now.getHours()).padStart(2, '0');
-		const min = String(now.getMinutes()).padStart(2, '0');
-		const s = String(now.getSeconds()).padStart(2, '0');
-		el.textContent = `${y}-${m}-${d} ${h}:${min}:${s}`;
-	}
 
 	// 能量条：07:00 起床满格 → 23:00 入睡耗尽 → 睡眠时段缓慢回升
 	// 视觉上分成 12 段，每段代表两小时
@@ -358,10 +332,8 @@ const icons: Record<string, string> = {
 	}
 
 	document.addEventListener('DOMContentLoaded', () => {
-		updateNavTime();
 		updateNavEnergy();
 		setInterval(() => {
-			updateNavTime();
 			updateNavEnergy();
 		}, 1000);
 	});
