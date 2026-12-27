@@ -369,21 +369,17 @@ const timeline = [
 					<button type="button" class="map-height-toggle" aria-pressed="false" title="切换地图高度">半屏</button>
 				</div>
 				<div class="event-table-wrap">
-					<table class="event-table">
-						<tbody>
-							<tr>
-								{liveEvents.map((e) => (
-								<td>
-									<span class="event-type">{e.type}：</span>
-									{e.liveTime ? <span id="event-live-time"></span> : e.text}
-									{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
-									{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
-									{e.live && <div class="event-video event-live"><LiveBili roomId={e.live.roomId} title={e.live.title} /></div>}
-								</td>
-							))}
-							</tr>
-						</tbody>
-					</table>
+					<div class="event-grid">
+						{liveEvents.map((e, i) => (
+						<div class={`event-cell ${i < 3 ? 'event-cell-core' : 'event-cell-system'}`}>
+							<span class="event-type">{e.type}：</span>
+							{e.liveTime ? <span id="event-live-time"></span> : e.text}
+							{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
+							{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
+							{e.live && <div class="event-video event-live"><LiveBili roomId={e.live.roomId} title={e.live.title} /></div>}
+						</div>
+					))}
+					</div>
 				</div>
 			</section>
 
@@ -513,6 +509,13 @@ const timeline = [
 				))}
 				<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
 			</section>
+
+		<!-- 本站更新：链接到独立的更新日志子页 -->
+		<section class="card" id="changelog">
+			<h2><a class="card-title-link" href="/changelog">本站更新<span aria-hidden="true">→</span></a></h2>
+			<p class="changelog-intro">本站每次改动都是一次 git 提交，按月份倒序记录在这里。</p>
+			<p class="note-more"><a href="/changelog">查看更新日志 →</a></p>
+		</section>
 
 
 		</div>
@@ -1927,35 +1930,95 @@ const timeline = [
 		margin-top: 8px;
 	}
 
-	/* 事件快照：绝对定位贴在地图底部，浮在上层；背景透明融入地图 */
+	/* 事件快照：铺满整个地图区域，浮在上层；占比完全由网格决定 */
 	.event-table-wrap {
 		position: absolute;
 		left: 0;
 		right: 0;
+		top: 0;
 		bottom: 0;
 		z-index: 10;
 		margin: 0;
-		padding: 10px 12px;
-		overflow-x: auto;
-		overflow-y: hidden;
+		padding: 0;
+		overflow: hidden;
 	}
 
-	.event-table {
-		width: 100%;
-		table-layout: auto;
-		border-collapse: collapse;
+	/* 左右分区网格：左侧核心三件套（时间/个人/家务）约 3/4，右侧系统四件套（工作/城市/国家/世界）约 1/4 的 2×2 */
+	.event-grid {
+		display: grid;
+		/* 24 列 × 4 行：左侧 18 列（75% 宽），右侧 6 列（25% 宽），每行 25% 高 */
+		grid-template-columns: repeat(24, minmax(0, 1fr));
+		grid-template-rows: repeat(4, 1fr);
+		height: 100%;
+		align-items: stretch;
+		gap: 0;
 		font-size: 12px;
 		line-height: 1.5;
-		/* 透明背景叠在黑地图上：黑色文字 + 白色阴影保证可读 */
+		/* cell 背景透明，直接叠在黑地图上：黑字 + 白色阴影保证可读 */
 		color: #000000;
-		text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+		text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
 	}
 
-	.event-table td {
+	.event-cell {
+		/* 内容垂直居中，避免顶到色块上沿 */
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		text-align: left;
 		padding: 4px 8px;
-		text-align: center;
-		vertical-align: top;
-		border-right: 1px solid rgba(0, 0, 0, 0.18);
+		overflow: hidden;
+	}
+
+	/* 时间事件：左侧上半，占地图 75% 宽 × 50% 高（跨 2 行），做成标题级视觉焦点 */
+	.event-cell-core:nth-child(1) {
+		grid-column: 1 / span 18;
+		grid-row: 1 / span 2;
+		font-size: 28px;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	/* 时间 cell 里的「时间事件：」标签退居次级，让时间数字本身成为主角 */
+	.event-cell-core:nth-child(1) .event-type {
+		display: block;
+		font-size: 12px;
+		font-weight: 400;
+		opacity: 0.6;
+	}
+
+	/* 个人 / 家务事件：左侧下半，各占 75% 宽 × 25% 高 */
+	.event-cell-core:nth-child(2),
+	.event-cell-core:nth-child(3) {
+		grid-row: 3 / span 2;
+	}
+
+	.event-cell-core:nth-child(2) {
+		grid-column: 1 / span 9;
+	}
+
+	.event-cell-core:nth-child(3) {
+		grid-column: 10 / span 9;
+	}
+
+	/* 右侧系统四件套：6 列宽（25%），2×2 等大，每格 3 列 × 2 行 */
+	.event-cell-system:nth-child(4) {
+		grid-column: 19 / span 3;
+		grid-row: 1 / span 2;
+	}
+
+	.event-cell-system:nth-child(5) {
+		grid-column: 22 / span 3;
+		grid-row: 1 / span 2;
+	}
+
+	.event-cell-system:nth-child(6) {
+		grid-column: 19 / span 3;
+		grid-row: 3 / span 2;
+	}
+
+	.event-cell-system:nth-child(7) {
+		grid-column: 22 / span 3;
+		grid-row: 3 / span 2;
 	}
 
 	.event-type {
@@ -1984,11 +2047,6 @@ const timeline = [
 
 	.event-link:hover {
 		color: #000000;
-	}
-
-	/* 最后一列不需要右边竖线，否则与表格外框重叠 */
-	.event-table tr > *:last-child {
-		border-right: 0;
 	}
 
 	/* 单栏时地图仍是独立一块，高度略收，事件表照常排在下面 */

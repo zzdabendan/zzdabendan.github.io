@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { execSync } from 'node:child_process';
+
+// 构建时读取 git 提交历史：哈希短值 + 主题 +  ISO 日期
+// 格式 %x1f 是单元分隔符，避免主题里出现逗号被误切
+const raw = execSync(
+	'git log --no-merges --date=short --format=%h%x1f%s%x1f%ad',
+	{ encoding: 'utf8' }
+).trim();
+
+type Commit = { hash: string; subject: string; date: string };
+const commits: Commit[] = raw
+	.split('\n')
+	.filter(Boolean)
+	.map((line) => {
+		const [hash, subject, date] = line.split('\x1f');
+		return { hash, subject, date };
+	})
+	.filter((c) => c.hash && c.subject && c.date);
+
+// 按月份分组（YYYY-MM），保持提交时间倒序
+const groups = new Map<string, Commit[]>();
+for (const c of commits) {
+	const month = c.date.slice(0, 7);
+	if (!groups.has(month)) groups.set(month, []);
+	groups.get(month)!.push(c);
+}
+const months = Array.from(groups.keys()).sort().reverse();
+
+const total = commits.length;
+---
+
+<BaseLayout title="更新日志 - 邹兆廷" description="本站的开发与改动记录">
+	<article>
+		<h1>更新日志</h1>
+
+		<p class="lead">
+			本站每一次改动都对应一次 git 提交。共 {total} 次提交，按月份倒序排列，只保留非合并提交。
+		</p>
+
+		{months.map((month) => (
+			<section class="month">
+				<h2 class="month-title">{month}</h2>
+				<ul class="commit-list">
+					{groups.get(month)!.map((c) => (
+						<li class="commit">
+							<span class="commit-date">{c.date.slice(8)}</span>
+							<span class="commit-subject">{c.subject}</span>
+							<span class="commit-hash">{c.hash}</span>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+	</article>
+</BaseLayout>
+
+<style>
+	article {
+		max-width: 760px;
+		margin: 0 auto;
+		padding: 32px 20px 64px;
+	}
+
+	h1 {
+		font-size: 28px;
+		font-weight: 700;
+		color: #111111;
+		margin: 0 0 8px;
+	}
+
+	.lead {
+		font-size: 14px;
+		line-height: 1.7;
+		color: #6b7280;
+		margin: 0 0 32px;
+	}
+
+	.month {
+		margin-bottom: 28px;
+	}
+
+	.month-title {
+		font-size: 15px;
+		font-weight: 600;
+		color: #111111;
+		margin: 0 0 8px;
+		padding-bottom: 4px;
+		border-bottom: 1px solid #e8e8e8;
+	}
+
+	.commit-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.commit {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		padding: 5px 0;
+		font-size: 13.5px;
+		line-height: 1.6;
+	}
+
+	.commit-date {
+		flex: none;
+		width: 28px;
+		color: #9ca3af;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.commit-subject {
+		flex: 1;
+		min-width: 0;
+		color: #1f2937;
+	}
+
+	.commit-hash {
+		flex: none;
+		color: #c4c8ce;
+		font-size: 12px;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	}
+</style>
