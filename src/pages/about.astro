@@ -398,15 +398,21 @@ const timeline = [
 								const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 								const level = skillLevelOf(tag.label);
 								const income = skillIncomes[tag.label];
-								// 熟练度 → 柱形高度（Dreyfus 五等级：新手→高级新手→胜任→精通→专家）
-								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
+								// 柱形高度 = 按「开始年份距今」算（开始越早柱越高 = 从经历中积累越久）
+								// period 格式：'2009-2026'，取开始年份，从 2001（出生）到 2026（现在）线性映射到 20%-100%
+								const periodMatch = cost?.period?.match(/^(\d{4})/);
+								const startYear = periodMatch ? Number(periodMatch[1]) : 2026;
+								const BAR_MIN = 20, BAR_MAX = 100;
+								const YEAR_MIN = 2001, YEAR_MAX = 2026;
+								const ratio = Math.max(0, Math.min(1, (YEAR_MAX - startYear) / (YEAR_MAX - YEAR_MIN)));
+								const barHeight = `${Math.round(BAR_MIN + ratio * (BAR_MAX - BAR_MIN))}%`;
 								return (
 									<li
 										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label) }]}
 										style={`--bar-height: ${barHeight}`}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
-									<details class:list={['skill-parts', { 'is-empty': !parts }]} open={['能量管理', '亲密联系'].includes(tag.label)}>
+									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
 										<summary>
 											{cost ? (
 												<>
@@ -880,7 +886,8 @@ const timeline = [
 		column-gap: 21px;
 		/* 大节之间统一 32px 节奏 */
 		row-gap: 32px;
-		align-items: start;
+		/* 同行卡片拉伸等高（经历和技能、自我介绍和感悟底部对齐） */
+		align-items: stretch;
 	}
 
 	/* 锚点跳转后为顶部导航留出空间，避免栏目被遮住 */
@@ -1052,6 +1059,10 @@ const timeline = [
 		grid-column: 2;
 		grid-row: 3;
 		margin-bottom: 0;
+		/* Flex column：内容垂直居中，避免上面挤、下面空 */
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
 	}
 
 	/* 经历在左栏，与技能同行 */
@@ -1139,6 +1150,8 @@ const timeline = [
 	/* 我的技能：单行技能列，宽度超出时横向滚动；滚动容器即技能内容的直接父级 */
 	.skill-tables-row {
 		display: flex;
+		flex: 1;
+		min-height: 0;
 		gap: 10px;
 		min-width: 0;
 		overflow-x: auto;
@@ -1153,8 +1166,13 @@ const timeline = [
 		position: relative;
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(4, auto);
-		align-content: start;
+		/* 4 行：技能名(顶) / 步骤 / 熟练度(撑满) / 收入(底) */
+		grid-template-rows: auto auto 1fr auto;
+		align-content: stretch;
+		/* 在 flex 容器里撑满高度 */
+		flex: 1;
+		align-self: stretch;
+		min-height: 0;
 		/* 列宽自适应：空间富余时各列等比撑满整行，空间不足时退回内容宽度并交给外层横向滚动 */
 		grid-auto-columns: minmax(min-content, 1fr);
 		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
