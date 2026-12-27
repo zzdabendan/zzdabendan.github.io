@@ -147,8 +147,7 @@ const dayNum = (date: string) => {
 		const s = String(now.getSeconds()).padStart(2, '0');
 		el.textContent = `现在时刻 ${y}-${m}-${d} ${h}:${min}:${s}`;
 	}
-	document.addEventListener('DOMContentLoaded', () => {
-		updateNowTime();
-		setInterval(updateNowTime, 1000);
-	});
+	// 立即执行一次，不等 DOMContentLoaded
+	updateNowTime();
+	setInterval(updateNowTime, 1000);
 </script>
