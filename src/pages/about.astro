@@ -108,13 +108,13 @@ const mapPoints = [
 
 // 活动范围下方的事件快照：按范围从小到大排列，个人、家庭、工作、城市、国家、世界、时间
 const liveEvents = [
+	{ type: '时间事件', text: '', liveTime: true },
 	{ type: '个人事件', text: '精力下降了', video: { bvid: 'BV1KxtGzwEML', title: '跑步' } },
 	{ type: '家务事件', text: '水热了', live: { roomId: '21648980', title: '我的直播间' } },
 	{ type: '工作事件', text: '服务器正常运行' },
 	{ type: '城市事件', text: '待记录' },
 	{ type: '国家事件', text: '', link: { label: '人民日报', href: 'https://www.people.com.cn/' } },
 	{ type: '世界事件', text: '', link: { label: '央视新闻直播间', href: 'https://live.bilibili.com/8178490' } },
-	{ type: '时间事件', text: '晚上了' },
 ];
 
 // ⑤ 个人经历时间线（按人生阶段→年份→月份嵌套）
@@ -374,7 +374,8 @@ const timeline = [
 							<tr>
 								{liveEvents.map((e) => (
 								<td>
-									<span class="event-type">{e.type}：</span>{e.text}
+									<span class="event-type">{e.type}：</span>
+									{e.liveTime ? <span id="event-live-time"></span> : e.text}
 									{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
 									{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
 									{e.live && <div class="event-video event-live"><LiveBili roomId={e.live.roomId} title={e.live.title} /></div>}
@@ -483,7 +484,6 @@ const timeline = [
 			<!-- 我的感悟：独立栏目 -->
 			<section class="card note" id="reflections">
 				<h2>我的感悟</h2>
-				<p class="now-time" id="about-now-time"></p>
 				{latestReflections.map((ref, idx) => (
 					<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
 						<p class="note-meta">
@@ -529,9 +529,9 @@ const timeline = [
 	<p class="back-link"><a href="/">← 返回首页</a></p>
 
 <script is:inline>
-	// 关于页感悟卡顶部实时显示当前时刻
-	function updateAboutNowTime() {
-		const el = document.getElementById('about-now-time');
+	// 活动地图「时间事件」格子：实时显示当前时间
+	function updateEventTime() {
+		const el = document.getElementById('event-live-time');
 		if (!el) return;
 		const now = new Date();
 		const y = now.getFullYear();
@@ -542,8 +542,8 @@ const timeline = [
 		const s = String(now.getSeconds()).padStart(2, '0');
 		el.textContent = `${y}-${m}-${d} ${h}:${min}:${s}`;
 	}
-	updateAboutNowTime();
-	setInterval(updateAboutNowTime, 1000);
+	updateEventTime();
+	setInterval(updateEventTime, 1000);
 </script>
 
 <script>
@@ -871,15 +871,6 @@ const timeline = [
 		font-size: 18px;
 		font-weight: 700;
 		margin: 0 0 12px;
-	}
-
-	/* 现在时刻：与感悟条目 meta 行同级同一样式，作为次级标题 */
-	.card#reflections .now-time {
-		margin: 0 0 10px;
-		font-size: 15px;
-		font-weight: 600;
-		color: #111111;
-		font-variant-numeric: tabular-nums;
 	}
 
 	.cols {
@@ -1937,16 +1928,16 @@ const timeline = [
 		border-collapse: collapse;
 		font-size: 12px;
 		line-height: 1.5;
-		/* 透明背景叠在黑地图上：文字用浅色才读得清 */
-		color: rgba(255, 255, 255, 0.92);
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+		/* 透明背景叠在黑地图上：黑色文字 + 白色阴影保证可读 */
+		color: #000000;
+		text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 	}
 
 	.event-table td {
 		padding: 4px 8px;
 		text-align: center;
 		vertical-align: top;
-		border-right: 1px solid rgba(255, 255, 255, 0.18);
+		border-right: 1px solid rgba(0, 0, 0, 0.18);
 	}
 
 	.event-type {
@@ -1966,15 +1957,15 @@ const timeline = [
 		max-width: 100%;
 	}
 
-	/* 世界事件只有直播间链接：与事件正文同行显示；黑地图上用亮蓝 */
+	/* 世界事件只有直播间链接：与事件正文同行显示；黑地图上用深蓝 */
 	.event-link {
-		color: #7db4ff;
+		color: #1d4ed8;
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
 
 	.event-link:hover {
-		color: #ffffff;
+		color: #000000;
 	}
 
 	/* 最后一列不需要右边竖线，否则与表格外框重叠 */
