@@ -33,6 +33,7 @@ const icons: Record<string, string> = {
 		<div class="nav-top">
 			<div class="nav-left">
 				<a href="/" class="brand" aria-label="回到首页">邹兆廷</a>
+				<span class="word-count" id="word-count" title="当前页面字数"></span>
 			</div>
 			<nav>
 				{links.map((link) => (
@@ -95,6 +96,15 @@ const icons: Record<string, string> = {
 		font-weight: 700;
 		font-size: 16px;
 		color: #111111;
+		white-space: nowrap;
+	}
+
+	/* 字数统计：紧跟标题右侧，小号灰字 */
+	.word-count {
+		font-size: 12px;
+		font-weight: 400;
+		color: #9ca3af;
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
 
@@ -333,8 +343,25 @@ const icons: Record<string, string> = {
 		if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percent)));
 	}
 
+	// 字数统计：取 main 正文纯文本，按中文字符数计
+	function updateWordCount() {
+		const main = document.querySelector('main');
+		if (!main) return;
+		// 排除导航、页脚、交互浮窗
+		const clone = main.cloneNode(true);
+		clone.querySelectorAll('.skill-dialog, .nav-bar, script, style').forEach(n => n.remove());
+		const text = clone.textContent || '';
+		// 统计中文字符 + 英文单词
+		const zh = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
+		const en = (text.replace(/[\u4e00-\u9fa5]/g, ' ').match(/[a-zA-Z0-9]+/g) || []).length;
+		const total = zh + en;
+		const el = document.getElementById('word-count');
+		if (el) el.textContent = total >= 10000 ? (total / 10000).toFixed(1) + '万' : total + '字';
+	}
+
 	document.addEventListener('DOMContentLoaded', () => {
 		updateNavEnergy();
+		updateWordCount();
 		setInterval(() => {
 			updateNavEnergy();
 		}, 1000);
