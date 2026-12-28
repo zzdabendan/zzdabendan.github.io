@@ -1060,7 +1060,7 @@ const timeline = [
 
 	.card#skills {
 		grid-column: 2;
-		grid-row: 3;
+		grid-row: 4;
 		margin-bottom: 0;
 		/* Flex column：内容垂直居中，避免上面挤、下面空 */
 		display: flex;
@@ -1068,24 +1068,24 @@ const timeline = [
 		justify-content: center;
 	}
 
-	/* 经历在左栏，与技能同行 */
+	/* 经历在左栏，排到自我介绍/感悟下方 */
 	.card#timeline {
+		grid-column: 1;
+		grid-row: 4;
+		margin-bottom: 0;
+	}
+
+	/* 自我介绍在左栏，排到技能/经历上方 */
+	.card#intro {
 		grid-column: 1;
 		grid-row: 3;
 		margin-bottom: 0;
 	}
 
-	/* 自我介绍在左栏，与感悟同行 */
-	.card#intro {
-		grid-column: 1;
-		grid-row: 4;
-		margin-bottom: 0;
-	}
-
-	/* 感悟在右栏，与自我介绍同行 */
+	/* 感悟在右栏，与自我介绍同行，排到技能/经历上方 */
 	.card#reflections {
 		grid-column: 2;
-		grid-row: 4;
+		grid-row: 3;
 		margin-bottom: 0;
 	}
 
