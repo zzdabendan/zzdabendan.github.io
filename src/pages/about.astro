@@ -437,33 +437,9 @@ const timeline = [
 		</section>
 
 
-			<section class="card main-timeline" id="timeline">
-				<h2>我的经历</h2>
-				{
-					timeline.flatMap((group) =>
-						group.years.map((y) => (
-							<details class="year-block">
-								<summary class="year-title">
-									{y.year}
-									<span class="year-stage">{group.stage}</span>
-									{y.months.some((m) => m.events) && (
-										<span class="year-count">{y.months.filter((m) => m.events).length}</span>
-									)}
-								</summary>
-								<ul class="month-list">
-									{y.months.map((m) => (
-										<li>
-											{m.month && <span class="month-label">{m.month}</span>}
-											{m.events && <span class="month-events">{m.events}</span>}
-										</li>
-									))}
-								</ul>
-							</details>
-						))
-					)}
-				</section>
 
-			<!-- 我的技能：右栏，与经历同行，排到自我介绍与感悟下方 -->
+
+			<!-- 我的技能：排到自我介绍与感悟下方 -->
 			<section class="card" id="skills" data-skill-region>
 				<h2>我的技能</h2>
 				<div class="skill-tables-row" data-skill-scroller>
@@ -474,17 +450,11 @@ const timeline = [
 								const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 								const level = skillLevelOf(tag.label);
 								const income = skillIncomes[tag.label];
-								// 柱形高度 = 按「开始年份距今」算（开始越早柱越高 = 从经历中积累越久）
-								// period 格式：'2009-2026'，取开始年份，从 2001（出生）到 2026（现在）线性映射到 20%-100%
-								const periodMatch = cost?.period?.match(/^(\d{4})/);
-								const startYear = periodMatch ? Number(periodMatch[1]) : 2026;
-								const BAR_MIN = 20, BAR_MAX = 100;
-								const YEAR_MIN = 2001, YEAR_MAX = 2026;
-								const ratio = Math.max(0, Math.min(1, (YEAR_MAX - startYear) / (YEAR_MAX - YEAR_MIN)));
-								const barHeight = `${Math.round(BAR_MIN + ratio * (BAR_MAX - BAR_MIN))}%`;
+								// 柱形高度按 5 级熟练度：新手 20%、高级新手 40%、胜任 60%、精通 80%、专家 100%
+								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
 									<li
-										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label) }]}
+										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label), [`is-level-${level}`]: true }]}
 										style={`--bar-height: ${barHeight}`}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
@@ -857,7 +827,6 @@ const timeline = [
 	.card#skills h2,
 	.card#plan h2,
 	.card#video h2,
-	.card#timeline h2,
 	.card.side-map h2 {
 		position: absolute;
 		width: 1px;
@@ -1054,23 +1023,12 @@ const timeline = [
 	}
 
 	.card#skills {
-		grid-column: 2;
-		grid-row: 4;
-		margin-bottom: 0;
-		/* Flex column：内容垂直居中，避免上面挤、下面空 */
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-	}
-
-	/* 经历在左栏，排到自我介绍/感悟下方 */
-	.card#timeline {
-		grid-column: 1;
+		grid-column: 1 / -1;
 		grid-row: 4;
 		margin-bottom: 0;
 	}
 
-	/* 自我介绍+感悟合并全宽一行，排在技能/经历上方 */
+	/* 自我介绍+感悟合并全宽一行，排在技能上方 */
 	.card#intro-reflections {
 		grid-column: 1 / -1;
 		grid-row: 3;
@@ -1126,7 +1084,6 @@ const timeline = [
 		.card#plan,
 		.card.side-map,
 		.card#skills,
-		.card#timeline,
 		.card#intro-reflections,
 		.card#assets {
 			grid-column: 1;
@@ -1220,7 +1177,7 @@ const timeline = [
 		pointer-events: none;
 	}
 
-	/* 熟练度「柱状图」：从底部升起的色块，高度由 --bar-height 控制 */
+	/* 熟练度「柱状图」：从底部升起的淡灰色块，高度按 5 级熟练度，颜色统一 */
 	.skill-item::before {
 		content: '';
 		position: absolute;
@@ -1228,7 +1185,7 @@ const timeline = [
 		right: 6px;
 		bottom: 2px;
 		height: var(--bar-height, 20%);
-		background: #e6e6e6;
+		background: #e5e7eb;
 		border-radius: 4px;
 		z-index: 0;
 		pointer-events: none;
@@ -1264,7 +1221,7 @@ const timeline = [
 		border-top: 0;
 	}
 
-	/* 折叠标题：花费与累计时间做成一条淡白标题带，加粗深色，与下面的步骤文字区分开 */
+	/* 折叠标题：花费与累计时间，加粗深色，与下面的步骤文字区分开 */
 	.skill-list .skill-parts > summary {
 		list-style: none;
 		cursor: pointer;
@@ -1272,8 +1229,6 @@ const timeline = [
 		font-size: 13px;
 		font-weight: 600;
 		color: #111111;
-		background: #ffffff;
-		border-radius: 4px;
 		padding: 2px 4px;
 		margin-bottom: 4px;
 		user-select: none;
