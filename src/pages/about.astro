@@ -8,12 +8,8 @@ import ArticleBody from '../components/ArticleBody.astro';
 import { reflections } from '../data/reflections';
 import { placeholderParts, skillParts, skillCosts, skillLevels, skillIncomes, getSkillDuration } from '../data/skills';
 
-// 中栏「我的感悟」：最近两篇按时间排在前面，固定的一篇放在最底部
-const pinnedReflections = reflections.filter((r) => r.pinned).slice(0, 1);
-const latestReflections = [
-	...reflections.filter((r) => !r.pinned).slice(0, 2),
-	...pinnedReflections,
-];
+// 中栏「我的感悟」：只取最近一篇，不再固定
+const latestReflections = reflections.filter((r) => !r.pinned).slice(0, 1);
 
 // 右栏「我的谋划」展示预知层各阶段（一年 / 三年 / 十年）的上 / 中 / 下
 
