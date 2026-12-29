@@ -532,6 +532,10 @@ const timeline = [
 										}]}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
+									<div class="skill-field field-income">
+										<span class="field-label">收入</span>
+										<div class:list={['skill-income', { 'is-placeholder': !income }]}>{income ?? '—'}</div>
+									</div>
 									<div class="skill-field field-cost">
 										<span class="field-label">花费</span>
 										<div class="skill-cost">
@@ -550,10 +554,6 @@ const timeline = [
 												<span class="part-item">{part}</span>
 											))}
 										</div>
-									</div>
-									<div class="skill-field field-income">
-										<span class="field-label">收入</span>
-										<div class:list={['skill-income', { 'is-placeholder': !income }]}>{income ?? '—'}</div>
 									</div>
 									</li>
 								);
@@ -1320,8 +1320,8 @@ const timeline = [
 		margin-bottom: 6px;
 	}
 
-	/* 收入字段推到底部：把收入顶到列底，保证各列的收入在同一水平线 */
-	.skill-list .skill-field.field-income {
+	/* 步骤字段推到底部：把步骤顶到列底 */
+	.skill-list .skill-field.field-steps {
 		margin-top: auto;
 	}
 

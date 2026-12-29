@@ -93,7 +93,7 @@ export const skillCosts: Record<string, { period: string; amount?: number; durat
 	数据: { period: '2020', duration: '1 个学期' },
 	// 2021 年快毕业前在学校练习声音，只有天数没有起止年月；写作从 2019 开始
 	沟通: { period: '2019-2026', items: ['声音 7 天', '认识自己', '认识世界', '收敛能量', '储蓄资产'] },
-	学习: { period: '2007-2026' }, // 小学一年级入学至今
+	学习: { period: '2007-2026', amount: 1000 },
 	健康: { period: '2016-2026' },
 	体能: { period: '2025-2026' },
 	关系: { period: '2019-2026' }, // 上大学离开家至今
