@@ -1192,40 +1192,22 @@ const timeline = [
 		min-width: 0;
 	}
 
-	/* 我的技能：单行技能列，宽度超出时横向滚动；滚动容器即技能内容的直接父级 */
+	/* 我的技能：自动换行排列，不再横向滚动 */
 	.skill-tables-row {
-		display: flex;
-		flex: 1;
-		min-height: 0;
-		gap: 10px;
-		min-width: 0;
-		overflow-x: auto;
-		overflow-y: hidden;
-		/* 去掉容器内边距：内容直接顶到边缘，与页面底色融合 */
 		padding: 0;
 	}
 
-	/* 技能列表：四行多列矩阵——技能名(顶) / 步骤 / 熟练度(撑满) / 收入(底)；列随技能数量增加。
-	   去掉外层灰底，列之间靠间距分层，不再用竖线分隔。 */
+	/* 技能列表：自动换行——列宽 130px 起，超出宽度时自动折成多行 */
 	.skill-list {
 		position: relative;
 		display: grid;
-		grid-auto-flow: column;
+		grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
 		align-content: stretch;
-		/* 在 flex 容器里撑满高度 */
-		flex: 1;
-		align-self: stretch;
-		min-height: 0;
-		/* 列宽：最小 130px，保证正文 15px 下「2026-202607」不折行；空间富余时等比撑满 */
-		grid-auto-columns: minmax(130px, 1fr);
-		/* 列间距替代竖线：列与列之间留白形成层次 */
 		gap: 6px;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		/* 去掉外层淡灰底：列内容直接浮在页面底色上 */
 		background: transparent;
-		/* 撑满技能区宽度，避免右侧留白 */
 		width: 100%;
 		font-size: 13px;
 		line-height: 1.5;
