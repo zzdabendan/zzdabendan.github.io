@@ -78,16 +78,15 @@ export const itemCategories: ItemCategory[] = [
 		name: '楼内存放',
 		zones: [
 			{
-				name: '白箱',
-				sup: '390',
+				name: '收纳',
 				tone: 'tone-white-box',
-				items: ['短袖上衣（0）', '长袖外套（0）', '裤子（0）', '被子（240）', '食物（0）', '厨具（0）', '书籍（0）'],
-			},
-			{
-				name: '黑箱',
-				sup: '326',
-				tone: 'tone-black-box',
-				items: ['健身工具（0）', '旧鞋子（0）', '清洁工具（0）', '工具（0）'],
+				items: ['白箱（390）', '黑箱（326）'],
+				states: {
+					存放: [
+						'短袖上衣（0）', '长袖外套（0）', '裤子（0）', '被子（240）', '食物（0）', '厨具（0）', '书籍（0）',
+						'健身工具（0）', '旧鞋子（0）', '清洁工具（0）', '工具（0）',
+					],
+				},
 			},
 		],
 	},
@@ -143,10 +142,9 @@ export const assetOrder: Record<string, number> = { 身体: 1, 出行: 3 };
 
 // 物品条目标题：使用/维护/清理/存放 四阶段，与资金卡对齐
 export function zoneStates(zone: ItemZone) {
-	const storage = /^[白黑]箱/.test(zone.name);
 	return ['使用', '维护', '清理', '存放'].map((label) => ({
 		label,
-		items: zone.states?.[label] ?? (label === (storage ? '存放' : '使用') ? zone.items : []),
+		items: zone.states?.[label] ?? (label === '使用' ? zone.items : []),
 	}));
 }
 

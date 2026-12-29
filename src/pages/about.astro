@@ -84,14 +84,10 @@ const skillItems = kbEntries
 
 // 技能步骤数据在 src/data/skills.ts，与知识库首页共用，改一处两页同步
 
-// 熟练度 → 柱高比例（Dreyfus 五级），供技能柱与「最高档水平线」共用
-const levelRatio: Record<string, number> = { 新手: 0.2, 高级新手: 0.4, 胜任: 0.6, 精通: 0.8, 专家: 1 };
 const skillLevelOf = (label: string) => {
 	const cost = skillCosts[label];
 	return skillLevels[label] ?? (cost?.amount !== undefined ? '精通' : '胜任');
 };
-// 水平线对齐「体能」这一根柱子的顶端，随该技能的熟练度变化
-const lineRatio = levelRatio[skillLevelOf('体能')] ?? 0.2;
 
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
@@ -354,7 +350,7 @@ const timeline = [
 
 <BaseLayout title="关于 - 邹兆廷" description="自我介绍、财务状况、物品清单与我的经历" paper={false}>
 	<article class="about">
-		<h1>关于</h1>
+		<h1 style="display:none">关于</h1>
 
 		<div class="cols">
 
@@ -362,7 +358,7 @@ const timeline = [
 
 			<!-- 活动地图：第一排，独立成栏 -->
 			<section class="card side-map" id="map">
-				<h2>活动范围</h2>
+				<h2 class="map-title-overlay">活动范围</h2>
 				<div class="map-stage">
 					<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
 					<button type="button" class="map-height-toggle" aria-pressed="false" title="切换地图高度">半屏</button>
@@ -371,7 +367,7 @@ const timeline = [
 
 			<!-- 事件表：第二排，独立成栏（个人/家务/系统事件） -->
 			<section class="card" id="events">
-				<h2>事件</h2>
+				<h2 style="display:none">事件</h2>
 				<div class="event-table-wrap">
 				<div class="event-main">
 					{liveEvents.slice(0, 3).map((e) => (
@@ -477,13 +473,13 @@ const timeline = [
 								(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
 									.filter((zone) => zone.items.length > 0)
 									.map((zone) => (
-										<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱', '床铺', '阳台', '厨房', '厕所'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
+										<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '收纳', '床铺', '阳台', '厨房', '厕所'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
 											<summary class="zone-title">
 												{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
 												<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
 											</summary>
 											{zoneStates(zone).map((state) => (
-												<details class:list={['item-section', { 'has-items': state.items.length > 0 }]} open={zone.name === '身体' && state.label === '使用'}>
+												<details class:list={['item-section', { 'has-items': state.items.length > 0 }]}>
 													<summary><span>{state.label}</span><span>{state.items.length}</span></summary>
 													{state.items.length > 0 && (
 														<ul class="item-list">
@@ -516,60 +512,59 @@ const timeline = [
 				</div>
 			</div>
 			</section>
-			<!-- 我的谋划：第三排，在事件表下面、技能上面 -->
-			<section class="card note" id="plan">
-				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-				<ForesightTable />
-			</section>
-
-
-
-
-
-
-
-			<!-- 我的技能：第四排，在谋划下面 -->
+			<!-- 我的技能：放在谋划上面 -->
 			<section class="card" id="skills" data-skill-region>
-				<h2>我的技能</h2>
+				<h2 style="display:none">我的技能</h2>
 				<div class="skill-tables-row" data-skill-scroller>
-					<ul class="skill-list" style={`--line-level: ${lineRatio}`}>
+					<ul class="skill-list">
 						{skillItems.map((tag) => {
 								const parts = skillParts[tag.label];
 								const cost = skillCosts[tag.label];
 								const duration = cost ? (cost.duration ?? getSkillDuration(cost.period, cost.items)) : null;
 								const level = skillLevelOf(tag.label);
 								const income = skillIncomes[tag.label];
-								// 柱形高度按 5 级熟练度：新手 20%、高级新手 40%、胜任 60%、精通 80%、专家 100%
-								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
 									<li
-										class:list={['skill-item', { 'is-core': ['思考', '学习', '沟通', '工作', '关系'].includes(tag.label), 'is-base': ['体能', '健康'].includes(tag.label), [`is-level-${level}`]: true }]}
-										style={`--bar-height: ${barHeight}`}
+										class:list={['skill-item', {
+											'skill-tier-1': ['思考', '数据', '学习', '关系', '沟通'].includes(tag.label),
+											'skill-tier-2': ['家务', '娱乐', '运维', '网站', '驾驶'].includes(tag.label),
+											'skill-tier-3': ['小学', '高中', '大学', '工作'].includes(tag.label),
+										}]}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
-									<div class:list={['skill-income', { 'is-placeholder': !income }]}>{income ?? '—'}</div>
-									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
-										<summary>
-											{cost ? (
-												<>
-													<span class="part-item">{cost.period}</span>
-													{duration && <span class="part-item">累计 {duration}</span>}
-													{cost.amount !== undefined && <span class="part-item">{cost.amount} 元</span>}
-												</>
-											) : (
-												<span class="part-item">步骤</span>
-											)}
-										</summary>
-										{(parts ?? placeholderParts).map((part) => (
-											<span class="part-item">{part}</span>
-										))}
-									</details>
-										<div class="skill-level">{level}</div>
+									<div class="skill-field field-cost">
+										<span class="field-label">花费</span>
+										<div class="skill-cost">
+											<span class="part-item">{cost?.period ?? '—'}</span>
+											<span class="part-item">{duration ? `累计 ${duration}` : '—'}</span>
+											<span class="part-item">{cost && cost.amount !== undefined ? `${cost.amount} 元` : '—'}</span>
+										</div>
+									</div>
+									<div class="skill-field field-steps">
+										<button type="button" class="field-label field-label-steps" data-skill-steps-toggle aria-expanded="false">
+											<span class="field-label-text">步骤</span>
+											<span class="field-label-arrow" aria-hidden="true">▸</span>
+										</button>
+										<div class="skill-steps" data-skill-steps-list hidden>
+											{(parts ?? placeholderParts).map((part) => (
+												<span class="part-item">{part}</span>
+											))}
+										</div>
+									</div>
+									<div class="skill-field field-income">
+										<span class="field-label">收入</span>
+										<div class:list={['skill-income', { 'is-placeholder': !income }]}>{income ?? '—'}</div>
+									</div>
 									</li>
 								);
 							})}
 						</ul>
 				</div>
+			</section>
+
+			<!-- 我的谋划：放在技能下面（标题并入表格角格，不再单独占一行） -->
+			<section class="card note" id="plan">
+				<ForesightTable />
 			</section>
 
 		</div>
@@ -749,6 +744,21 @@ const timeline = [
 					if (mainEl) mainEl.scrollTop = 0;
 				} catch {
 					window.location.href = href;
+				}
+			});
+		});
+
+		// 步骤折叠：默认收起，点击「步骤」标签展开/收起
+		document.querySelectorAll('[data-skill-steps-toggle]').forEach((btn) => {
+			const list = btn.parentElement?.querySelector('[data-skill-steps-list]');
+			if (!list) return;
+			btn.addEventListener('click', () => {
+				const expanded = btn.getAttribute('aria-expanded') === 'true';
+				btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+				if (expanded) {
+					list.setAttribute('hidden', '');
+				} else {
+					list.removeAttribute('hidden');
 				}
 			});
 		});
@@ -943,26 +953,7 @@ const timeline = [
 		}
 	}
 
-	/* 标题只保留给读屏与搜索，视觉上不占一整行 */
-	/* 右栏三卡的栏目名（我的资产 / 我的技能 / 活动范围）、我的谋划同样只保留给读屏与搜索 */
-	/* 例外：我的感悟标题保留显示，作为栏目入口 */
-	.about h1,
-	.card.assets h2,
-	.card#skills h2,
-	.card#plan h2,
-	.card#video h2,
-	.card.side-map h2,
-	.card#events h2 {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
-	}
+	/* 所有栏目标题（h2）正常显示，作为栏目标题入口 */
 
 	/* 感悟卡标题：一级标题，与次级内容用间距分隔，不画线 */
 	.card#reflections h2 {
@@ -1109,7 +1100,6 @@ const timeline = [
 		margin-bottom: 0;
 		/* 作为定位容器：事件表绝对定位贴在地图底部 */
 		position: relative;
-		background: #e0e0e0;
 	}
 
 	.card#events {
@@ -1122,14 +1112,16 @@ const timeline = [
 
 	.card#plan {
 		grid-column: 1 / -1;
-		grid-row: 3;
+		grid-row: 4;
 		margin-bottom: 0;
 	}
 
 	.card#skills {
 		grid-column: 1 / -1;
-		grid-row: 4;
+		grid-row: 3;
 		margin-bottom: 0;
+		/* 背景与页面底色一致，列内容直接浮在页面底色上，不再套一层卡片底 */
+		background: #ececec;
 	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
@@ -1209,30 +1201,30 @@ const timeline = [
 		min-width: 0;
 		overflow-x: auto;
 		overflow-y: hidden;
-		/* 上下留出阴影扩散的空间，避免核心技能的浮起阴影被滚动容器裁掉 */
-		padding: 6px 8px 14px;
+		/* 去掉容器内边距：内容直接顶到边缘，与页面底色融合 */
+		padding: 0;
 	}
 
-	/* 技能列表：每项技能一列，列宽由内容决定，避免并排后被平均压缩 */
-	/* 技能列表：四行多列矩阵——步骤折叠（标题为花费与累计时间）、技能名、熟练度、收入；列随技能数量增加 */
+	/* 技能列表：四行多列矩阵——技能名(顶) / 步骤 / 熟练度(撑满) / 收入(底)；列随技能数量增加。
+	   去掉外层灰底，列之间靠间距分层，不再用竖线分隔。 */
 	.skill-list {
 		position: relative;
 		display: grid;
 		grid-auto-flow: column;
-		/* 4 行：技能名(顶) / 步骤 / 熟练度(撑满) / 收入(底) */
-		grid-template-rows: auto auto 1fr auto;
 		align-content: stretch;
 		/* 在 flex 容器里撑满高度 */
 		flex: 1;
 		align-self: stretch;
 		min-height: 0;
-		/* 列宽自适应：空间富余时各列等比撑满整行，空间不足时退回内容宽度并交给外层横向滚动 */
-		grid-auto-columns: minmax(min-content, 1fr);
-		/* 列间距交给列自身的左右内边距，竖线才贴得住内容 */
-		column-gap: 0;
+		/* 列宽：最小 130px，保证正文 15px 下「2026-202607」不折行；空间富余时等比撑满 */
+		grid-auto-columns: minmax(130px, 1fr);
+		/* 列间距替代竖线：列与列之间留白形成层次 */
+		gap: 6px;
 		list-style: none;
 		margin: 0;
 		padding: 0;
+		/* 去掉外层淡灰底：列内容直接浮在页面底色上 */
+		background: transparent;
 		/* 撑满技能区宽度，避免右侧留白 */
 		width: 100%;
 		font-size: 13px;
@@ -1240,43 +1232,36 @@ const timeline = [
 		color: #1f2933;
 	}
 
-	/* 技能列：不再做卡片，只靠左侧一条竖线分隔；subgrid 让列内四行仍与整行轨道对齐 */
+	/* 技能列：白底卡片浮在页面底色上，靠间距分层，不再画竖线；内容自上而下自然堆叠 */
 	.skill-item {
 		position: relative;
 		overflow: hidden;
-		display: grid;
-		grid-template-rows: subgrid;
-		grid-row: 1 / -1;
-		padding: 2px 8px;
-		border-left: 1px solid #ededed;
+		display: flex;
+		flex-direction: column;
+		padding: 8px 6px;
+		background: #ffffff;
 	}
 
-	/* 体能水平线：画在这一根柱子的顶端，横贯整个技能区，随内容横向滚动 */
-	.skill-list::after {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: calc(2px + var(--line-level, 0.2) * 100%);
-		height: 4px;
-		/* 虚线：实线 14px + 空隙 12px，用重复渐变实现，避免 border 虚线不好控制粗细 */
-		background: repeating-linear-gradient(90deg, #93c5fd 0 14px, transparent 14px 26px);
-		z-index: 0;
-		pointer-events: none;
+	/* 三层次灰色纯色：层次1 浅灰、层次2 中灰、层次3 深灰 */
+	.skill-list .skill-item.skill-tier-1 {
+		background: #e8e8e8;
+	}
+	.skill-list .skill-item.skill-tier-2 {
+		background: #d0d0d0;
+	}
+	.skill-list .skill-item.skill-tier-3 {
+		background: #b0b0b0;
 	}
 
-	/* 熟练度「柱状图」：从底部升起的淡灰色块，高度按 5 级熟练度，颜色统一 */
-	.skill-item::before {
-		content: '';
-		position: absolute;
-		left: 6px;
-		right: 6px;
-		bottom: 2px;
-		height: var(--bar-height, 20%);
-		background: #e5e7eb;
-		border-radius: 4px;
-		z-index: 0;
-		pointer-events: none;
+
+	/* 收入 field：固定最小高度，保证各列收入行对齐 */
+	.skill-list .field-income {
+		min-height: 48px;
+	}
+
+	/* 花费 field：不再单独定位 */
+	.skill-list .field-cost {
+		position: static;
 	}
 
 	/* 内容浮在柱状图之上 */
@@ -1286,7 +1271,6 @@ const timeline = [
 	}
 
 	.skill-list .skill-item:first-child {
-		border-left: 0;
 		padding-left: 2px;
 	}
 
@@ -1298,74 +1282,115 @@ const timeline = [
 		font-weight: 700;
 	}
 
-	/* 体能与健康：柱状图用第三挡深灰 #b3b3b3，标记它们基准列的身份；其余技能一律第一档浅灰 #e6e6e6 */
-	.skill-list .skill-item.is-base::before {
-		background: #b3b3b3;
-	}
-
 	/* 步骤折叠区：默认折叠，折叠标题就是花费与累计时间，点标题展开步骤；期间与累计都不折行 */
 	.skill-list .skill-parts {
 		padding: 0;
 		border-top: 0;
 	}
 
-	/* 折叠标题：花费与累计时间，加粗深色，与下面的步骤文字区分开 */
-	.skill-list .skill-parts > summary {
-		list-style: none;
-		cursor: pointer;
-		text-align: center;
-		font-size: 12px;
-		font-weight: 600;
-		color: #333;
-		padding: 2px 4px;
-		margin-bottom: 4px;
-		user-select: none;
-		white-space: nowrap;
-		line-height: 1.5;
-	}
-
-	/* 去掉浏览器默认的小三角，标题带本身就是折叠开关 */
-	.skill-list .skill-parts > summary::-webkit-details-marker {
-		display: none;
-	}
-
-	/* 技能名放在列首：14px 加粗居中，作为整列的标题，不再画顶部细线 */
-	.skill-list .skill-name {
+	/* 小标题（字段标签）：花费/收入/熟练度，按写作规范四级标题 14px */
+	.skill-list .field-label {
 		display: block;
+		text-align: left;
 		font-size: 14px;
 		font-weight: 600;
-		color: #111;
-		padding: 0 3px 2px;
+		color: #555;
 		margin-bottom: 4px;
-		text-align: center;
-		border-radius: 4px;
+		padding-bottom: 2px;
+		border-bottom: 1px solid #e0e0e0;
+	}
+
+	/* 步骤标签：可点击的折叠按钮，显式覆盖 button 默认字体 */
+	.skill-list button.field-label-steps {
+		width: 100%;
+		background: transparent;
+		border: 0;
+		border-bottom: 1px solid #e0e0e0;
+		padding: 0 0 2px;
+		margin: 0 0 4px;
+		cursor: pointer;
+		text-align: left;
+		font-size: 14px;
+		font-weight: 600;
+		font-family: inherit;
+		color: #555;
+		line-height: normal;
+		appearance: none;
+		-webkit-appearance: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.skill-list button.field-label-steps:hover {
+		color: #111;
+	}
+	.skill-list .field-label-arrow {
+		display: inline-block;
+		margin-left: 6px;
+		font-size: 12px;
+		color: #999;
+		transition: transform 0.2s ease;
+	}
+	.skill-list .field-label-steps[aria-expanded="true"] .field-label-arrow {
+		transform: rotate(90deg);
+	}
+
+	/* 字段块：小标题 + 正文 的容器 */
+	.skill-list .skill-field {
+		margin-bottom: 6px;
+	}
+
+	/* 收入字段推到底部：把收入顶到列底，保证各列的收入在同一水平线 */
+	.skill-list .skill-field.field-income {
+		margin-top: auto;
+	}
+
+	/* 技能名：列标题，按写作规范 15px 加粗黑色（与正文同级但加粗突出），居中 */
+	.skill-list .skill-name {
+		display: block;
+		font-size: 15px;
+		font-weight: 700;
+		color: #111;
+		padding: 2px 8px;
+		margin-bottom: 6px;
+		margin-top: -2px;
+		margin-left: -2px;
+		margin-right: -2px;
+		text-align: left;
 		white-space: nowrap;
 		line-height: 1.4;
+		background: #f5f5f5;
+		border-radius: 4px;
 	}
 
-	/* 熟练度：放在最底一行，弱化成浅灰小字，只用细线与技能名分开 */
-	.skill-list .skill-level {
-		margin: 0 0 4px;
-		padding: 3px 0 0;
-		border-top: 1px solid #f0f0f0;
-		text-align: center;
-		font-size: 11px;
+	/* 花费正文：按写作规范正文 15px */
+	.skill-list .skill-cost {
+		text-align: left;
+		font-size: 15px;
 		font-weight: 400;
-		color: #999;
-		line-height: 1.5;
+		color: #555;
+		line-height: 1.9;
 	}
 
-	/* 收入：标题下面一行，与折叠标题里的花费（时间与钱）相对应，说明这项技能产出什么 */
+	/* 步骤正文：按写作规范正文 15px */
+	.skill-list .skill-steps {
+		text-align: left;
+		font-size: 15px;
+		font-weight: 400;
+		color: #555;
+		line-height: 1.9;
+	}
+
+	/* 收入正文：按写作规范正文 15px */
 	.skill-list .skill-income {
-		margin: 0 0 4px;
+		margin: 0;
 		padding: 0;
-		text-align: center;
-		white-space: nowrap;
-		font-size: 11px;
+		text-align: left;
+		white-space: normal;
+		word-break: break-word;
+		overflow-wrap: anywhere;
+		font-size: 15px;
 		font-weight: 400;
-		color: #666;
-		min-height: 14px;
-		line-height: 1.5;
+		color: #333;
+		line-height: 1.9;
 	}
 
 	.skill-list .skill-income.is-placeholder {
@@ -1377,20 +1402,24 @@ const timeline = [
 	}
 
 	/* 折叠标题与步骤项都逐项独占一行 */
-	.skill-list .skill-parts .part-item {
+	.skill-list .skill-cost .part-item,
+	.skill-list .skill-steps .part-item {
 		display: block;
 	}
 
-	/* 步骤项：统一字号字重颜色，每项之间留小间距；文字居中 */
-	.skill-list .skill-parts .part-item {
+	/* 步骤项正文：按写作规范正文 15px */
+	.skill-list .skill-cost .part-item,
+	.skill-list .skill-steps .part-item {
 		padding: 1px 3px;
 		margin-bottom: 2px;
-		text-align: center;
-		white-space: nowrap;
-		font-size: 12px;
+		text-align: left;
+		white-space: normal;
+		word-break: break-word;
+		overflow-wrap: anywhere;
+		font-size: 15px;
 		font-weight: 400;
 		color: #555;
-		line-height: 1.5;
+		line-height: 1.9;
 	}
 
 	.skill-tag {
@@ -1929,6 +1958,25 @@ const timeline = [
 		text-align: center;
 		margin-top: 32px;
 		font-size: 15px;
+	}
+
+	/* 活动范围标题：浮在地图左上角，不占高度 */
+	#map {
+		position: relative;
+	}
+	.map-title-overlay {
+		position: absolute;
+		top: 10px;
+		left: 56px;
+		z-index: 10;
+		margin: 0;
+		padding: 2px 8px;
+		font-size: 14px;
+		font-weight: 700;
+		color: #111;
+		background: rgba(255, 255, 255, 0.85);
+		border-radius: 4px;
+		border-bottom: none;
 	}
 
 	/* 活动范围：地图与事件表都回到普通文档流，地图在上、事件表在下，不再重叠 */

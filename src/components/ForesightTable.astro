@@ -33,7 +33,9 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	<table class="foresight-table">
 		<thead>
 			<tr>
-				<th class="foresight-corner">项目</th>
+				<th class="foresight-corner">
+				<a class="foresight-corner-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a>
+			</th>
 				{stages.map((stage) => (
 					<th class:list={['foresight-head', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年', 'is-secondary-col': stage.horizon === '一年' || stage.horizon === '三年' }]}>
 						<span class="foresight-year">{stage.year}</span>
@@ -172,6 +174,16 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		border-bottom: 2px solid #d1d5db;
 		color: #111111;
 		font-weight: 700;
+	}
+
+	.foresight-corner-link {
+		color: #111111;
+		text-decoration: none;
+		font-size: 14px;
+		font-weight: 700;
+	}
+	.foresight-corner-link:hover {
+		text-decoration: underline;
 	}
 
 	.foresight-project-name {
