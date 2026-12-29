@@ -97,13 +97,30 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		table-layout: fixed;
 	}
 
-	/* 表头：项目角格 + 各年份列 */
+	/* 表头年份格子透明，透出 thead tr 的分段连续渐变 */
 	.foresight-head {
 		text-align: center;
 		padding: 4px 10px;
-		background: #f5f5f5;
+		background: transparent;
 		border-bottom: 2px solid #d1d5db;
 		vertical-align: bottom;
+	}
+
+	/* 整条表头一行分段渐变：灰(角格) → 淡绿过渡 → 绿(1列) → 黄(3列连续) → 红(3列连续)。
+	   角格灰在右侧与绿之间柔和过渡，不硬切。 */
+	.foresight-table thead tr {
+		background: linear-gradient(to right,
+			#f5f5f5 0%,      /* 角格区灰 */
+			#f5f5f5 20%,
+			#eef2e9 26%,     /* 灰→绿 过渡 */
+			#e8f5e9 32%,     /* 一天 淡绿起点 */
+			#c8e6c9 46%,     /* 一天 稍深绿 */
+			#fff9c4 46%,     /* 一年 淡黄 */
+			#fff176 62%,     /* 三年 中黄 */
+			#fdd835 78%,     /* 十年 深黄 */
+			#ffebee 78%,     /* 十五年 淡红 */
+			#ef9a9a 89%,     /* 二十年 中红 */
+			#e57373 100%);   /* 二十五年 深红 */
 	}
 
 	.foresight-horizon {
@@ -165,10 +182,10 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		background: var(--level-bg, transparent);
 	}
 
-	/* 难度底色：低绿 / 中黄 / 高红 */
-	.foresight-row.is-低 { --level-bg: #cfe9d8; }
-	.foresight-row.is-中 { --level-bg: #f7e0ac; }
-	.foresight-row.is-高 { --level-bg: #f3c3c3; }
+	/* 难度底色：低淡灰 / 中中灰 / 高深灰 */
+	.foresight-row.is-低 { --level-bg: #eeeeee; }
+	.foresight-row.is-中 { --level-bg: #dcdcdc; }
+	.foresight-row.is-高 { --level-bg: #c8c8c8; }
 
 	.foresight-project-title {
 		display: block;
