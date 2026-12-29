@@ -1,4 +1,4 @@
----
+﻿---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveBili from '../components/LiveBili.astro';
@@ -92,12 +92,6 @@ const skillLevelOf = (label: string) => {
 // 水平线对齐「能量管理」这一根柱子的顶端，随该技能的熟练度变化
 const lineRatio = levelRatio[skillLevelOf('能量管理')] ?? 0.2;
 
-// 顶部「进度展示」：金额、单量两组目标，当前 / 剩余 / 总量
-const progressGroups = [
-	{ label: '金额', current: 410, remaining: 19590, total: 20000, unit: '元' },
-	{ label: '单量', current: 82, remaining: 3918, total: 4000, unit: '单' },
-];
-
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
 	{ name: '八一广场', lat: 28.6825, lng: 115.8917, desc: '市中心，常经停' },
@@ -113,10 +107,11 @@ const mapPoints = [
 ];
 
 // 活动范围下方的事件快照：按范围从小到大排列，个人、家庭、工作、城市、国家、世界、时间
+// 个人事件格展开自我介绍 + 感悟完整内容
 const liveEvents = [
 	{ type: '时间事件', text: '', liveTime: true },
-	{ type: '个人事件', text: '精力下降了' },
-	{ type: '家务事件', text: '水热了', live: { roomId: '21648980', title: '我的直播间' } },
+	{ type: '个人事件', text: '精力下降了', isIntro: true },
+	{ type: '家务事件', text: '水热了' },
 	{ type: '工作事件', text: '服务器正常运行' },
 	{ type: '城市事件', text: '待记录' },
 	{ type: '国家事件', text: '', link: { label: '人民日报', href: 'https://www.people.com.cn/' } },
@@ -362,27 +357,6 @@ const timeline = [
 		<div class="cols">
 
 			<!-- 进度展示：整宽放在第一行 -->
-			<section class="card" id="progress">
-				<h2>进度展示</h2>
-				<table class="progress-table">
-					<thead>
-						<tr>
-							<th>当前进度</th>
-							<th>剩余进度</th>
-							<th>总进度</th>
-						</tr>
-					</thead>
-					<tbody>
-						{progressGroups.map((g) => (
-							<tr>
-								<td>{g.current} {g.unit}</td>
-								<td>{g.remaining} {g.unit}</td>
-								<td>{g.total} {g.unit}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</section>
 
 			<!-- 我的谋划：脱离两栏，整宽放在技能上面、资产上面 -->
 			<section class="card note" id="plan">
@@ -398,76 +372,74 @@ const timeline = [
 					<button type="button" class="map-height-toggle" aria-pressed="false" title="切换地图高度">半屏</button>
 				</div>
 				<div class="event-table-wrap">
-					<div class="event-grid">
-						{liveEvents.map((e, i) => (
-						<div class={`event-cell ${i < 3 ? 'event-cell-core' : 'event-cell-system'}`}>
-							<span class="event-type">{e.type}：</span>
-							{e.liveTime ? <span id="event-live-time"></span> : e.text}
-							{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
-							{e.video && <div class="event-video"><BiliVideo bvid={e.video.bvid} title={e.video.title} /></div>}
-							{e.live && <div class="event-video event-live"><LiveBili roomId={e.live.roomId} title={e.live.title} /></div>}
-						</div>
-					))}
+				<div class="event-main">
+					{liveEvents.slice(0, 3).map((e) => (
+					<div class="event-cell event-cell-core">
+						<span class="event-type">{e.type}：</span>
+						{e.liveTime ? <span id="event-live-time"></span> : e.text}
+						{e.isIntro && (
+							<div class="intro-block">
+								<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
+								<p class="intro-text">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。</p>
+								<p class="intro-text">长期目标是坚持锻炼健身，保持健康的身体。</p>
+								<p class="intro-text contact-icons" id="contact">联系方式：
+									{contactList.map(({ label, item }) => (
+										<span class="contact-icon">
+											{item.url ? (
+												<a href={item.url} target="_blank" rel="noopener" title={label}>{label}</a>
+											) : (
+												<button type="button" title={label} data-value={item.value} onclick="navigator.clipboard.writeText(this.dataset.value);this.classList.add('copied');setTimeout(()=>this.classList.remove('copied'),1200)">{label}</button>
+											)}
+											<span class="contact-popover">
+												<span class="contact-popover-label">{label}</span>
+												<span class="contact-popover-value">{item.value}</span>
+												{item.note && <span class="contact-popover-note">{item.note}</span>}
+												<span class="contact-popover-tip">{item.url ? '点击跳转' : '点击复制'}</span>
+											</span>
+										</span>
+									))}
+								</p>
+								<h3 class="intro-notes-title">我的感悟</h3>
+								{latestReflections.map((ref, idx) => (
+									<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
+										<p class="note-meta">
+											{ref.pinned && <span class="note-pin">固定</span>}
+											{ref.date} · {ref.day} · {ref.city} · {ref.weather}
+										</p>
+										<ul class="note-records">
+											{ref.records.map((r) => (
+												<li>
+													<span class="note-rec-key">{r.category}</span>
+													<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
+												</li>
+											))}
+											{ref.insight && (
+												<li class="note-insight">
+													<span class="note-rec-val">{ref.insight}</span>
+												</li>
+											)}
+										</ul>
+									</div>
+								))}
+								<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
+							</div>
+						)}
 					</div>
+				))}
 				</div>
+				<div class="event-side">
+					{liveEvents.slice(3).map((e) => (
+					<div class="event-cell event-cell-system">
+						<span class="event-type">{e.type}：</span>
+						{e.text}
+						{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
+					</div>
+				))}
+				</div>
+			</div>
 			</section>
 
 
-		<!-- 自我介绍 + 感悟：合并一张全宽卡，内部分两栏 -->
-		<section class="card intro-reflections" id="intro-reflections">
-			<div class="ir-col ir-intro">
-				<h2>自我介绍</h2>
-				<div class="intro-video">
-					<p class="intro-video-label">跑步</p>
-					<BiliVideo bvid="BV1KxtGzwEML" title="跑步" />
-				</div>
-				<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
-				<p class="intro-text" id="hobbies">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。</p>
-				<p class="intro-text">长期目标是坚持锻炼健身，保持健康的身体。</p>
-				<p class="intro-text contact-icons" id="contact">联系方式：
-					{contactList.map(({ label, item }) => (
-						<span class="contact-icon">
-							{item.url ? (
-								<a href={item.url} target="_blank" rel="noopener" title={label}>{label}</a>
-							) : (
-								<button type="button" title={label} data-value={item.value} onclick="navigator.clipboard.writeText(this.dataset.value);this.classList.add('copied');setTimeout(()=>this.classList.remove('copied'),1200)">{label}</button>
-							)}
-							<span class="contact-popover">
-								<span class="contact-popover-label">{label}</span>
-								<span class="contact-popover-value">{item.value}</span>
-								{item.note && <span class="contact-popover-note">{item.note}</span>}
-								<span class="contact-popover-tip">{item.url ? '点击跳转' : '点击复制'}</span>
-							</span>
-						</span>
-					))}
-				</p>
-			</div>
-			<div class="ir-col ir-note">
-				<h2>我的感悟</h2>
-				{latestReflections.map((ref, idx) => (
-					<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
-						<p class="note-meta">
-							{ref.pinned && <span class="note-pin">固定</span>}
-							{ref.date} · {ref.day} · {ref.city} · {ref.weather}
-						</p>
-						<ul class="note-records">
-							{ref.records.map((r) => (
-								<li>
-									<span class="note-rec-key">{r.category}</span>
-									<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-								</li>
-							))}
-							{ref.insight && (
-								<li class="note-insight">
-									<span class="note-rec-val">{ref.insight}</span>
-								</li>
-							)}
-						</ul>
-					</div>
-				))}
-				<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
-			</div>
-		</section>
 
 
 
@@ -1040,46 +1012,16 @@ const timeline = [
 
 	/* 卡片顺序已改由 DOM 顺序决定，不再用 order 覆盖，避免样式与结构不一致 */
 
-	/* 进度展示横跨顶部第一排，谋划紧随其后独占第二排，活动范围第三排，自我介绍+感悟第四排，技能第五排 */
-	.card#progress {
+	/* 谋划独占第一排，活动范围第二排，技能第三排，资产第四排 */
+	.card#plan {
 		grid-column: 1 / -1;
 		grid-row: 1;
 		margin-bottom: 0;
 	}
 
-	/* 进度表：简洁三列对齐，无描边无圆角 */
-	.progress-table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.9em;
-	}
-
-	.progress-table th,
-	.progress-table td {
-		text-align: left;
-		padding: 6px 12px 6px 0;
-	}
-
-	.progress-table th {
-		font-weight: 600;
-		color: #555;
-		border-bottom: 1px solid #e5e7eb;
-	}
-
-	.progress-table td {
-		color: #111;
-	}
-
-	/* 谋划横跨顶部第一排，活动范围紧随其后独占第二排，技能紧随活动范围独占第三排，资产独占第四排 */
-	.card#plan {
-		grid-column: 1 / -1;
-		grid-row: 2;
-		margin-bottom: 0;
-	}
-
 	.card.side-map {
 		grid-column: 1 / -1;
-		grid-row: 3;
+		grid-row: 2;
 		margin-bottom: 0;
 		/* 作为定位容器：事件表绝对定位贴在地图底部 */
 		position: relative;
@@ -1087,38 +1029,8 @@ const timeline = [
 
 	.card#skills {
 		grid-column: 1 / -1;
-		grid-row: 5;
+		grid-row: 3;
 		margin-bottom: 0;
-	}
-
-	/* 自我介绍+感悟合并全宽一行，排在技能上方；内部上下排列（不再左右分栏） */
-	.card#intro-reflections {
-		grid-column: 1 / -1;
-		grid-row: 4;
-		margin-bottom: 0;
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 24px;
-	}
-
-	/* 内部两栏各自处理 h2 与段落 */
-	.card#intro-reflections .ir-col h2 {
-		margin-top: 0;
-	}
-
-	.card#intro-reflections .ir-intro .intro-text {
-		margin-bottom: 12px;
-	}
-
-	/* 自我介绍里的视频块：标题略缩小，与上下文留出间距 */
-	.card#intro-reflections .intro-video {
-		margin: 12px 0 16px;
-	}
-
-	.card#intro-reflections .intro-video-label {
-		margin: 0 0 6px;
-		font-size: 0.9em;
-		color: #555;
 	}
 
 	/* 资产内部：资金卡与 8 张物品卡同一行，列数随可用宽度自适应 */
@@ -1155,21 +1067,13 @@ const timeline = [
 		}
 
 		/* 单栏下所有卡片回到第 1 列，按文档顺序排列 */
-		.card#progress,
 		.card#plan,
 		.card.side-map,
 		.card#skills,
-		.card#intro-reflections,
 		.card#assets {
 			grid-column: 1;
 			grid-row: auto;
 			margin-bottom: 20px;
-		}
-
-		/* 合并卡在手机端内部两栏变单栏堆叠 */
-		.card#intro-reflections {
-			grid-template-columns: 1fr;
-			gap: 20px;
 		}
 	}
 
@@ -1965,118 +1869,114 @@ const timeline = [
 		margin-top: 8px;
 	}
 
-	/* 事件快照：铺满整个地图区域，浮在上层；占比完全由网格决定 */
+	/* 事件表：与地图上下排列；左右两栏完全独立，互不影响高度 */
 	.event-table-wrap {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 0;
-		bottom: 0;
-		z-index: 10;
-		margin: 0;
+		position: static;
+		margin: 12px 0 0;
 		padding: 0;
-		overflow: hidden;
-	}
-
-	/* 左右分区网格：左侧核心三件套（时间/个人/家务）约 3/4，右侧系统四件套（工作/城市/国家/世界）约 1/4 的 2×2 */
-	.event-grid {
-		display: grid;
-		/* 24 列 × 4 行：左侧 18 列（75% 宽），右侧 6 列（25% 宽），每行 25% 高 */
-		grid-template-columns: repeat(24, minmax(0, 1fr));
-		grid-template-rows: repeat(4, 1fr);
-		height: 100%;
-		align-items: stretch;
-		gap: 0;
-		font-size: 12px;
+		display: flex;
+		gap: 8px;
+		align-items: flex-start;
+		font-size: 13px;
 		line-height: 1.5;
-		/* cell 背景透明，直接叠在黑地图上：黑字 + 白色阴影保证可读 */
-		color: #000000;
-		text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+		color: #111;
 	}
 
 	.event-cell {
-		/* 内容垂直居中，避免顶到色块上沿 */
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		text-align: left;
-		padding: 4px 8px;
-		overflow: hidden;
+		padding: 8px 10px;
+		background: #ffffff;
+		border: 1px solid #e5e7eb;
 	}
 
-	/* 时间事件：左侧上半，占地图 75% 宽 × 50% 高（跨 2 行），做成标题级视觉焦点 */
-	.event-cell-core:nth-child(1) {
-		grid-column: 1 / span 18;
-		grid-row: 1 / span 2;
-		font-size: 28px;
+	/* 左栏（75%）：主要事件——时间在上整行，个人+家务在下左右并排 */
+	.event-main {
+		flex: 0 0 75%;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: auto 1fr;
+		gap: 8px;
+	}
+
+	/* 时间事件：左栏上行，整行宽，标题级视觉焦点 */
+	.event-main .event-cell-core:nth-child(1) {
+		grid-column: 1 / -1;
+		font-size: 24px;
 		font-weight: 700;
 		line-height: 1.3;
-		/* 内容水平垂直居中，时间数字成为视觉中心 */
 		align-items: center;
 		text-align: center;
 	}
 
-	/* 时间 cell 里的「时间事件：」标签退居次级，让时间数字本身成为主角 */
-	.event-cell-core:nth-child(1) .event-type {
+	/* 时间 cell 里的「时间事件：」标签退居次级 */
+	.event-main .event-cell-core:nth-child(1) .event-type {
 		display: block;
 		font-size: 12px;
 		font-weight: 400;
 		opacity: 0.6;
 	}
 
-	/* 个人 / 家务事件：左侧下半，各占 75% 宽 × 25% 高 */
-	.event-cell-core:nth-child(2),
-	.event-cell-core:nth-child(3) {
-		grid-row: 3 / span 2;
+	/* 个人事件：左栏下行左半，展开自我介绍+感悟 */
+	.event-main .event-cell-core:nth-child(2) {
+		grid-column: 1;
+		justify-content: flex-start;
+		align-items: flex-start;
 	}
 
-	.event-cell-core:nth-child(2) {
-		grid-column: 1 / span 9;
+	/* 家务事件：左栏下行右半，固定位置 */
+	.event-main .event-cell-core:nth-child(3) {
+		grid-column: 2;
 	}
 
-	.event-cell-core:nth-child(3) {
-		grid-column: 10 / span 9;
+	/* 右栏（25%）：次要事件——独立 2×2 grid，4 格等大，不受左栏影响 */
+	.event-side {
+		flex: 1;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: 8px;
 	}
 
-	/* 右侧系统四件套：6 列宽（25%），2×2 等大，每格 3 列 × 2 行 */
-	.event-cell-system:nth-child(4) {
-		grid-column: 19 / span 3;
-		grid-row: 1 / span 2;
-	}
-
-	.event-cell-system:nth-child(5) {
-		grid-column: 22 / span 3;
-		grid-row: 1 / span 2;
-	}
-
-	.event-cell-system:nth-child(6) {
-		grid-column: 19 / span 3;
-		grid-row: 3 / span 2;
-	}
-
-	.event-cell-system:nth-child(7) {
-		grid-column: 22 / span 3;
-		grid-row: 3 / span 2;
+	.event-side .event-cell-system {
+		min-height: 80px;
 	}
 
 	.event-type {
 		font-weight: 600;
 	}
 
-	/* 个人事件里的视频：与直播间同宽同高起点，避免被表格列压小而缩小 */
+	/* 个人事件格内的自我介绍+感悟块 */
+	.intro-block {
+		margin-top: 8px;
+		width: 100%;
+	}
+
+	.intro-block .intro-text {
+		margin-bottom: 8px;
+	}
+
+	.intro-notes-title {
+		font-size: 15px;
+		font-weight: 600;
+		margin: 12px 0 6px;
+	}
+
+	/* 个人事件里的视频：与直播间同宽同高起点 */
 	.event-video {
 		margin: 4px auto 0;
 		width: 180px;
 		max-width: 100%;
 	}
 
-	/* 家务事件里的直播间：宽度与视频统一，两者视觉一致 */
 	.event-live {
 		width: 180px;
 		max-width: 100%;
 	}
 
-	/* 世界事件只有直播间链接：与事件正文同行显示；黑地图上用深蓝 */
+	/* 世界事件只有直播间链接：与事件正文同行显示 */
 	.event-link {
 		color: #1d4ed8;
 		text-decoration: underline;
