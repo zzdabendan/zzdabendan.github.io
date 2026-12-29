@@ -1110,7 +1110,7 @@ const timeline = [
 		margin-bottom: 0;
 		/* 作为定位容器：事件表绝对定位贴在地图底部 */
 		position: relative;
-		background: #f5f5f5;
+		background: #e0e0e0;
 	}
 
 	.card#events {
@@ -1118,7 +1118,7 @@ const timeline = [
 		grid-row: 2;
 		margin-bottom: 0;
 		/* 灰底与地图栏一致，白色事件卡片浮在灰底上 */
-		background: #f5f5f5;
+		background: #e0e0e0;
 	}
 
 	.card#plan {
@@ -2045,18 +2045,16 @@ const timeline = [
 		font-size: 24px;
 		font-weight: 700;
 		line-height: 1.3;
-		align-items: center;
+		align-items: stretch;
 		text-align: center;
 	}
 
-	/* 时间 cell 里的「时间事件」标签退居次级：小字半透明，让时间数字成为主角 */
+	/* 时间 cell 里的「时间事件」标签：标题居左，下方时间数字居中 */
 	.event-main .event-cell-core:nth-child(1) .event-type {
-		font-size: 12px;
-		font-weight: 400;
-		opacity: 0.6;
-		border-bottom: none;
-		padding-bottom: 0;
-		margin: 0 0 4px;
+		font-size: 14px;
+		font-weight: 600;
+		opacity: 1;
+		text-align: left;
 	}
 
 	/* 个人事件：左栏下行左半，展开自我介绍+感悟 */
@@ -2087,6 +2085,7 @@ const timeline = [
 		margin: 0 0 6px;
 		padding-bottom: 4px;
 		border-bottom: 1px solid #e5e7eb;
+		width: 100%;
 	}
 
 	/* 个人事件格内的自我介绍+感悟块 */

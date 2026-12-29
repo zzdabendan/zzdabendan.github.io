@@ -100,7 +100,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	/* 表头：项目角格 + 各年份列 */
 	.foresight-head {
 		text-align: center;
-		padding: 8px 10px;
+		padding: 4px 10px;
 		background: #f5f5f5;
 		border-bottom: 2px solid #d1d5db;
 		vertical-align: bottom;
@@ -122,12 +122,12 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* 空列（15/20/25 年）：缩窄，只占标题宽度 */
+	/* 空列（15/20/25 年）：缩窄，但要容下「二十五年」4 字 */
 	.foresight-head.is-empty-col,
 	.foresight-cell.is-empty-col {
-		width: 56px;
-		min-width: 56px;
-		max-width: 56px;
+		width: 72px;
+		min-width: 72px;
+		max-width: 72px;
 	}
 
 	/* 十年列：有内容但较少，适度缩窄 */
@@ -142,7 +142,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	.foresight-corner {
 		width: 220px;
 		text-align: left;
-		padding: 8px 10px;
+		padding: 4px 10px;
 		background: #f5f5f5;
 		border-bottom: 2px solid #d1d5db;
 		color: #111111;
