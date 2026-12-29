@@ -92,6 +92,12 @@ const skillLevelOf = (label: string) => {
 // 水平线对齐「能量管理」这一根柱子的顶端，随该技能的熟练度变化
 const lineRatio = levelRatio[skillLevelOf('能量管理')] ?? 0.2;
 
+// 顶部「进度展示」：金额、单量两组目标，当前 / 剩余 / 总量
+const progressGroups = [
+	{ label: '金额', current: 410, remaining: 19590, total: 20000, unit: '元' },
+	{ label: '单量', current: 82, remaining: 3918, total: 4000, unit: '单' },
+];
+
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
 	{ name: '八一广场', lat: 28.6825, lng: 115.8917, desc: '市中心，常经停' },
@@ -354,6 +360,31 @@ const timeline = [
 		<h1>关于</h1>
 
 		<div class="cols">
+
+			<!-- 进度展示：整宽放在第一行 -->
+			<section class="card" id="progress">
+				<h2>进度展示</h2>
+				<table class="progress-table">
+					<thead>
+						<tr>
+							<th>项目</th>
+							<th>当前进度</th>
+							<th>剩余进度</th>
+							<th>总进度</th>
+						</tr>
+					</thead>
+					<tbody>
+						{progressGroups.map((g) => (
+							<tr>
+								<td>{g.label}</td>
+								<td>{g.current} {g.unit}</td>
+								<td>{g.remaining} {g.unit}</td>
+								<td>{g.total} {g.unit}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</section>
 
 			<!-- 我的谋划：脱离两栏，整宽放在技能上面、资产上面 -->
 			<section class="card note" id="plan">
@@ -1007,16 +1038,46 @@ const timeline = [
 
 	/* 卡片顺序已改由 DOM 顺序决定，不再用 order 覆盖，避免样式与结构不一致 */
 
-	/* 谋划横跨顶部第一排，活动范围紧随其后独占第二排，技能紧随活动范围独占第三排，资产独占第四排 */
-	.card#plan {
+	/* 进度展示横跨顶部第一排，谋划紧随其后独占第二排，活动范围第三排，自我介绍+感悟第四排，技能第五排 */
+	.card#progress {
 		grid-column: 1 / -1;
 		grid-row: 1;
 		margin-bottom: 0;
 	}
 
-	.card.side-map {
+	/* 进度表：简洁三列对齐，无描边无圆角 */
+	.progress-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9em;
+	}
+
+	.progress-table th,
+	.progress-table td {
+		text-align: left;
+		padding: 6px 12px 6px 0;
+	}
+
+	.progress-table th {
+		font-weight: 600;
+		color: #555;
+		border-bottom: 1px solid #e5e7eb;
+	}
+
+	.progress-table td {
+		color: #111;
+	}
+
+	/* 谋划横跨顶部第一排，活动范围紧随其后独占第二排，技能紧随活动范围独占第三排，资产独占第四排 */
+	.card#plan {
 		grid-column: 1 / -1;
 		grid-row: 2;
+		margin-bottom: 0;
+	}
+
+	.card.side-map {
+		grid-column: 1 / -1;
+		grid-row: 3;
 		margin-bottom: 0;
 		/* 作为定位容器：事件表绝对定位贴在地图底部 */
 		position: relative;
@@ -1024,18 +1085,18 @@ const timeline = [
 
 	.card#skills {
 		grid-column: 1 / -1;
-		grid-row: 4;
+		grid-row: 5;
 		margin-bottom: 0;
 	}
 
-	/* 自我介绍+感悟合并全宽一行，排在技能上方 */
+	/* 自我介绍+感悟合并全宽一行，排在技能上方；内部上下排列（不再左右分栏） */
 	.card#intro-reflections {
 		grid-column: 1 / -1;
-		grid-row: 3;
+		grid-row: 4;
 		margin-bottom: 0;
 		display: grid;
-		grid-template-columns: 5fr 7fr;
-		gap: 32px;
+		grid-template-columns: 1fr;
+		gap: 24px;
 	}
 
 	/* 内部两栏各自处理 h2 与段落 */
@@ -1081,6 +1142,7 @@ const timeline = [
 		}
 
 		/* 单栏下所有卡片回到第 1 列，按文档顺序排列 */
+		.card#progress,
 		.card#plan,
 		.card.side-map,
 		.card#skills,
