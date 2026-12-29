@@ -89,8 +89,8 @@ const skillLevelOf = (label: string) => {
 	const cost = skillCosts[label];
 	return skillLevels[label] ?? (cost?.amount !== undefined ? '精通' : '胜任');
 };
-// 水平线对齐「能量管理」这一根柱子的顶端，随该技能的熟练度变化
-const lineRatio = levelRatio[skillLevelOf('能量管理')] ?? 0.2;
+// 水平线对齐「体能」这一根柱子的顶端，随该技能的熟练度变化
+const lineRatio = levelRatio[skillLevelOf('体能')] ?? 0.2;
 
 // 活动范围：常去地点，坐标为大致位置，按实际调整
 const mapPoints = [
@@ -323,7 +323,7 @@ const timeline = [
 			],
 		},
 	{
-		stage: '小学初中',
+		stage: '小学',
 		years: [
 			{ year: '2015年', months: [{ month: '全年', events: '初三，走读，中考' }] },
 			{ year: '2014年', months: [{ month: '全年', events: '初二，校车 / 新手机，手机游戏：天天酷跑、PSP模拟器' }] },
@@ -460,7 +460,7 @@ const timeline = [
 								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
 									<li
-										class:list={['skill-item', { 'is-core': ['思考能力', '学习成长', '写作能力', '工作基础', '亲密联系'].includes(tag.label), 'is-base': ['能量管理', '健康身心'].includes(tag.label), [`is-level-${level}`]: true }]}
+										class:list={['skill-item', { 'is-core': ['思考', '学习', '写作', '工作', '关系'].includes(tag.label), 'is-base': ['体能', '健康'].includes(tag.label), [`is-level-${level}`]: true }]}
 										style={`--bar-height: ${barHeight}`}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
@@ -1130,7 +1130,7 @@ const timeline = [
 		border-left: 1px solid #ededed;
 	}
 
-	/* 能量管理水平线：画在这一根柱子的顶端，横贯整个技能区，随内容横向滚动 */
+	/* 体能水平线：画在这一根柱子的顶端，横贯整个技能区，随内容横向滚动 */
 	.skill-list::after {
 		content: '';
 		position: absolute;
@@ -1177,7 +1177,7 @@ const timeline = [
 		font-weight: 700;
 	}
 
-	/* 能量管理与健康身心：柱状图用第三挡深灰 #b3b3b3，标记它们基准列的身份；其余技能一律第一档浅灰 #e6e6e6 */
+	/* 体能与健康：柱状图用第三挡深灰 #b3b3b3，标记它们基准列的身份；其余技能一律第一档浅灰 #e6e6e6 */
 	.skill-list .skill-item.is-base::before {
 		background: #b3b3b3;
 	}

@@ -1,5 +1,5 @@
 ---
-title: 学习成长
+title: 学习
 category: 个人
 summary: 工作之外的自我学习计划，包含已购买书籍清单与常用学习网站。
 order: 5
