@@ -1236,14 +1236,20 @@ const timeline = [
 	}
 
 
-	/* 收入 field：固定最小高度，保证各列收入行对齐 */
+	/* 收入 field：隐藏标签，只保留正文 */
 	.skill-list .field-income {
 		min-height: 48px;
 	}
+	.skill-list .field-income .field-label {
+		display: none;
+	}
 
-	/* 花费 field：不再单独定位 */
+	/* 花费 field：隐藏标签，只保留正文 */
 	.skill-list .field-cost {
 		position: static;
+	}
+	.skill-list .field-cost .field-label {
+		display: none;
 	}
 
 	/* 内容浮在柱状图之上 */
@@ -1361,11 +1367,13 @@ const timeline = [
 		line-height: 1.9;
 	}
 
-	/* 收入正文：按写作规范正文 15px */
+	/* 收入正文：按写作规范正文 15px，居中，淡绿底 */
 	.skill-list .skill-income {
 		margin: 0;
-		padding: 0;
-		text-align: left;
+		padding: 2px 4px;
+		text-align: center;
+		background: #edf6ec;
+		border-radius: 4px;
 		white-space: normal;
 		word-break: break-word;
 		overflow-wrap: anywhere;
@@ -1377,6 +1385,7 @@ const timeline = [
 
 	.skill-list .skill-income.is-placeholder {
 		color: #ccc;
+		background: transparent;
 	}
 
 	.skill-list .skill-parts.is-empty {
