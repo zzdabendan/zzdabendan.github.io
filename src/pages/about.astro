@@ -539,8 +539,7 @@ const timeline = [
 									<div class="skill-field field-cost">
 										<span class="field-label">花费</span>
 										<div class="skill-cost">
-											<span class="part-item">{cost?.period ?? '—'}</span>
-											<span class="part-item">{duration ? `累计 ${duration}` : '—'}</span>
+										<span class="part-item">{cost?.period ?? '—'}{duration ? ` · 累计 ${duration}` : ''}</span>
 											<span class="part-item">{cost && cost.amount !== undefined ? `${cost.amount} 元` : '—'}</span>
 										</div>
 									</div>
