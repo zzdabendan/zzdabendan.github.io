@@ -1117,8 +1117,8 @@ const timeline = [
 		grid-column: 1 / -1;
 		grid-row: 2;
 		margin-bottom: 0;
-		/* 灰底与地图栏一致，白色事件卡片浮在灰底上 */
-		background: #e0e0e0;
+		/* 背景与页面底色一致，不再用中灰，白色事件卡片直接浮在页面底色上 */
+		background: #ececec;
 	}
 
 	.card#plan {
@@ -2000,11 +2000,12 @@ const timeline = [
 		margin-top: 8px;
 	}
 
-	/* 事件表：与地图上下排列；左右两栏完全独立，互不影响高度 */
+	/* 事件表：与地图上下排列；左右两栏完全独立，互不影响高度；
+	   内边距清零，白色内容撑满整个事件栏，灰底不再露出 */
 	.event-table-wrap {
 		position: static;
-		margin: 12px 0 0;
-		padding: 0 12px 12px;
+		margin: 0;
+		padding: 0;
 		display: flex;
 		gap: 8px;
 		align-items: stretch;
@@ -2407,7 +2408,7 @@ const timeline = [
 	/* 能量条：个人事件格里，12 段每段两小时 */
 	.nav-bar {
 		width: 100%;
-		height: 4px;
+		height: 8px;
 		margin: 0 0 12px;
 		display: flex;
 		gap: 1px;

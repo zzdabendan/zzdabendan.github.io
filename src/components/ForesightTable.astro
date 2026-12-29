@@ -35,7 +35,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 			<tr>
 				<th class="foresight-corner">项目</th>
 				{stages.map((stage) => (
-					<th class:list={['foresight-head', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年' }]}>
+					<th class:list={['foresight-head', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年', 'is-secondary-col': stage.horizon === '一年' || stage.horizon === '三年' }]}>
 						<span class="foresight-year">{stage.year}</span>
 						<span class="foresight-horizon">{stage.horizon}</span>
 					</th>
@@ -59,7 +59,7 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 						{stages.map((stage) => {
 							const value = cellValue(stage, key);
 							return (
-								<td class:list={['foresight-cell', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年' }]}>
+								<td class:list={['foresight-cell', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年', 'is-secondary-col': stage.horizon === '一年' || stage.horizon === '三年' }]}>
 									{value === null ? (
 										<span class="foresight-empty">—</span>
 									) : Array.isArray(value) ? (
@@ -136,6 +136,14 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 		width: 90px;
 		min-width: 90px;
 		max-width: 90px;
+	}
+
+	/* 第二档（一年/三年）：缩窄，接近空列，让「一天」成为最大突出列 */
+	.foresight-head.is-secondary-col,
+	.foresight-cell.is-secondary-col {
+		width: 100px;
+		min-width: 100px;
+		max-width: 100px;
 	}
 
 	/* 项目列：标题在上、难度消耗在下，底色按难度递进 */
