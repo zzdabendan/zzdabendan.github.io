@@ -375,6 +375,11 @@ const timeline = [
 						{e.liveTime ? <span id="event-live-time"></span> : e.text}
 						{e.isIntro && (
 							<div class="intro-block">
+								<div class="nav-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+									{Array.from({ length: 12 }).map(() => (
+										<span class="energy-seg"><span class="seg-fill"></span></span>
+									))}
+								</div>
 								<h3 class="intro-notes-title">自我介绍</h3>
 								<p class="intro-text">我是邹兆廷，25 岁，身高 163cm，体重 70kg，现居江西南昌。目前在湖南德沃信息技术有限公司担任运维专员。毕业于江西信息应用职业技术学院计算机网络技术专业。</p>
 								<p class="intro-text">兴趣爱好是游戏、音乐、小说、电影、漫画、直播和写作。</p>
@@ -520,6 +525,40 @@ const timeline = [
 	}
 	updateEventTime();
 	setInterval(updateEventTime, 1000);
+
+	// 能量条：07:00 起床满格 → 23:00 入睡耗尽 → 睡眠时段缓慢回升
+	const WAKE_MIN = 7 * 60;
+	const SLEEP_MIN = 23 * 60;
+	const SEG_COUNT = 12;
+	const SEG_WIDTH = 100 / SEG_COUNT;
+
+	function updateEnergy() {
+		const fills = document.querySelectorAll('.energy-seg .seg-fill');
+		if (!fills.length) return;
+		const now = new Date();
+		const t = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+		let percent;
+		let charging = false;
+		if (t >= WAKE_MIN && t <= SLEEP_MIN) {
+			percent = ((SLEEP_MIN - t) / (SLEEP_MIN - WAKE_MIN)) * 100;
+		} else {
+			charging = true;
+			const elapsed = t > SLEEP_MIN ? t - SLEEP_MIN : t + 24 * 60 - SLEEP_MIN;
+			percent = (elapsed / (WAKE_MIN + 24 * 60 - SLEEP_MIN)) * 100;
+		}
+		const color = charging ? '#8ab6ff' : `hsl(${(percent * 1.2).toFixed(1)}, 70%, 45%)`;
+		fills.forEach((fill, i) => {
+			const segStart = i * SEG_WIDTH;
+			const ratio = Math.max(0, Math.min(1, (percent - segStart) / SEG_WIDTH));
+			fill.style.width = (ratio * 100).toFixed(2) + '%';
+			fill.style.background = color;
+		});
+		const bar = document.querySelector('.nav-bar');
+		if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percent)));
+	}
+
+	updateEnergy();
+	setInterval(updateEnergy, 1000);
 </script>
 
 <script>
@@ -2278,5 +2317,31 @@ const timeline = [
 		width: 100%;
 		height: 100%;
 		border: 0;
+	}
+
+	/* 能量条：个人事件格里，12 段每段两小时 */
+	.nav-bar {
+		width: 100%;
+		height: 4px;
+		margin: 0 0 12px;
+		display: flex;
+		gap: 1px;
+		background: transparent;
+		overflow: hidden;
+	}
+
+	.energy-seg {
+		flex: 1;
+		height: 100%;
+		background: #e5e5e5;
+		overflow: hidden;
+	}
+
+	.seg-fill {
+		display: block;
+		width: 0;
+		height: 100%;
+		background: #111111;
+		transition: width 0.6s ease, background-color 0.6s ease;
 	}
 </style>
