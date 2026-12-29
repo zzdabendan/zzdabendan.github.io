@@ -70,16 +70,19 @@ const icons: Record<string, string> = {
 		gap: 3px;
 	}
 
-	/* 第一行：左侧标题与时间合并成一段，导航整体靠右，共两段 */
+	/* 第一行：导航居中，左侧标题与时间绝对定位到左边 */
 	.nav-top {
+		position: relative;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: center;
 		column-gap: 16px;
 	}
 
-	/* 左侧一段：标题与当前时间并排，二者各自独立（标题仍是首页链接） */
+	/* 左侧一段：标题与当前时间并排，绝对定位到左边 */
 	.nav-left {
+		position: absolute;
+		left: 0;
 		display: flex;
 		align-items: baseline;
 		gap: 14px;

@@ -1,4 +1,4 @@
-// 个人资产：关于页家务事件格与知识库《家务》文章共用
+﻿// 个人资产：关于页家务事件格与知识库《家务》文章共用
 // 金额单位：元
 
 // ── 资金 ──────────────────────────────────────
@@ -139,7 +139,7 @@ export const itemCategories: ItemCategory[] = [
 ];
 
 // 物品卡片顺序：身体第一、出行第二，其余按数据顺序
-export const assetOrder: Record<string, number> = { 身体: 1, 出行: 2 };
+export const assetOrder: Record<string, number> = { 身体: 1, 出行: 3 };
 
 // 物品条目标题：使用/维护/清理/存放 四阶段，与资金卡对齐
 export function zoneStates(zone: ItemZone) {

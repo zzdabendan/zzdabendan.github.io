@@ -88,7 +88,6 @@ export const foresightColumns: ForesightColumn[] = [
 		horizon: '十年',
 		year: 2036,
 		items: [
-			{ key: '谋划', value: '谋划成为生活本能：不需要刻意谋划，日常决策已按体系自动运行' },
 			{ key: '日常', value: '平安健康' },
 			{ key: '存款', value: '100000 元' },
 			{ key: '兼职', value: '2000 元/月' },

@@ -1,7 +1,7 @@
----
+﻿---
 import { foresightColumns, foresightProjectMeta } from '../data/foresight';
 
-// 以项目为单个列表：项目名作标题，各阶段目标值逐行列出，列表之间并排
+// 收集所有出现过的项目 key，保持数据里的出现顺序
 const metricKeys: string[] = [];
 for (const col of foresightColumns) {
 	for (const item of col.items) {
@@ -22,34 +22,47 @@ metricKeys.sort((a, b) => {
 	return da - db || orderIndex(a) - orderIndex(b);
 });
 
-// 阶段按十年 → 三年 → 一年排列，与之前保持一致
-const stages = [...foresightColumns].reverse();
+// 阶段从左到右按年份递增：一天(2026) → 一年(2027) → 三年(2029) → 十年(2036)
+const stages = [...foresightColumns].sort((a, b) => a.year - b.year);
 
 const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 	col.items.find((item) => item.key === key)?.value ?? null;
 ---
 
 <div class="foresight-scroll">
-	<ul class="foresight-projects">
-		{metricKeys.map((key) => {
-			const meta = foresightProjectMeta[key];
-			return (
-				<li class:list={['foresight-project', meta && `is-${meta.difficulty}`]}>
-					<h3 class="foresight-project-title">{meta?.title ?? key}</h3>
-					{meta && (
-						<p class="foresight-project-meta">
-							<span class="foresight-difficulty">难度 {meta.difficulty}</span>
-							<span class="foresight-resource">{meta.resource}</span>
-						</p>
-					)}
-					<ul class="foresight-project-items">
+	<table class="foresight-table">
+		<thead>
+			<tr>
+				<th class="foresight-corner">项目</th>
+				{stages.map((stage) => (
+					<th class:list={['foresight-head', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年' }]}>
+						<span class="foresight-year">{stage.year}</span>
+						<span class="foresight-horizon">{stage.horizon}</span>
+					</th>
+				))}
+			</tr>
+		</thead>
+		<tbody>
+			{metricKeys.map((key) => {
+				const meta = foresightProjectMeta[key];
+				return (
+					<tr class:list={['foresight-row', meta && `is-${meta.difficulty}`]}>
+						<th class="foresight-project-name">
+							<span class="foresight-project-title">{meta?.title ?? key}</span>
+							{meta && (
+								<span class="foresight-project-meta">
+									<span class="foresight-difficulty">难度 {meta.difficulty}</span>
+									<span class="foresight-resource">{meta.resource}</span>
+								</span>
+							)}
+						</th>
 						{stages.map((stage) => {
 							const value = cellValue(stage, key);
-							if (value === null) return null;
 							return (
-								<li>
-									<span class="foresight-stage">{stage.horizon}</span>
-									{Array.isArray(value) ? (
+								<td class:list={['foresight-cell', { 'is-empty-col': stage.items.length === 0, 'is-tall-col': stage.horizon === '十年' }]}>
+									{value === null ? (
+										<span class="foresight-empty">—</span>
+									) : Array.isArray(value) ? (
 										<span class="foresight-lines">
 											{value.map((line) => (
 												<span class="foresight-line">{line}</span>
@@ -58,123 +71,136 @@ const cellValue = (col: (typeof foresightColumns)[number], key: string) =>
 									) : (
 										<span class="foresight-value">{value}</span>
 									)}
-								</li>
+								</td>
 							);
 						})}
-					</ul>
-				</li>
-			);
-		})}
-	</ul>
+					</tr>
+				);
+			})}
+		</tbody>
+	</table>
 </div>
 
 <style>
-	/* 项目并排，超出容器宽度时横向滚动 */
+	/* 横向滚动：年份列多时让表格不被压缩 */
 	.foresight-scroll {
 		overflow-x: auto;
 		overflow-y: hidden;
 	}
 
-	.foresight-projects {
-		display: flex;
-		align-items: flex-start;
-		gap: 8px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		/* 至少撑满容器，富余宽度由各列等比分配，保证等宽 */
-		width: max-content;
-		min-width: 100%;
-		font-size: 12px;
+	.foresight-table {
+		width: 100%;
+		min-width: 640px;
+		border-collapse: collapse;
+		font-size: 13px;
 		color: #374151;
+		table-layout: fixed;
 	}
 
-	/* 每个项目一张淡灰细边框的块：等宽，过窄时保持 110px 并交给外层横向滚动 */
-	.foresight-project {
-		flex: 1 0 110px;
-		padding: 0;
-		border: 1px solid #ececec;
-		border-radius: 6px;
+	/* 表头：项目角格 + 各年份列 */
+	.foresight-head {
+		text-align: center;
+		padding: 8px 10px;
+		background: #f5f5f5;
+		border-bottom: 2px solid #d1d5db;
+		vertical-align: bottom;
 	}
 
-	/* 标题底色按难度递进：低 → 中 → 高，颜色逐级加重 */
-	.foresight-project.is-低 {
-		--level-bg: #cfe9d8;
+	.foresight-horizon {
+		display: block;
+		font-size: 11px;
+		font-weight: 400;
+		color: #6b7280;
+		line-height: 1.4;
 	}
 
-	.foresight-project.is-中 {
-		--level-bg: #f7e0ac;
-	}
-
-	.foresight-project.is-高 {
-		--level-bg: #f3c3c3;
-	}
-
-	.foresight-project-title {
-		margin: 0 0 6px;
-		padding: 4px 6px;
-		border-radius: 4px;
-		background: #ffffff;
+	.foresight-year {
+		display: block;
 		font-size: 14px;
 		font-weight: 700;
 		color: #111111;
-		text-align: center;
-		line-height: 1.5;
-		/* 高度跟随文字行数，不再预留两行，避免单行标题下方空出一截 */
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 0;
+		font-variant-numeric: tabular-nums;
 	}
 
-	/* 难度与消耗：标题下方一行，底色按难度递进（低绿 / 中黄 / 高红） */
-	.foresight-project-meta {
-		margin: -2px 0 6px;
-		padding: 2px 6px;
-		border-radius: 4px;
+	/* 空列（15/20/25 年）：缩窄，只占标题宽度 */
+	.foresight-head.is-empty-col,
+	.foresight-cell.is-empty-col {
+		width: 56px;
+		min-width: 56px;
+		max-width: 56px;
+	}
+
+	/* 十年列：有内容但较少，适度缩窄 */
+	.foresight-head.is-tall-col,
+	.foresight-cell.is-tall-col {
+		width: 90px;
+		min-width: 90px;
+		max-width: 90px;
+	}
+
+	/* 项目列：标题在上、难度消耗在下，底色按难度递进 */
+	.foresight-corner {
+		width: 220px;
+		text-align: left;
+		padding: 8px 10px;
+		background: #f5f5f5;
+		border-bottom: 2px solid #d1d5db;
+		color: #111111;
+		font-weight: 700;
+	}
+
+	.foresight-project-name {
+		text-align: left;
+		padding: 8px 10px;
+		vertical-align: top;
+		border-bottom: 1px solid #ececec;
 		background: var(--level-bg, transparent);
-		font-size: 12px;
+	}
+
+	/* 难度底色：低绿 / 中黄 / 高红 */
+	.foresight-row.is-低 { --level-bg: #cfe9d8; }
+	.foresight-row.is-中 { --level-bg: #f7e0ac; }
+	.foresight-row.is-高 { --level-bg: #f3c3c3; }
+
+	.foresight-project-title {
+		display: block;
+		font-size: 14px;
+		font-weight: 700;
+		color: #111111;
 		line-height: 1.5;
-		text-align: center;
+		margin-bottom: 2px;
+	}
+
+	.foresight-project-meta {
+		display: block;
+		font-size: 11px;
+		line-height: 1.5;
 		color: #374151;
 	}
 
 	.foresight-difficulty {
-		display: inline-block;
 		margin-right: 4px;
 	}
 
-	.foresight-resource {
-		color: #374151;
-	}
-
-	.foresight-project-items {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		text-align: left;
-	}
-
-	.foresight-project-items li {
-		padding: 3px 0;
-		line-height: 1.5;
-	}
-
-	.foresight-stage {
-		display: inline-block;
-		margin-right: 6px;
-		font-weight: 600;
-		color: #111111;
+	/* 单元格：年份对应的目标值 */
+	.foresight-cell {
+		padding: 8px 10px;
+		vertical-align: top;
+		border-bottom: 1px solid #ececec;
+		line-height: 1.7;
 	}
 
 	.foresight-value {
 		color: #374151;
 	}
 
-	/* 「一天」这类多行内容：逐条占一行，缩进对齐在同一档里 */
+	.foresight-empty {
+		color: #c0c4cc;
+	}
+
+	/* 「一天」这类多行内容：逐条占一行 */
 	.foresight-lines {
 		display: block;
-		margin-top: 2px;
 	}
 
 	.foresight-line {

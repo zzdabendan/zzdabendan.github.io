@@ -360,19 +360,18 @@ const timeline = [
 
 			<!-- 进度展示：整宽放在第一行 -->
 
-			<!-- 我的谋划：脱离两栏，整宽放在技能上面、资产上面 -->
-			<section class="card note" id="plan">
-				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
-				<ForesightTable />
-			</section>
-
-			<!-- 活动范围与事件表：横跨顶部第一排，宽一些才能放下七列事件与地图 -->
+			<!-- 活动地图：第一排，独立成栏 -->
 			<section class="card side-map" id="map">
 				<h2>活动范围</h2>
 				<div class="map-stage">
 					<div class="map-facade" data-points={JSON.stringify(mapPoints)}></div>
 					<button type="button" class="map-height-toggle" aria-pressed="false" title="切换地图高度">半屏</button>
 				</div>
+			</section>
+
+			<!-- 事件表：第二排，独立成栏（个人/家务/系统事件） -->
+			<section class="card" id="events">
+				<h2>事件</h2>
 				<div class="event-table-wrap">
 				<div class="event-main">
 					{liveEvents.slice(0, 3).map((e) => (
@@ -407,6 +406,13 @@ const timeline = [
 										</span>
 									))}
 								</p>
+							<p class="intro-text contact-icons" id="skills">我的技能：
+								{skillItems.map((s) => (
+									<span class="contact-icon">
+										<a href={s.href}>{s.label}</a>
+									</span>
+								))}
+							</p>
 								<h3 class="intro-notes-title">我的感悟</h3>
 								{latestReflections.map((ref, idx) => (
 									<div class="note-entry" class:list={['note-entry-' + (idx + 1)]}>
@@ -429,12 +435,11 @@ const timeline = [
 										</ul>
 									</div>
 								))}
-								<p class="note-more"><a href="/reflections">查看全部感悟 →</a></p>
 							</div>
 						)}
 					{e.isAssets && (
 						<div class="assets-row">
-							<details class="zone tone-rmb card-money" open>
+							<details class="zone tone-rmb card-money" open style="order: 2">
 								<summary class="zone-title">资金</summary>
 								<details class:list={['money-section', { 'has-items': incomeRows.length > 0 }]}>
 									<summary><span>收入</span><span>{totalIncome}</span></summary>
@@ -473,7 +478,7 @@ const timeline = [
 								(cat.zones ?? [{ name: cat.name, tone: cat.tone, items: cat.items }])
 									.filter((zone) => zone.items.length > 0)
 									.map((zone) => (
-										<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
+										<details class={`zone ${zone.tone || ''}`} open={['身体', '出行', '白箱', '黑箱', '床铺', '阳台', '厨房', '厕所'].includes(zone.name)} style={`order: ${assetOrder[zone.name] ?? 9}`}>
 											<summary class="zone-title">
 												{zone.name}{zone.sup && <span class="zone-sup"> · {zone.sup}</span>}
 												<span class="zone-count">{zoneStates(zone).reduce((n, state) => n + state.items.length, 0)}</span>
@@ -512,13 +517,19 @@ const timeline = [
 				</div>
 			</div>
 			</section>
+			<!-- 我的谋划：第三排，在事件表下面、技能上面 -->
+			<section class="card note" id="plan">
+				<h2><a class="card-title-link" href="/plan">我的谋划<span aria-hidden="true">→</span></a></h2>
+				<ForesightTable />
+			</section>
 
 
 
 
 
 
-			<!-- 我的技能：排到自我介绍与感悟下方 -->
+
+			<!-- 我的技能：第四排，在谋划下面 -->
 			<section class="card" id="skills" data-skill-region>
 				<h2>我的技能</h2>
 				<div class="skill-tables-row" data-skill-scroller>
@@ -912,6 +923,7 @@ const timeline = [
 	.card#skills,
 	.card#plan,
 	.card.side-map,
+	.card#events,
 	.card.video-card {
 		padding: 0;
 	}
@@ -940,7 +952,8 @@ const timeline = [
 	.card#skills h2,
 	.card#plan h2,
 	.card#video h2,
-	.card.side-map h2 {
+	.card.side-map h2,
+	.card#events h2 {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -1018,23 +1031,6 @@ const timeline = [
 		vertical-align: 1px;
 	}
 
-	/* 底部直达链接：居中放置，不加分隔线 */
-	.note-more {
-		margin: 12px 0 0;
-		text-align: center;
-		font-size: 13px;
-	}
-
-	.note-more a {
-		color: #6b7280;
-		text-decoration: underline;
-		text-decoration-color: #9ca3af;
-		text-underline-offset: 2px;
-	}
-
-	.note-more a:hover {
-		color: #111;
-	}
 
 	/* 两篇感悟之间只用间距分隔，不再画分隔线 */
 	.note-entry + .note-entry {
@@ -1107,25 +1103,33 @@ const timeline = [
 
 	/* 卡片顺序已改由 DOM 顺序决定，不再用 order 覆盖，避免样式与结构不一致 */
 
-	/* 谋划独占第一排，活动范围第二排，技能第三排，资产第四排 */
-	.card#plan {
-		grid-column: 1 / -1;
-		grid-row: 1;
-		margin-bottom: 0;
-	}
-
+	/* 活动地图第一排，事件表第二排，谋划第三排，技能第四排 */
 	.card.side-map {
 		grid-column: 1 / -1;
-		grid-row: 2;
+		grid-row: 1;
 		margin-bottom: 0;
 		/* 作为定位容器：事件表绝对定位贴在地图底部 */
 		position: relative;
 		background: #f5f5f5;
 	}
 
-	.card#skills {
+	.card#events {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		margin-bottom: 0;
+		/* 灰底与地图栏一致，白色事件卡片浮在灰底上 */
+		background: #f5f5f5;
+	}
+
+	.card#plan {
 		grid-column: 1 / -1;
 		grid-row: 3;
+		margin-bottom: 0;
+	}
+
+	.card#skills {
+		grid-column: 1 / -1;
+		grid-row: 4;
 		margin-bottom: 0;
 	}
 
@@ -1174,6 +1178,7 @@ const timeline = [
 		/* 单栏下所有卡片回到第 1 列，按文档顺序排列 */
 		.card#plan,
 		.card.side-map,
+		.card#events,
 		.card#skills,
 		.card#assets {
 			grid-column: 1;
