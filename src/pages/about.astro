@@ -375,7 +375,7 @@ const timeline = [
 				<div class="event-main">
 					{liveEvents.slice(0, 3).map((e) => (
 					<div class="event-cell event-cell-core">
-						<span class="event-type">{e.type}：</span>
+						<h4 class="event-type">{e.type}</h4>
 						{e.liveTime ? <span id="event-live-time"></span> : e.text}
 						{e.isIntro && (
 							<div class="intro-block">
@@ -430,7 +430,7 @@ const timeline = [
 				<div class="event-side">
 					{liveEvents.slice(3).map((e) => (
 					<div class="event-cell event-cell-system">
-						<span class="event-type">{e.type}：</span>
+						<h4 class="event-type">{e.type}</h4>
 						{e.text}
 						{e.link && <a class="event-link" href={e.link.href} target="_blank" rel="noopener">{e.link.label}</a>}
 					</div>
@@ -919,11 +919,13 @@ const timeline = [
 
 	.note-more a {
 		color: #6b7280;
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: #9ca3af;
+		text-underline-offset: 2px;
 	}
 
 	.note-more a:hover {
-		color: #2563eb;
+		color: #111;
 	}
 
 	/* 两篇感悟之间只用间距分隔，不再画分隔线 */
@@ -931,60 +933,45 @@ const timeline = [
 		margin-top: 12px;
 	}
 
-	/* 感悟栏里的今日记录：一张两列表，固定记录 + 感悟行，与感悟页同一套结构 */
+	/* 感悟栏里的今日记录：列表风格，对齐知识库列表规范——15px，行高 1.8 */
 	.note-records {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		border: 1px solid #e5e7eb;
-		border-radius: 6px;
-		overflow: hidden;
-		font-size: 12px;
+		font-size: 15px;
+		line-height: 1.8;
 	}
 
 	.note-records li {
 		display: grid;
 		grid-template-columns: 40px minmax(0, 1fr);
-		line-height: 1.6;
-		background: var(--rec-bg, transparent);
-		box-shadow: inset 3px 0 0 var(--rec-bar, transparent);
+		padding: 2px 0;
 	}
 
 	.note-records li + li {
-		border-top: 1px solid #e5e7eb;
+		border-top: 1px solid #f3f4f6;
 	}
 
 	.note-rec-key {
-		padding: 4px 6px 4px 9px;
 		font-weight: 600;
-		color: var(--text);
+		color: #111;
 	}
 
 	.note-rec-val {
-		padding: 4px 8px;
-		color: var(--text);
+		color: #374151;
 		overflow-wrap: anywhere;
 	}
 
-	/* 感悟行：同表最后一行，整行跨两列，色条退为中性灰，内容完整换行显示 */
+	/* 感悟行：跨两列 */
 	.note-records li.note-insight {
 		grid-template-columns: minmax(0, 1fr);
-		box-shadow: inset 3px 0 0 #d1d5db;
 	}
 
 	.note-insight .note-rec-val {
-		padding: 5px 8px 5px 9px;
-		font-size: 13px;
+		font-size: 14px;
 		line-height: 1.8;
 		white-space: pre-line;
 	}
-
-	/* 单色阶与感悟页一致：蓝灰（slate），5 行从极淡到中深 */
-	.note-records li:nth-child(1) { --rec-bar: #e2e8f0; --rec-bg: #fafbfc; }
-	.note-records li:nth-child(2) { --rec-bar: #cbd5e1; --rec-bg: #f1f5f9; }
-	.note-records li:nth-child(3) { --rec-bar: #94a3b8; --rec-bg: #e2e8f0; }
-	.note-records li:nth-child(4) { --rec-bar: #64748b; --rec-bg: #cbd5e1; }
-	.note-records li:nth-child(5) { --rec-bar: #475569; --rec-bg: #e2e8f0; }
 
 	/* 卡片标题可点击跳转：保留标题样式，右侧箭头提示可点击 */
 	.card-title-link {
@@ -1877,8 +1864,8 @@ const timeline = [
 		display: flex;
 		gap: 8px;
 		align-items: flex-start;
-		font-size: 13px;
-		line-height: 1.5;
+		font-size: 15px;
+		line-height: 1.9;
 		color: #111;
 	}
 
@@ -1890,6 +1877,14 @@ const timeline = [
 		padding: 8px 10px;
 		background: #ffffff;
 		border: 1px solid #e5e7eb;
+	}
+
+	/* 次要事件格子：去边框，回归文档流风格（对齐知识库规范） */
+	.event-side .event-cell-system {
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid #e5e7eb;
+		min-height: 80px;
 	}
 
 	/* 左栏（75%）：主要事件——时间在上整行，个人+家务在下左右并排 */
@@ -1911,12 +1906,14 @@ const timeline = [
 		text-align: center;
 	}
 
-	/* 时间 cell 里的「时间事件：」标签退居次级 */
+	/* 时间 cell 里的「时间事件」标签退居次级：小字半透明，让时间数字成为主角 */
 	.event-main .event-cell-core:nth-child(1) .event-type {
-		display: block;
 		font-size: 12px;
 		font-weight: 400;
 		opacity: 0.6;
+		border-bottom: none;
+		padding-bottom: 0;
+		margin: 0 0 4px;
 	}
 
 	/* 个人事件：左栏下行左半，展开自我介绍+感悟 */
@@ -1940,12 +1937,13 @@ const timeline = [
 		gap: 8px;
 	}
 
-	.event-side .event-cell-system {
-		min-height: 80px;
-	}
-
+	/* 事件类型标签：四级标题规范——14px，下方 1px 浅灰线，独占一行 */
 	.event-type {
+		font-size: 14px;
 		font-weight: 600;
+		margin: 0 0 6px;
+		padding-bottom: 4px;
+		border-bottom: 1px solid #e5e7eb;
 	}
 
 	/* 个人事件格内的自我介绍+感悟块 */
@@ -1958,10 +1956,14 @@ const timeline = [
 		margin-bottom: 8px;
 	}
 
+	/* 「我的感悟」小标题：对齐三级标题规范——15px，浅灰圆角背景 */
 	.intro-notes-title {
 		font-size: 15px;
 		font-weight: 600;
-		margin: 12px 0 6px;
+		margin: 12px 0 8px;
+		padding: 2px 8px;
+		background: #f3f4f6;
+		border-radius: 4px;
 	}
 
 	/* 个人事件里的视频：与直播间同宽同高起点 */
@@ -1976,15 +1978,16 @@ const timeline = [
 		max-width: 100%;
 	}
 
-	/* 世界事件只有直播间链接：与事件正文同行显示 */
+	/* 世界事件只有直播间链接：文字同正文色，浅灰细下划线，悬停不变色（对齐知识库规范） */
 	.event-link {
-		color: #1d4ed8;
+		color: #111;
 		text-decoration: underline;
+		text-decoration-color: #9ca3af;
 		text-underline-offset: 2px;
 	}
 
 	.event-link:hover {
-		color: #000000;
+		color: #111;
 	}
 
 	/* 单栏时地图仍是独立一块，高度略收，事件表照常排在下面 */
