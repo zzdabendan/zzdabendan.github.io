@@ -456,10 +456,11 @@ const timeline = [
 								const barHeight = `${Math.round((levelRatio[level] ?? 0.2) * 100)}%`;
 								return (
 									<li
-										class:list={['skill-item', { 'is-core': ['思考', '学习', '写作', '工作', '关系'].includes(tag.label), 'is-base': ['体能', '健康'].includes(tag.label), [`is-level-${level}`]: true }]}
+										class:list={['skill-item', { 'is-core': ['思考', '学习', '沟通', '工作', '关系'].includes(tag.label), 'is-base': ['体能', '健康'].includes(tag.label), [`is-level-${level}`]: true }]}
 										style={`--bar-height: ${barHeight}`}
 									>
 									<a class="skill-tag skill-tag-link skill-name" href={tag.href} data-skill-link>{tag.label}</a>
+									<div class:list={['skill-income', { 'is-placeholder': !income }]}>{income ?? '—'}</div>
 									<details class:list={['skill-parts', { 'is-empty': !parts }]} open>
 										<summary>
 											{cost ? (
@@ -477,7 +478,6 @@ const timeline = [
 										))}
 									</details>
 										<div class="skill-level">{level}</div>
-										{income && <div class="skill-income">{income}</div>}
 									</li>
 								);
 							})}
@@ -1189,13 +1189,14 @@ const timeline = [
 		list-style: none;
 		cursor: pointer;
 		text-align: center;
-		font-size: 13px;
+		font-size: 12px;
 		font-weight: 600;
-		color: #111111;
+		color: #333;
 		padding: 2px 4px;
 		margin-bottom: 4px;
 		user-select: none;
 		white-space: nowrap;
+		line-height: 1.5;
 	}
 
 	/* 去掉浏览器默认的小三角，标题带本身就是折叠开关 */
@@ -1208,11 +1209,13 @@ const timeline = [
 		display: block;
 		font-size: 14px;
 		font-weight: 600;
+		color: #111;
 		padding: 0 3px 2px;
 		margin-bottom: 4px;
 		text-align: center;
 		border-radius: 4px;
 		white-space: nowrap;
+		line-height: 1.4;
 	}
 
 	/* 熟练度：放在最底一行，弱化成浅灰小字，只用细线与技能名分开 */
@@ -1221,19 +1224,31 @@ const timeline = [
 		padding: 3px 0 0;
 		border-top: 1px solid #f0f0f0;
 		text-align: center;
-		color: #6b7280;
+		font-size: 11px;
+		font-weight: 400;
+		color: #999;
+		line-height: 1.5;
 	}
 
-	/* 收入：熟练度下面一行，与折叠标题里的花费（时间与钱）相对应，说明这项技能产出什么 */
+	/* 收入：标题下面一行，与折叠标题里的花费（时间与钱）相对应，说明这项技能产出什么 */
 	.skill-list .skill-income {
-		margin: 0;
-		padding: 0 0 2px;
+		margin: 0 0 4px;
+		padding: 0;
 		text-align: center;
 		white-space: nowrap;
+		font-size: 11px;
+		font-weight: 400;
+		color: #666;
+		min-height: 14px;
+		line-height: 1.5;
+	}
+
+	.skill-list .skill-income.is-placeholder {
+		color: #ccc;
 	}
 
 	.skill-list .skill-parts.is-empty {
-		color: #9ca3af;
+		color: #bbb;
 	}
 
 	/* 折叠标题与步骤项都逐项独占一行 */
@@ -1241,21 +1256,27 @@ const timeline = [
 		display: block;
 	}
 
-	/* 步骤项：白底黑字，每项之间留小间距；文字居中 */
+	/* 步骤项：统一字号字重颜色，每项之间留小间距；文字居中 */
 	.skill-list .skill-parts .part-item {
 		padding: 1px 3px;
 		margin-bottom: 2px;
 		text-align: center;
 		white-space: nowrap;
+		font-size: 12px;
+		font-weight: 400;
+		color: #555;
+		line-height: 1.5;
 	}
 
 	.skill-tag {
-		color: #1f2933;
+		color: #111;
 		text-decoration: none;
 	}
 
 	.skill-tag:hover {
 		text-decoration: underline;
+		text-decoration-color: #9ca3af;
+		text-underline-offset: 2px;
 	}
 	/* 文档式介绍段落 */
 	.intro-text {
