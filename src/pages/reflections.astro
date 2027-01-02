@@ -1,4 +1,4 @@
----
+﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { reflections } from '../data/reflections';
 // 出生 2001-09-23：把每篇日期换算成「生活第 N 天」
@@ -19,13 +19,8 @@ const dayNum = (date: string) => {
 				<section class:list={['entry', { tinted: i % 2 === 1 }]}>
 					<h2 class="entry-title">{entry.date} {entry.day} · {entry.city} · {entry.weather} · 第 {dayNum(entry.date)} 天</h2>
 
+
 					<div class="records">
-						{entry.records.map((rec) => (
-							<div class="record-row">
-								<span class="record-key">{rec.category}</span>
-								<span class="record-val">{[rec.status, rec.detail].filter(Boolean).join('，')}</span>
-							</div>
-						))}
 						{entry.insight && (
 							<div class="record-row record-insight">
 								<span class="record-val">{entry.insight}</span>

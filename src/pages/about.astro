@@ -415,19 +415,13 @@ const timeline = [
 											{ref.pinned && <span class="note-pin">固定</span>}
 											{ref.date} · {ref.day} · {ref.city} · {ref.weather}
 										</p>
-										<ul class="note-records">
-											{ref.records.map((r) => (
-												<li>
-													<span class="note-rec-key">{r.category}</span>
-													<span class="note-rec-val">{[r.status, r.detail].filter(Boolean).join('，')}</span>
-												</li>
-											))}
-											{ref.insight && (
-												<li class="note-insight">
-													<span class="note-rec-val">{ref.insight}</span>
-												</li>
-											)}
-										</ul>
+									<ul class="note-records">
+										{ref.insight && (
+											<li class="note-insight">
+												<span class="note-rec-val">{ref.insight}</span>
+											</li>
+										)}
+									</ul>
 									</div>
 								))}
 							</div>
